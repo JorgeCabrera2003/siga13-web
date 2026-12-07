@@ -1,5 +1,7 @@
-# Multimedia pesada de levantamiento inicial (respaldada en Google Drive)
+# Multimedia pesada de levantamiento inicial y diagramas (respaldados en Google Drive)
 resources/levantamiento_inicial/
+diagrams/
+*.drawio
 
 # Variables de entorno y secretos
 .env
