@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manual de Diseño e Identidad Visual (Provisional) — SIGA13 / Auto 2013 C.A.</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 16mm 15mm 18mm 15mm;
+      @top-left {
+        content: "MANUAL DE DISEÑO E IDENTIDAD VISUAL — SIGA13 (AUTO 2013 C.A.)";
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+        letter-spacing: 0.4px;
+      }
+      @bottom-left {
+        content: "Documento Provisional v0.1 • Proyecto Socio-Tecnológico UPTAEB (PNFI)";
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #0D2B52;
+        font-weight: 600;
+      }
+    }
+    @page :first {
+      @top-left { content: none; }
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    :root {
+      --navy: #0D2B52;
+      --royal: #1B4FD8;
+      --orange: #EA6B1F;
+      --orange-dark: #C85510;
+      --charcoal: #1A1A1A;
+      --slate: #475569;
+      --muted: #64748B;
+      --bg-light: #F4F7F6;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --silver: #E5E7EB;
+      --success: #198754;
+      --info: #0EA5E9;
+      --warning: #F59E0B;
+      --danger: #DC3545;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      color: var(--charcoal);
+      font-size: 9.8pt;
+      line-height: 1.5;
+      background: #ffffff;
+    }
+
+    .page-break { page-break-before: always; }
+    .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+
+    /* Portada */
+    .cover {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .cover-hero {
+      background: linear-gradient(135deg, #091E3A 0%, #0D2B52 55%, #163F75 100%);
+      color: #ffffff;
+      padding: 28px 28px 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 5px solid var(--orange);
+    }
+    .cover-kicker {
+      font-size: 8.5pt;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: #FDBA74;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .cover-title {
+      font-size: 22pt;
+      font-weight: 800;
+      line-height: 1.15;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.4px;
+    }
+    .cover-sub {
+      font-size: 10.5pt;
+      color: #CBD5E1;
+      margin: 0;
+    }
+    .cover-logo-box {
+      background: #0B1220;
+      border: 2px solid var(--orange);
+      border-radius: 10px;
+      padding: 10px;
+      width: 145px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .cover-logo-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 18px;
+      padding: 16px 24px;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+      font-size: 9pt;
+    }
+    .meta-item strong { color: var(--navy); }
+
+    .callout {
+      background: #FFF7ED;
+      border-left: 4px solid var(--orange);
+      padding: 12px 14px;
+      margin: 14px 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 9.2pt;
+    }
+    .callout-navy {
+      background: #EFF6FF;
+      border-left: 4px solid var(--navy);
+      padding: 12px 14px;
+      margin: 14px 0;
+      border-radius: 0 6px 6px 0;
+      font-size: 9.2pt;
+    }
+    .callout-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 8.2pt;
+      letter-spacing: 0.6px;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .section-tag {
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--orange-dark);
+      margin-top: 18px;
+      margin-bottom: 2px;
+    }
+    h1, h2 {
+      color: var(--navy);
+      margin: 0 0 8px 0;
+      padding-bottom: 5px;
+      border-bottom: 2px solid var(--navy);
+      font-size: 14.5pt;
+      font-weight: 800;
+    }
+    h3 {
+      color: var(--navy);
+      margin: 10px 0 4px 0;
+      font-size: 10.8pt;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 8.8pt;
+    }
+    th {
+      background: var(--navy);
+      color: #ffffff;
+      text-align: left;
+      padding: 7px 9px;
+      font-weight: 700;
+      border: 1px solid var(--navy);
+    }
+    td {
+      padding: 6.5px 9px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #F8FAFC; }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 10px 0 14px 0;
+    }
+    .swatch-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .swatch-color {
+      height: 54px;
+      display: flex;
+      align-items: flex-end;
+      padding: 6px 8px;
+      font-family: Consolas, monospace;
+      font-size: 8.5pt;
+      font-weight: 700;
+    }
+    .swatch-body {
+      padding: 8px 10px;
+      font-size: 8.4pt;
+    }
+    .swatch-name { font-weight: 700; color: var(--charcoal); margin-bottom: 2px; }
+    .swatch-role { color: var(--slate); font-size: 8pt; }
+
+    /* Image Galleries */
+    .photo-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 10px 0;
+    }
+    .photo-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 10px 0;
+    }
+    .figure {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      background: #F8FAFC;
+      text-align: center;
+    }
+    .figure img {
+      width: 100%;
+      height: 175px;
+      object-fit: contain;
+      background: #0F172A;
+      border-radius: 5px;
+      display: block;
+    }
+    .figure-tall img {
+      height: 220px;
+      object-fit: cover;
+      background: #111827;
+    }
+    .figure-cap {
+      margin-top: 6px;
+      font-size: 8.2pt;
+      color: var(--slate);
+      text-align: left;
+    }
+    .figure-cap strong { color: var(--navy); }
+
+    /* Tokens / Code */
+    pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 7.2pt;
+      line-height: 1.3;
+      overflow-x: hidden;
+      white-space: pre-wrap;
+      margin: 5px 0 7px 0;
+      border-left: 4px solid var(--orange);
+    }
+    code {
+      font-family: Consolas, monospace;
+      background: #F1F5F9;
+      color: #0F172A;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.5pt;
+    }
+
+    /* UI Mockups */
+    .ui-preview-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 7px 0;
+    }
+    .ui-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 8.3pt;
+    }
+    .ui-card-head {
+      padding: 7px 11px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ui-light { background: #F4F7F6; color: #1A1A1A; }
+    .ui-light .ui-card-head { background: #0D2B52; color: #FFFFFF; }
+    .ui-dark { background: #0F1114; color: #F8F9FA; border-color: #2D3748; }
+    .ui-dark .ui-card-head { background: #1A1C20; color: #FDBA74; border-bottom: 1px solid #2D3748; }
+    .ui-body { padding: 8px 10px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #fff;
+    }
+    .b-diag { background: #0EA5E9; }
+    .b-aprob { background: #F59E0B; color: #111827; }
+    .b-rep { background: #1B4FD8; }
+    .b-listo { background: #198754; }
+    .b-ent { background: #475569; }
+    .btn-sample {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 8pt;
+      margin-right: 4px;
+    }
+    .btn-orange { background: #EA6B1F; color: #fff; }
+    .btn-navy { background: #0D2B52; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <!-- PORTADA -->
+  <div class="cover">
+    <div class="cover-hero">
+      <div>
+        <div class="cover-kicker">Manual de Identidad Visual y Sistema de Diseño</div>
+        <div class="cover-title">Auto 2013 C.A. — SIGA13</div>
+        <p class="cover-sub">Lineamientos de Marca, Uniformes, Paleta 60-30-10, Arquitectura CSS BEM y Estándar UI Web / Móvil</p>
+      </div>
+      <div class="cover-logo-box">
+        <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2011.52.55%20AM.jpeg" alt="Logo Oficial Auto 2013 C.A." />
+      </div>
+    </div>
+    <div class="meta-grid">
+      <div><strong>Comunidad / Empresa:</strong> Auto 2013 C.A. (RIF: J-40248906-4)</div>
+      <div><strong>Versión del Documento:</strong> v0.1 — Base Provisional (Pre-Visita)</div>
+      <div><strong>Proyecto Académico:</strong> SIGA13 — PNFI Trayecto III (UPTAEB 2027)</div>
+      <div><strong>Referencia Técnica:</strong> Evolución de arquitectura CSS/UI de SICGOV (Good Vibes)</div>
+      <div><strong>Ubicación:</strong> Calle 40 entre Carreras 17 y 18, Barquisimeto, Edo. Lara</div>
+      <div><strong>Ecosistema Cubierto:</strong> Web PHP MVC (<code>siga13-web</code>), IA (<code>siga13-ia</code>), App Móvil (<code>siga13-app</code>)</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <div class="callout-title">Propósito de esta Versión Provisional (v0.1)</div>
+    Este manual consolida la identidad visual real observada en las <strong>43 fotografías y 19 videos</strong> levantados de Auto 2013 C.A. (escudo oficial, uniformes, fachada, flyers de Instagram y mostrador) y los fusiona con los estándares de arquitectura visual heredados y mejorados de <strong>SICGOV (Good Vibes)</strong>: regla 60-30-10, Modo Claro/Oscuro, metodología CSS BEM con anidamiento nativo y cumplimiento del baremo UPTAEB (<em>"El diseño de las interfaces cumple con los atributos visuales del negocio"</em>). Se refinará tras la entrevista presencial.
+  </div>
+
+  <h3>Mapa Rápido del Manual de Diseño</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%">Sección</th>
+        <th style="width:42%">Contenido Clave</th>
+        <th style="width:36%">Aplicación Directa en el Proyecto</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1. Identidad y Escudo</strong></td>
+        <td>Análisis del logotipo oficial, variantes físicas y reglas de uso.</td>
+        <td>Cabeceras web, reportes PDF, splash screen móvil y documentos UPTAEB.</td>
+      </tr>
+      <tr>
+        <td><strong>2. Paleta Cromática</strong></td>
+        <td>Colores oficiales extraídos del negocio + regla 60-30-10 + estados.</td>
+        <td>Variables CSS <code>:root</code> / <code>.dark</code> y tema React Native.</td>
+      </tr>
+      <tr>
+        <td><strong>3. Tipografía e Iconografía</strong></td>
+        <td>Fuentes UI, jerarquía y formato tabular para placas, SKU y Bs/USD.</td>
+        <td>Lectura rápida en mostrador, vitrina y órdenes de trabajo.</td>
+      </tr>
+      <tr>
+        <td><strong>4. Uniformes y Piezas Físicas</strong></td>
+        <td>Registro visual de braga, polo, camisa combinada, fachada y QR.</td>
+        <td>Coherencia física-digital y capítulo I/III del informe académico.</td>
+      </tr>
+      <tr>
+        <td><strong>5. Sistema de Diseño UI</strong></td>
+        <td>BEM + CSS nativo, componentes clave, estados de taller y tokens RN.</td>
+        <td><code>siga13-web</code> (PHP/Bootstrap 5.3) y <code>siga13-app</code> (Electiva III).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 1 -->
+  <div class="page-break"></div>
+  <div class="section-tag">Sección 1 • Marca y Logotipo</div>
+  <h1>Identidad Visual de Auto 2013 C.A.</h1>
+
+  <p>La identidad de <strong>Auto 2013 C.A.</strong> comunica solidez técnica, precisión mecánica y confianza comercial. Su emblema principal es un escudo heráldico moderno que integra los dos pilares del negocio: <strong>Taller de Mecánica</strong> (llave inglesa doble boca) y <strong>Venta de Repuestos</strong> (vehículo deportivo estilizado).</p>
+
+  <div class="photo-grid-2 avoid-break">
+    <div class="figure">
+      <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2011.52.55%20AM.jpeg" alt="Escudo Oficial" />
+      <div class="figure-cap"><strong>Figura 1.1 — Escudo Principal:</strong> Emblema azul marino con contorno naranja metálico y plata, tipografía geométrica ancha <code>AUTO2013CA.</code> y cintillos superior e inferior.</div>
+    </div>
+    <div class="figure">
+      <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2011.54.11%20AM.jpeg" alt="Banner Corporativo" />
+      <div class="figure-cap"><strong>Figura 1.2 — Banner Institucional:</strong> Composición diagonal azul rey / carbón con vehículo pickup (Silverado) que define el lenguaje visual para cabeceras y login.</div>
+    </div>
+  </div>
+
+  <h3>1.1 Reglas Provisionales de Uso del Logotipo</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Aspecto</th>
+        <th>Directriz Estándar</th>
+        <th>Uso Prohibido</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Fondo Recomendado</strong></td>
+        <td>Negro carbón (<code>#1A1A1A</code>), Azul marino (<code>#0D2B52</code>) o blanco limpio (con el contorno plata/naranja visible).</td>
+        <td>Colocar sobre fotografías saturadas sin caja o superponer textos sobre el escudo.</td>
+      </tr>
+      <tr>
+        <td><strong>Área de Respeto</strong></td>
+        <td>Dejar un margen libre mínimo equivalente al alto del cintillo superior (<code>TALLER DE MECÁNICA</code>) alrededor de todo el escudo.</td>
+        <td>Recortar puntas del escudo o pegarlo a bordes de pantalla/tarjeta.</td>
+      </tr>
+      <tr>
+        <td><strong>Tamaño Mínimo Digital</strong></td>
+        <td><code>44 px</code> de alto en barra lateral / navbar; <code>120 px</code> en pantalla de Login y encabezados PDF.</td>
+        <td>Usar el escudo completo en favicons menores a <code>32 px</code> (en ese caso usar monograma <code>A13</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Versión Vectorial Pendiente</strong></td>
+        <td>Solicitar en la próxima visita el archivo fuente (<code>.png</code> sin fondo, <code>.svg</code> o <code>.ai</code>) y aclarar uso oficial de <code>@auto2013ca</code> vs <code>@auto2013c.a</code>.</td>
+        <td>Redibujar o alterar las proporciones del vehículo o la llave del escudo.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+  <!-- SECCIÓN 2 -->
+  <div class="section-tag">Sección 2 • Color</div>
+  <h1>Paleta Cromática Oficial (Regla 60-30-10)</h1>
+
+  <p>Siguiendo la evolución de la arquitectura visual de <strong>SICGOV</strong> (que aplicaba la regla 60-30-10 con un protagonista cálido sobre neutros limpios), <strong>SIGA13</strong> adopta los colores reales extraídos de la marca Auto 2013 C.A.: <strong>Azul Marino Corporativo</strong> para estructura y autoridad técnica, y <strong>Naranja Mecánico</strong> como acento de acción.</p>
+
+  <div class="swatch-grid avoid-break">
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:#0D2B52; color:#FFFFFF;">#0D2B52</div>
+      <div class="swatch-body">
+        <div class="swatch-name">Azul Marino Auto2013</div>
+        <div class="swatch-role">Primario institucional (30% estructura: sidebar, encabezados, tablas PDF).</div>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:#EA6B1F; color:#FFFFFF;">#EA6B1F</div>
+      <div class="swatch-body">
+        <div class="swatch-name">Naranja Taller</div>
+        <div class="swatch-role">Acento protagonista (10% CTAs: Nueva Orden, Cobrar, badges clave).</div>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:#1B4FD8; color:#FFFFFF;">#1B4FD8</div>
+      <div class="swatch-body">
+        <div class="swatch-name">Azul Rey Uniforme</div>
+        <div class="swatch-role">Acento secundario: enlaces activos, focus ring y botones secundarios.</div>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:#F4F7F6; color:#1A1A1A; border-bottom:1px solid #E2E8F0;">#F4F7F6</div>
+      <div class="swatch-body">
+        <div class="swatch-name">Gris Taller Claro</div>
+        <div class="swatch-role">Fondo 60% en Modo Claro (descanso visual para jornadas de 8:00 a. m. - 5:00 p. m.).</div>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:#1A1A1A; color:#FFFFFF;">#1A1A1A</div>
+      <div class="swatch-body">
+        <div class="swatch-name">Negro Carbón</div>
+        <div class="swatch-role">Texto principal (claro) y tarjetas base en Modo Oscuro (<code>#1A1C20</code>).</div>
+      </div>
+    </div>
+    <div class="swatch-card">
+      <div class="swatch-color" style="background:#E5E7EB; color:#1A1A1A;">#E5E7EB</div>
+      <div class="swatch-body">
+        <div class="swatch-name">Plata Metálico</div>
+        <div class="swatch-role">Bordes sutiles, divisores de vitrina digital y estados inactivos.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>2.1 Colores Semánticos y Estados del Flujo de Taller</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Estado / Uso Semántico</th>
+        <th>Hex</th>
+        <th>Aplicación en Web y App Móvil</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Éxito / Listo / Pagado</strong></td>
+        <td><code>#198754</code></td>
+        <td>Orden en estado <em>Listo para entrega</em>, stock saludable, pago confirmado.</td>
+      </tr>
+      <tr>
+        <td><strong>Información / Diagnóstico</strong></td>
+        <td><code>#0EA5E9</code></td>
+        <td>Estado <em>En Diagnóstico</em>, notificaciones de llegada de vehículo o tasa BCV.</td>
+      </tr>
+      <tr>
+        <td><strong>Advertencia / En Espera</strong></td>
+        <td><code>#F59E0B</code></td>
+        <td><em>Esperando Aprobación</em> de presupuesto, alerta de unidades bajas (stock mínimo).</td>
+      </tr>
+      <tr>
+        <td><strong>Proceso Activo / En Taller</strong></td>
+        <td><code>#1B4FD8</code></td>
+        <td>Estado <em>En Reparación</em> asignado a mecánico activo en galpón.</td>
+      </tr>
+      <tr>
+        <td><strong>Error / Crítico / Deuda Vencida</strong></td>
+        <td><code>#DC3545</code></td>
+        <td>Stock agotado (<code>0</code>), errores de validación, anulación o saldo vencido.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 3 -->
+  <div class="page-break"></div>
+  <div class="section-tag">Sección 3 • Tipografía e Iconografía</div>
+  <h1>Tipografía y Jerarquía de Lectura</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nivel</th>
+        <th>Familia Tipográfica</th>
+        <th>Tamaño / Peso</th>
+        <th>Uso en SIGA13</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Títulos y Encabezados (H1-H3)</strong></td>
+        <td><code>Plus Jakarta Sans</code> / <code>Inter</code> (fallback <code>Segoe UI</code>)</td>
+        <td><code>20–28 px</code> / Bold (700-800)</td>
+        <td>Títulos de módulos, KPIs del dashboard y encabezados de reportes PDF.</td>
+      </tr>
+      <tr>
+        <td><strong>Cuerpo e Interfaz (UI Body)</strong></td>
+        <td><code>Inter</code> / <code>system-ui</code></td>
+        <td><code>14 px</code> (0.875rem) / Regular-Medium</td>
+        <td>Formularios, etiquetas de campos, tablas DataTables y menús.</td>
+      </tr>
+      <tr>
+        <td><strong>Datos Técnicos y Moneda (Tabular)</strong></td>
+        <td><code>JetBrains Mono</code> / <code>Consolas</code> (<code>font-variant-numeric: tabular-nums</code>)</td>
+        <td><code>13–14 px</code> / SemiBold (600)</td>
+        <td><strong>Placas</strong> (<code>BCC-91E</code>), <strong>SKU</strong> (<code>A-200000</code>), <strong>RIF</strong> (<code>J-40248906-4</code>), montos <strong>USD/Bs</strong> y tasa <strong>BCV</strong>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout-navy">
+    <div class="callout-title">Regla de Iconografía Local (Offline-First)</div>
+    Igual que en <strong>SICGOV</strong>, los iconos (<code>Bootstrap Icons</code> / <code>FontAwesome</code> en Web y <code>@expo/vector-icons</code> en React Native) deben servirse de forma local en <code>public/assets/</code> para garantizar operación fluida incluso si falla la conexión a internet en el mostrador.
+  </div>
+
+  <!-- SECCIÓN 4 -->
+  <div class="section-tag">Sección 4 • Presencia Física, Uniformes y Comunicaciones</div>
+  <h1>Uniformes, Flyers y Material Físico</h1>
+
+  <p>El levantamiento fotográfico documenta tres líneas reales de vestimenta del personal y piezas gráficas promocionales que consolidan la identidad visual fuera del software:</p>
+
+  <div class="photo-grid-3 avoid-break">
+    <div class="figure figure-tall">
+      <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2011.56.59%20AM.jpeg" alt="Uniforme Braga Azul Rey" />
+      <div class="figure-cap"><strong>Figura 4.1 — Uniforme Mecánico:</strong> Conjunto/braga azul rey (<code>#1B4FD8</code>) con escudo frontal izquierdo y contacto en espalda.</div>
+    </div>
+    <div class="figure figure-tall">
+      <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2011.57.32%20AM.jpeg" alt="Polo Negro Oficial" />
+      <div class="figure-cap"><strong>Figura 4.2 — Polo Atención / Técnico:</strong> Polo negro carbón (<code>#1A1A1A</code>) con emblema bordado/estampado en pecho y dorsal blanco.</div>
+    </div>
+    <div class="figure figure-tall">
+      <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2012.05.24%20PM.jpeg" alt="Camisa Combinada" />
+      <div class="figure-cap"><strong>Figura 4.3 — Camisa Corporativa:</strong> Diseño tricolor negro, azul rey y blanco tipo taller/asesor con dirección física en espalda.</div>
+    </div>
+  </div>
+
+  <div class="photo-grid-3 avoid-break">
+    <div class="figure">
+      <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2011.54.12%20AM.jpeg" alt="Tarjeta Digital QR" />
+      <div class="figure-cap"><strong>Figura 4.4 — Tarjeta y QR Catálogo:</strong> Incluye enlace QR hacia <code>catalogo.treinta.co/auto2013ca-79cf82</code>.</div>
+    </div>
+    <div class="figure">
+      <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2012.09.12%20PM.jpeg" alt="Flyer Servicios Naranja" />
+      <div class="figure-cap"><strong>Figura 4.5 — Flyer de Servicios:</strong> Uso dominante de naranja (<code>#EA6B1F</code>), negro y distintivo amarillo de <strong>Cashea</strong>.</div>
+    </div>
+    <div class="figure">
+      <img src="../../resources/levantamiento_inicial/01_fachada_y_local/WhatsApp%20Image%202026-12-06%20at%2011.47.26%20AM.jpeg" alt="Fachada Auto 2013" />
+      <div class="figure-cap"><strong>Figura 4.6 — Fachada y Rótulo:</strong> Aviso superior comercial y exhibición frontal en Calle 40.</div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN 5 -->
+  <div class="page-break"></div>
+  <div class="section-tag">Sección 5 • Sistema de Diseño Digital (Web + Móvil)</div>
+  <h1>Arquitectura CSS (BEM) y Tokens para Web &amp; React Native</h1>
+
+  <p>Siguiendo la <code>STYLE_GUIDE.md</code> de <strong>SICGOV</strong> y los criterios de <strong>Electiva III</strong> (React Native), todas las vistas web emplearán <strong>BEM + Anidamiento Nativo CSS3</strong> (sin usar sintaxis Sass inválida como <code>&amp;__elemento</code>) y soporte nativo de Modo Claro/Oscuro:</p>
+
+<pre>/* Tokens Oficiales SIGA13 — Adaptados de SICGOV/STYLE_GUIDE.md para Auto 2013 C.A. */
+:root {
+  --color-primary: #EA6B1F;           /* Naranja Taller (Acciones CTA) */
+  --color-primary-hover: #C85510;
+  --color-navy: #0D2B52;              /* Azul Marino (Sidebar, Tablas, Cabeceras) */
+  --color-royal: #1B4FD8;             /* Azul Rey (Enlaces y estado En Reparación) */
+  --bg-principal: #F4F7F6;            /* 60% Fondo Claro */
+  --bg-tarjetas: #FFFFFF;             /* 30% Tarjetas y modales */
+  --color-texto: #1A1A1A;
+  --color-borde: #E2E8F0;
+  --transition-base: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.dark {
+  --bg-principal: #0F1114;
+  --bg-tarjetas: #1A1C20;
+  --color-texto: #F8F9FA;
+  --color-borde: #2D3748;
+}
+
+/* Ejemplo BEM con Anidamiento Nativo CSS3 */
+.order-card {
+  background: var(--bg-tarjetas);
+  border: 1px solid var(--color-borde);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 8px;
+  transition: transform var(--transition-base);
+
+  .order-card__plate { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  &:hover { transform: translateY(-2px); }
+}</pre>
+
+  <h3>5.1 Vista Previa de Componentes (Modo Claro vs Modo Oscuro)</h3>
+  <div class="ui-preview-wrap avoid-break">
+    <div class="ui-card ui-light">
+      <div class="ui-card-head">
+        <span>Orden #OT-0142 • Modo Claro</span>
+        <span class="badge b-rep">En Reparación</span>
+      </div>
+      <div class="ui-body">
+        <p style="margin:0 0 6px 0;"><strong>Vehículo:</strong> Chevrolet TrailBlazer • Placa: <code>BCC 91E</code></p>
+        <p style="margin:0 0 8px 0;"><strong>Total Bimoneda:</strong> <code>$145,00</code> / <code>Bs 135.770,75</code> <span style="color:#64748b">(Tasa BCV)</span></p>
+        <span class="btn-sample btn-orange">Agregar Repuesto</span>
+        <span class="btn-sample btn-navy">Registrar Abono</span>
+      </div>
+    </div>
+    <div class="ui-card ui-dark">
+      <div class="ui-card-head">
+        <span>Orden #OT-0143 • Modo Oscuro</span>
+        <span class="badge b-aprob">Esperando Aprobación</span>
+      </div>
+      <div class="ui-body">
+        <p style="margin:0 0 6px 0;"><strong>Vehículo:</strong> Ford EcoSport 4x4 • Tren Trasero</p>
+        <p style="margin:0 0 8px 0;"><strong>Presupuesto:</strong> <code>$92,50</code> • Pago mixto / Cashea habilitado</p>
+        <span class="btn-sample btn-orange">Aprobar Presupuesto</span>
+        <span class="btn-sample" style="background:#334155;color:#fff;">Ver PDF</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>5.2 Badges Oficiales de Ciclo de Vida de Orden de Trabajo</h3>
+  <p>
+    <span class="badge b-diag">1. Recibido / En Diagnóstico</span>
+    <span class="badge b-aprob">2. Esperando Aprobación</span>
+    <span class="badge b-rep">3. En Reparación</span>
+    <span class="badge b-listo">4. Listo para Entrega</span>
+    <span class="badge b-ent">5. Entregado y Facturado</span>
+  </p>
+
+  <h3>5.3 Equivalencia para la App Móvil React Native (<code>siga13-app</code> — Electiva III)</h3>
+  <p>Para cumplir el baremo de Electiva III (<em>"hoja de estilos implementada dentro de sus componentes y separación lógica con hooks"</em>), la app móvil compartirá exactamente el mismo archivo centralizado <code>src/theme/tokens.ts</code> con los hexadecimales oficiales (<code>navy: '#0D2B52'</code>, <code>primary: '#EA6B1F'</code>, <code>royal: '#1B4FD8'</code>), radios (<code>8px</code>) y tipografía tabular para placas y montos.</p>
+
+</body>
+</html>

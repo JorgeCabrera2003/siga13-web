@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manual de Usuario (Provisional) — SIGA13 / Auto 2013 C.A.</title>
+  <style>
+    @page {
+      size: letter;
+      margin: 16mm 15mm 18mm 15mm;
+      @top-left {
+        content: "MANUAL DE USUARIO (PROVISIONAL) — SIGA13 (AUTO 2013 C.A.)";
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+        letter-spacing: 0.4px;
+      }
+      @bottom-left {
+        content: "Guía operativa basada en Diátaxis y Baja Carga Cognitiva • v0.1 Provisional";
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #64748b;
+      }
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 7.5pt;
+        color: #0D2B52;
+        font-weight: 600;
+      }
+    }
+    @page :first {
+      @top-left { content: none; }
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    :root {
+      --navy: #0D2B52;
+      --royal: #1B4FD8;
+      --orange: #EA6B1F;
+      --charcoal: #1A1A1A;
+      --slate: #475569;
+      --border: #CBD5E1;
+      --bg-soft: #F8FAFC;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', -apple-system, Roboto, Arial, sans-serif;
+      color: var(--charcoal);
+      font-size: 9.6pt;
+      line-height: 1.48;
+      background: #ffffff;
+    }
+
+    .page-break { page-break-before: always; }
+    .avoid-break { break-inside: avoid; page-break-inside: avoid; }
+
+    /* Cabecera Editorial estilo Manual Técnico */
+    .doc-header {
+      border-bottom: 3px solid var(--navy);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .doc-kicker {
+      font-size: 8pt;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 3px;
+    }
+    .doc-title {
+      font-size: 22pt;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 4px 0;
+      line-height: 1.1;
+    }
+    .doc-sub {
+      font-size: 10pt;
+      color: var(--slate);
+      margin: 0;
+    }
+    .doc-logo {
+      width: 82px;
+      background: #0F172A;
+      padding: 6px;
+      border-radius: 8px;
+      border: 2px solid var(--orange);
+      flex-shrink: 0;
+    }
+    .doc-logo img { width: 100%; display: block; border-radius: 4px; }
+
+    .spec-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 18px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 8.7pt;
+      margin-bottom: 12px;
+    }
+    .spec-box strong { color: var(--navy); }
+
+    .note-box {
+      background: #FFF7ED;
+      border-left: 4px solid var(--orange);
+      padding: 10px 13px;
+      margin: 10px 0 14px 0;
+      font-size: 9pt;
+    }
+    .info-box {
+      background: #EFF6FF;
+      border-left: 4px solid var(--navy);
+      padding: 10px 13px;
+      margin: 10px 0 14px 0;
+      font-size: 9pt;
+    }
+    .box-title {
+      font-weight: 800;
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--navy);
+      margin-bottom: 3px;
+    }
+
+    .sec-tag {
+      font-size: 8pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--orange);
+      margin-top: 14px;
+      margin-bottom: 2px;
+    }
+    h2 {
+      color: var(--navy);
+      font-size: 14pt;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      padding-bottom: 4px;
+      border-bottom: 2px solid var(--navy);
+    }
+    h3 {
+      color: var(--navy);
+      font-size: 10.8pt;
+      font-weight: 700;
+      margin: 12px 0 6px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 13px 0;
+      font-size: 8.6pt;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      text-align: left;
+      padding: 6.5px 8px;
+      border: 1px solid var(--navy);
+      font-weight: 700;
+    }
+    td {
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #F8FAFC; }
+
+    code {
+      font-family: Consolas, monospace;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 8.3pt;
+      color: #0F172A;
+    }
+
+    /* Diagrama Cadena Operativa */
+    .flow-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin: 10px 0;
+    }
+    .flow-step {
+      border: 1px solid var(--navy);
+      border-top: 4px solid var(--orange);
+      border-radius: 6px;
+      padding: 7px 8px;
+      background: #fff;
+      font-size: 7.9pt;
+    }
+    .flow-step-title {
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 3px;
+      font-size: 8.2pt;
+    }
+
+    /* Wireframe / Maqueta de UI + Foto Real */
+    .split-visual {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+      margin: 8px 0 12px 0;
+      align-items: start;
+    }
+    .mockup-win {
+      border: 1px solid #94A3B8;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #F4F7F6;
+      font-size: 8.1pt;
+    }
+    .mockup-bar {
+      background: #0D2B52;
+      color: #fff;
+      padding: 6px 10px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8pt;
+    }
+    .mockup-content { padding: 10px; }
+    .mock-field {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 4px;
+      padding: 4px 7px;
+      margin-bottom: 6px;
+      font-size: 8pt;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+    }
+    .mock-btn {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 4px;
+      font-weight: 700;
+      font-size: 7.8pt;
+      color: #fff;
+      background: var(--orange);
+    }
+    .mock-btn-sec { background: var(--navy); }
+    .num {
+      display: inline-block;
+      width: 15px;
+      height: 15px;
+      line-height: 15px;
+      text-align: center;
+      border-radius: 50%;
+      background: #0F172A;
+      color: #fff;
+      font-size: 7.2pt;
+      font-weight: 700;
+      margin-right: 3px;
+    }
+
+    .photo-ref {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px;
+      background: var(--bg-soft);
+    }
+    .photo-ref img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+    .photo-ref-cap {
+      font-size: 7.8pt;
+      color: var(--slate);
+      margin-top: 5px;
+    }
+
+    ol.steps {
+      margin: 4px 0 10px 0;
+      padding-left: 18px;
+    }
+    ol.steps li { margin-bottom: 4px; }
+    .pill {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 7.4pt;
+      font-weight: 700;
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+    .pill-ok { background: #DCFCE7; color: #166534; }
+    .pill-warn { background: #FEF3C7; color: #92400E; }
+  </style>
+</head>
+<body>
+
+  <!-- PORTADA EDITORIAL -->
+  <div class="doc-header">
+    <div>
+      <div class="doc-kicker">Documentación Operativa Provisional • Proyecto 2027</div>
+      <div class="doc-title">Manual de Usuario — SIGA13</div>
+      <p class="doc-sub">Sistema de Información Web, IA (PLN) y App Móvil para Auto 2013 C.A. (Taller Mecánico y Venta de Repuestos)</p>
+    </div>
+    <div class="doc-logo">
+      <img src="../../resources/levantamiento_inicial/02_branding_logos_y_uniformes/WhatsApp%20Image%202026-12-06%20at%2011.52.55%20AM.jpeg" alt="Auto 2013 C.A." />
+    </div>
+  </div>
+
+  <div class="spec-box">
+    <div><strong>Organización:</strong> Auto 2013 C.A. (RIF J-40248906-4)</div>
+    <div><strong>Estado del Manual:</strong> Provisional v0.1 (Base Pre-Desarrollo)</div>
+    <div><strong>Plataformas:</strong> Web PHP MVC + Microservicio PLN + App React Native</div>
+    <div><strong>Audiencia:</strong> Propietario, Mostrador/Caja, Mecánicos y Consulta</div>
+    <div><strong>Horario de Operación:</strong> Lunes a sábado, 8:00 a. m. – 5:00 p. m.</div>
+    <div><strong>Enfoque:</strong> Diátaxis + Baja Carga Cognitiva (estilo Good Vibes / UPTAEB)</div>
+  </div>
+
+  <div class="note-box">
+    <div class="box-title">Nota Importante sobre esta Edición Provisional</div>
+    Esta guía base estructura el funcionamiento esperado de <strong>SIGA13</strong> a partir del levantamiento real de <strong>Auto 2013 C.A.</strong> (mostrador actual en Treinta con 1.653 SKUs, pagos bimoneda y galpón de 6–8 puestos) y la metodología de manuales aplicada en <strong>SICGOV (Good Vibes)</strong> y proyectos previos UPTAEB. Las maquetas ilustran el flujo propuesto antes de programar las pantallas definitivas; los puntos con <code>[POR CONFIRMAR]</code> se ajustarán tras la visita al taller.
+  </div>
+
+  <h3>Mapa Rápido de Tareas ("¿Qué necesita hacer hoy?")</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:37%">Si usted desea...</th>
+        <th style="width:28%">Rol mínimo sugerido</th>
+        <th style="width:35%">Ir directamente a la sección</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Entender el orden lógico de trabajo y permisos</td>
+        <td>Todos los usuarios</td>
+        <td><strong>Sección 1:</strong> Modelo Mental y Roles RBAC</td>
+      </tr>
+      <tr>
+        <td>Iniciar sesión en Web o App y ajustar Tasa BCV</td>
+        <td>Todos / Propietario</td>
+        <td><strong>Sección 2:</strong> Primer Ingreso y Panel Principal</td>
+      </tr>
+      <tr>
+        <td>Registrar un cliente (particular o flota) y su vehículo</td>
+        <td>Mostrador / Jefe de Taller</td>
+        <td><strong>Sección 3:</strong> Clientes y Parque Automotor</td>
+      </tr>
+      <tr>
+        <td>Abrir una Orden de Trabajo, diagnóstico y reparación</td>
+        <td>Mostrador / Mecánico</td>
+        <td><strong>Sección 4:</strong> Flujo de Órdenes de Taller</td>
+      </tr>
+      <tr>
+        <td>Consultar repuestos, stock mínimo y vender en mostrador</td>
+        <td>Vendedor / Propietario</td>
+        <td><strong>Sección 5:</strong> Inventario y Venta Mostrador</td>
+      </tr>
+      <tr>
+        <td>Cobrar pagos mixtos (Pago Móvil, Binance, Cashea, USD)</td>
+        <td>Cajero / Propietario</td>
+        <td><strong>Sección 6:</strong> Caja Bimoneda y Cuentas</td>
+      </tr>
+      <tr>
+        <td>Pedir reportes en lenguaje natural al asistente PLN</td>
+        <td>Propietario / Supervisor</td>
+        <td><strong>Sección 7:</strong> Consultas Inteligentes (IA)</td>
+      </tr>
+      <tr>
+        <td>Resolver un aviso en pantalla o duda frecuente</td>
+        <td>Todos los usuarios</td>
+        <td><strong>Sección 8:</strong> Avisos del Sistema y FAQ</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 1 -->
+  <div class="sec-tag">Sección 1 • Modelo Mental</div>
+  <h2>Orden Lógico Operativo y Roles del Taller</h2>
+
+  <p>A diferencia de una aplicación genérica de tienda (como <em>Treinta</em>, donde todo se registra como venta suelta), <strong>SIGA13</strong> conecta el mostrador con el galpón siguiendo una cadena de 5 eslabones:</p>
+
+  <div class="flow-row avoid-break">
+    <div class="flow-step">
+      <div class="flow-step-title">1. Catálogos Base</div>
+      Repuestos (1.653+ SKUs), Servicios mecánicos, Tasa BCV del día y Personal.
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-title">2. Cliente y Placa</div>
+      Datos de dueño o flota + historial único del vehículo por placa y km.
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-title">3. Orden / Venta</div>
+      Diagnóstico (gratis/promo), presupuesto, aprobación y asignación al mecánico.
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-title">4. Cobro Mixto</div>
+      Efectivo, Pago Móvil, Zelle, Binance, Cashea, pagos parciales y deudas.
+    </div>
+    <div class="flow-step">
+      <div class="flow-step-title">5. Reportes + PLN</div>
+      Balance diario, comisiones, alertas de stock y consultas en lenguaje natural.
+    </div>
+  </div>
+
+  <h3>1.1 Perfiles y Roles Propuestos (RBAC)</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Rol en SIGA13</th>
+        <th>Acceso Web (<code>siga13-web</code>)</th>
+        <th>Acceso App Móvil (<code>siga13-app</code>)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Propietario / Admin</strong></td>
+        <td>Acceso total: usuarios, roles, bitácora, costos, inventario, caja, órdenes, PLN y backups.</td>
+        <td>Dashboard gerencial, aprobación de presupuestos, consulta de balance y alertas.</td>
+      </tr>
+      <tr>
+        <td><strong>Mostrador / Caja</strong></td>
+        <td>Clientes, vehículos, recepción, presupuestos, venta de repuestos, caja bimoneda y deudas.</td>
+        <td>Consulta rápida de precios/stock en pasillo y captura de fotos de recepción.</td>
+      </tr>
+      <tr>
+        <td><strong>Jefe de Taller / Mecánico</strong></td>
+        <td>Consulta y actualización de órdenes asignadas, diagnóstico y solicitud de repuestos.</td>
+        <td>Vista principal en patio: ver vehículos asignados, cambiar estado y pedir piezas.</td>
+      </tr>
+      <tr>
+        <td><strong>Consulta / Auditor</strong></td>
+        <td>Solo lectura: consulta historial por placa y reportes sin botones de edición.</td>
+        <td>Consulta de estado e indicadores en modo lectura.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 2 -->
+  <div class="page-break"></div>
+  <div class="sec-tag">Sección 2 • Tutorial Inicial</div>
+  <h2>Primer Ingreso, Tasa BCV y Panel Principal</h2>
+
+  <div class="split-visual avoid-break">
+    <div class="mockup-win">
+      <div class="mockup-bar">
+        <span>SIGA13 — Inicio de Sesión (Provisional)</span>
+        <span>Auto 2013 C.A.</span>
+      </div>
+      <div class="mockup-content">
+        <div class="mock-field"><span><span class="num">1</span> Usuario / Cédula:</span> <code>V-12345678</code></div>
+        <div class="mock-field"><span><span class="num">2</span> Contraseña:</span> <code>••••••••</code></div>
+        <div class="mock-field"><span><span class="num">3</span> Verificación de Seguridad:</span> <code>reCAPTCHA / Token</code></div>
+        <div style="margin-top:8px;">
+          <span class="mock-btn"><span class="num">4</span> Ingresar al Sistema</span>
+          <span class="mock-btn mock-btn-sec"><span class="num">5</span> Modo Oscuro</span>
+        </div>
+      </div>
+    </div>
+    <div class="photo-ref">
+      <img src="../../resources/levantamiento_inicial/03_inventario_y_exhibicion/WhatsApp%20Image%202026-12-06%20at%2011.47.30%20AM.jpeg" alt="Estación de trabajo en mostrador" />
+      <div class="photo-ref-cap"><strong>Estación física real:</strong> Computadora de escritorio en mostrador de Auto 2013 C.A. donde operará el módulo Web principal.</div>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li>Abra el navegador en la PC del mostrador e ingrese la dirección local o web del sistema.</li>
+    <li>Escriba su <strong>Usuario</strong> <span class="num">1</span> y <strong>Contraseña</strong> <span class="num">2</span> asignados por el Propietario.</li>
+    <li>Complete la verificación <span class="num">3</span> y presione <strong>Ingresar al Sistema</strong> <span class="num">4</span>.</li>
+    <li>En la barra superior del Dashboard verificará la <strong>Tasa BCV del día</strong> (ej. <code>1 USD = 936,35 Bs</code>) y podrá alternar entre <strong>Modo Claro y Modo Oscuro</strong> <span class="num">5</span>.</li>
+  </ol>
+
+  <!-- SECCIÓN 3 -->
+  <div class="sec-tag">Sección 3 • Clientes y Parque Automotor</div>
+  <h2>Registro de Clientes y Vehículos por Placa</h2>
+
+  <p>SIGA13 separa la ficha del cliente (particular o empresa/flota) de sus vehículos asociados, evitando perder el historial mecánico como ocurría antes al escribir nombres abreviados en ventas genéricas.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:24%">Bloque de Datos</th>
+        <th style="width:44%">Campos Mínimos</th>
+        <th style="width:32%">Ejemplo Real Observado</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Cliente / Flota</strong></td>
+        <td>Cédula o RIF, Nombre/Razón Social, Teléfono WhatsApp, Tipo (Particular / Flota).</td>
+        <td><code>Transporte de Desechos Médicos (TODO CASO)</code> o cliente particular.</td>
+      </tr>
+      <tr>
+        <td><strong>Vehículo</strong></td>
+        <td><strong>Placa (única)</strong>, Marca, Modelo, Año, Color, Motor/Cilindrada y Kilometraje actual.</td>
+        <td>Chevrolet TrailBlazer <code>BCC 91E</code> • Ford EcoSport • Kia Rio Stylus.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-break"></div>
+
+  <!-- SECCIÓN 4 -->
+  <div class="sec-tag">Sección 4 • Operación de Taller</div>
+  <h2>Gestión de Órdenes de Trabajo (Del Diagnóstico a la Entrega)</h2>
+
+  <div class="split-visual avoid-break">
+    <div class="mockup-win">
+      <div class="mockup-bar">
+        <span>Nueva Orden de Trabajo #OT-0142</span>
+        <span>Estado: En Diagnóstico</span>
+      </div>
+      <div class="mockup-content">
+        <div class="mock-field"><span><span class="num">1</span> Vehículo (Placa):</span> <code>BCC 91E — TrailBlazer</code></div>
+        <div class="mock-field"><span><span class="num">2</span> Tipo Ingreso:</span> <code>Rodando / Grúa [ ]</code></div>
+        <div class="mock-field"><span><span class="num">3</span> Servicio(s):</span> <code>Tren Delantero + Escaneo</code></div>
+        <div class="mock-field"><span><span class="num">4</span> Diagnóstico Inicial:</span> <code>Promoción Gratis ($0)</code></div>
+        <div class="mock-field"><span><span class="num">5</span> Mecánico Asignado:</span> <code>[POR CONFIRMAR]</code></div>
+        <span class="mock-btn">Guardar Orden</span>
+        <span class="mock-btn mock-btn-sec">Enviar Presupuesto WhatsApp</span>
+      </div>
+    </div>
+    <div class="photo-ref">
+      <img src="../../resources/levantamiento_inicial/04_taller_trabajos_y_vehiculos/WhatsApp%20Image%202026-12-06%20at%2012.23.04%20PM.jpeg" alt="Galpón de mecánica Auto 2013 C.A." />
+      <div class="photo-ref-cap"><strong>Galpón real (6–8 puestos):</strong> La App Móvil (<code>siga13-app</code>) permitirá a los mecánicos actualizar órdenes y pedir repuestos directo desde el vehículo.</div>
+    </div>
+  </div>
+
+  <ol class="steps">
+    <li><strong>Recepción:</strong> Busque la placa <span class="num">1</span> (o cree el vehículo). Indique si llegó rodando o en grúa <span class="num">2</span> y registre la falla reportada.</li>
+    <li><strong>Diagnóstico y Presupuesto:</strong> El mecánico inspecciona el vehículo (aplicando <em>Diagnóstico Gratis</em> cuando corresponda <span class="num">4</span>) y se genera el presupuesto con repuestos + mano de obra para aprobación del cliente.</li>
+    <li><strong>Reparación y Repuestos:</strong> Al aprobar, la orden pasa a <em>En Reparación</em>; los repuestos retirados del almacén se vinculan a la orden (descontando stock automáticamente) o se marcan como <em>Aportados por el cliente</em> <code>[POR CONFIRMAR]</code>.</li>
+    <li><strong>Cierre y Entrega:</strong> Al finalizar las pruebas de encendido/rodaje, marque <em>Listo para Entrega</em> y proceda al cobro.</li>
+  </ol>
+
+  <!-- SECCIÓN 5 -->
+  <div class="page-break"></div>
+  <div class="sec-tag">Sección 5 • Inventario y Mostrador</div>
+  <h2>Control de Repuestos y Ventas Directas (Migración desde Treinta)</h2>
+
+  <div class="split-visual avoid-break">
+    <div class="mockup-win">
+      <div class="mockup-bar">
+        <span>Ficha de Repuesto — SKU A-200000</span>
+        <span>Stock: 15 (Min: 5)</span>
+      </div>
+      <div class="mockup-content">
+        <div class="mock-field"><span>Nombre:</span> <code>ABRAZADERA 3/4</code></div>
+        <div class="mock-field"><span>Categoría:</span> <code>Abrazaderas</code></div>
+        <div class="mock-field"><span>Costo Unitario:</span> <code>$ 0,17 (Bs 159,18)</code></div>
+        <div class="mock-field"><span>Precio Venta:</span> <code>$ 0,25 (Bs 234,09)</code></div>
+        <div class="mock-field"><span>Catálogo Público QR:</span> <code>Visible [✓]</code></div>
+        <span class="mock-btn">+ Vender en Mostrador</span>
+        <span class="mock-btn mock-btn-sec">Ver Kardex</span>
+      </div>
+    </div>
+    <div class="photo-ref">
+      <img src="../../resources/levantamiento_inicial/05_sistema_actual_treinta_y_pagos/WhatsApp%20Image%202026-12-06%20at%2012.32.22%20PM.jpeg" alt="Inventario actual en Treinta" />
+      <div class="photo-ref-cap"><strong>Base actual detectada:</strong> 1.653 referencias activas en Treinta ($65.067,24 de inventario) listas para planificar importación inicial.</div>
+    </div>
+  </div>
+
+  <p>En <strong>SIGA13</strong>, cada repuesto conserva código interno, lector de código de barras, ubicación física en anaquel, costo USD/Bs, precio de venta sincronizado con tasa BCV y alerta de stock mínimo (filtro de <em>Unidades Bajas</em>).</p>
+
+  <!-- SECCIÓN 6 -->
+  <div class="sec-tag">Sección 6 • Finanzas Bimoneda</div>
+  <h2>Caja, Pagos Mixtos, Cashea y Cuentas por Cobrar</h2>
+
+  <div class="info-box avoid-break">
+    <div class="box-title">Resolución de Pagos Mixtos (Diferencia Clave frente a Treinta)</div>
+    En las capturas actuales se observó que un mismo cliente paga dividido (ej. <code>50% Transferencia + 50% Pago Móvil</code> o <code>80%/20%</code>), obligando a crear múltiples registros sueltos. En <strong>SIGA13</strong>, una sola factura u orden permite añadir <strong>múltiples líneas de pago</strong> en la misma transacción.
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Método de Pago Habilitado</th>
+        <th>Moneda Base</th>
+        <th>Datos de Validación Recomendados</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Efectivo</strong></td><td>USD / Bs</td><td>Monto recibido y vuelto calculado a tasa BCV.</td></tr>
+      <tr><td><strong>Pago Móvil / Transferencia</strong></td><td>Bs</td><td>Número de referencia, banco emisor y teléfono/cédula.</td></tr>
+      <tr><td><strong>Tarjeta (Punto de Venta)</strong></td><td>Bs</td><td>Últimos dígitos / lote o comprobante de cierre.</td></tr>
+      <tr><td><strong>Zelle / Binance</strong></td><td>USD / USDT</td><td>Correo/titular o ID de orden Binance Pay.</td></tr>
+      <tr><td><strong>Cashea / Crédito (Deudas)</strong></td><td>USD</td><td>Inicial cobrada + saldo pendiente en módulo de Cuentas por Cobrar.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 7 -->
+  <div class="sec-tag">Sección 7 • Componente Inteligente (PLN)</div>
+  <h2>Asistente de Consultas y Reportes con IA (<code>siga13-ia</code>)</h2>
+
+  <p>Basado en la arquitectura desacoplada de <strong>MAR-IA (SICGOV)</strong> con FastAPI y <code>scikit-learn</code>, el módulo inteligente permitirá al propietario solicitar métricas y reportes PDF escribiendo en lenguaje cotidiano sin saber SQL:</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:46%">Ejemplo de Consulta Escrita por el Usuario</th>
+        <th style="width:54%">Respuesta / Reporte que Generará SIGA13-IA</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><em>"Dame las órdenes de trabajo abiertas esta semana"</em></td><td>Listado PDF/pantalla de vehículos actualmente en galpón, mecánico y estado.</td></tr>
+      <tr><td><em>"¿Qué repuestos de tren delantero están bajo stock mínimo?"</em></td><td>Tabla priorizada de SKUs por debajo de su alerta de unidades (ej. &le; 5).</td></tr>
+      <tr><td><em>"Total de ingresos por Pago Móvil y Binance del mes"</em></td><td>Resumen bimoneda desglosado por método de pago y comparación de costos.</td></tr>
+      <tr><td><em>"Historial de servicios de la placa BCC 91E"</em></td><td>Bitácora cronológica de fallas, kilómetros, repuestos cambiados y garantías.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- SECCIÓN 8 -->
+  <div class="sec-tag">Sección 8 • Referencia Rápida</div>
+  <h2>Catálogo Provisional de Avisos y Preguntas Frecuentes</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Aviso en Pantalla</th>
+        <th>Causa Probable</th>
+        <th>Cómo Resolverlo</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Stock insuficiente para orden</strong></td>
+        <td>Intentó asignar más unidades de las registradas en almacén.</td>
+        <td>Verifique conteo físico en anaquel o marque el repuesto como <em>Traído por el cliente</em>.</td>
+      </tr>
+      <tr>
+        <td><strong>Tasa BCV sin actualizar</strong></td>
+        <td>Inició la jornada sin confirmar la tasa oficial vigente.</td>
+        <td>Ingrese la tasa BCV en <em>Configuración → Tasa del Día</em> antes de facturar en Bs.</td>
+      </tr>
+      <tr>
+        <td><strong>Saldo pendiente al cerrar orden</strong></td>
+        <td>La suma de los pagos mixtos es menor al total de la orden.</td>
+        <td>Agregue otro método de pago (ej. Pago Móvil + Efectivo) o registre el remanente en <em>Cuentas por Cobrar / Cashea</em>.</td>
+      </tr>
+      <tr>
+        <td><strong>Acceso restringido por rol</strong></td>
+        <td>Su perfil (ej. Mecánico) no incluye acciones de Caja o Seguridad.</td>
+        <td>Solicite al Propietario revisar sus permisos en <em>Seguridad → Roles y Permisos</em>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Preguntas Frecuentes (FAQ)</h3>
+  <ul>
+    <li><strong>¿Se perderán los 1.653 repuestos que ya cargamos en Treinta?</strong> No; se prevé una importación asistida (CSV/Excel) al migrar al sistema definitivo.</li>
+    <li><strong>¿Qué pasa si un vehículo entra por grúa o necesita repuestos externos?</strong> La orden de trabajo admite ingreso por grúa y registro diferenciado entre piezas del inventario propio y piezas externas.</li>
+    <li><strong>¿Puedo consultar el taller desde el teléfono?</strong> Sí; además de la web responsive, el proyecto contempla la app móvil <code>siga13-app</code> en React Native para patio y seguimiento gerencial.</li>
+  </ul>
+
+</body>
+</html>

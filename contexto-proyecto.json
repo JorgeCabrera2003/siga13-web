@@ -1,0 +1,236 @@
+{
+  "meta": {
+    "role": "Arquitecto de Software Senior, Scrum Master y Asesor Académico de Proyecto Socio-Tecnológico (UPTAEB - PNFI)",
+    "target_ide": "Google Antigravity IDE",
+    "language": "es-VE",
+    "time_format": "12h (a. m. / p. m.)",
+    "last_updated": "2026-12-06",
+    "project_lead": {
+      "name": "TSU Jorge Cabrera",
+      "github_user": "JorgeCabrera2003",
+      "role": "Líder Técnico / Desarrollador de Software / Scrum Master"
+    }
+  },
+  "project_identity": {
+    "short_name": "SIGA13",
+    "alternative_names": ["SICAT", "SIGAR"],
+    "full_academic_title": "Sistema de Información Web para la Gestión de Taller Mecánico y Venta de Repuestos con Procesamiento de Lenguaje Natural (PLN) para la Comunidad 'Auto 2013 C.A.' en Barquisimeto, Estado Lara",
+    "academic_period": "Proyecto 2027",
+    "institution": "Universidad Politécnica Territorial del Estado Lara Andrés Eloy Blanco (UPTAEB) - PNFI",
+    "reference_project": {
+      "name": "SICGOV",
+      "local_paths": {
+        "web_repo": "\\\\wsl.localhost\\Ubuntu\\home\\jacabreram\\proyectos\\Proyecto UPTAEB - trayecto 3\\SICGOV",
+        "ai_repo": "\\\\wsl.localhost\\Ubuntu\\home\\jacabreram\\proyectos\\Proyecto UPTAEB - trayecto 3\\Mar-ia",
+        "academic_docs_downloads": [
+          "C:\\Users\\PC\\Downloads\\Baremos Proyecto Fase II.docx.pdf",
+          "C:\\Users\\PC\\Downloads\\SRS - GOOB VIBES.pdf",
+          "C:\\Users\\PC\\Downloads\\Matriz_de_Trazabilidad_de_Pruebas_SICGOV.docx",
+          "C:\\Users\\PC\\Downloads\\Manual Integral y Guía de Buenas Prácticas Pruebas Unitarias con PHPUnit en SICGOV.pdf",
+          "C:\\Users\\PC\\Downloads\\Manual Integral y Guía Maestra de Pruebas Unitarias 2.0 PHPUnit en SICGOV.pdf",
+          "C:\\Users\\PC\\Downloads\\Pruebas de Software en Ingeniería de Software (SICGOV).pptx",
+          "C:\\Users\\PC\\Downloads\\Estadísticas del Sistema - SICGOV.pdf",
+          "C:\\Users\\PC\\Downloads\\Video de Implantacion y pruebas Good Vibes.docx"
+        ]
+      },
+      "usage_rule": "Reutilizar la arquitectura limpia MVC PHP 8+, estructura de pruebas PHPUnit, microservicio FastAPI PLN, documentación académica UPTAEB y estándares de calidad de SICGOV, corrigiendo inconsistencias de numeración/redacción detectadas en el SRS anterior y adaptando todo desde cero a Auto 2013 C.A. No arrastrar datos ni lógica de restaurante."
+    }
+  },
+  "client_profile": {
+    "commercial_name": "Auto 2013 C.A.",
+    "business_type": "Taller de Mecánica, Electricidad Automotriz y Venta de Repuestos",
+    "rif": "J-40248906-4",
+    "location": {
+      "address": "Calle 40 entre Carreras 18 y 17, frente a Distribuidora Bara Licor (la licorería)",
+      "access_note": "Acceso vehicular por Calle 41 -> Carrera 17/18 -> Calle 40 debido al sentido vial; cuenta con dos accesos contiguos: local de venta de repuestos a la izquierda y portón metálico alto del galpón de mecánica a la derecha.",
+      "parish": "Parroquia La Concepción",
+      "city": "Barquisimeto",
+      "state": "Lara",
+      "country": "Venezuela"
+    },
+    "schedule": "Lunes a sábado, 8:00 a. m. a 5:00 p. m.",
+    "contact": {
+      "phone_owner": "0414-5614508",
+      "emails_found": ["auto2013c@gmail.com", "auto2013c.a@gmail.com"],
+      "instagram_handles_found": ["@auto2013ca", "@auto2013c.a"],
+      "treinta_catalog_url": "https://catalogo.treinta.co/auto2013ca-79cf82",
+      "note_to_validate": "Confirmar en visita cuál correo (@gmail) y usuario de Instagram es el principal vigente."
+    },
+    "branding_observed": {
+      "logo": "Escudo azul marino con borde metálico plata/naranja, llave inglesa doble boca, vehículo deportivo blanco, texto 'TALLER DE MECÁNICA / AUTO2013CA. / VENTA DE REPUESTOS'.",
+      "color_palette": {
+        "primary_navy": "#0D2B52",
+        "accent_royal_blue": "#1B4FD8",
+        "accent_orange": "#EA6B1F",
+        "charcoal_dark": "#1A1A1A",
+        "silver_light": "#E5E7EB"
+      },
+      "uniforms_observed": [
+        "Conjunto/braga azul rey con logo en pecho y datos en espalda",
+        "Polo negro con logo en pecho y datos en espalda",
+        "Camisa de taller combinada negro/azul rey/blanco",
+        "Camisa beige usada en área eléctrica"
+      ]
+    },
+    "verified_operations_from_media": {
+      "services_offered": [
+        "Cambio de aceite y filtros",
+        "Tren delantero y suspensión",
+        "Frenos en general (discos, pastillas, bombas)",
+        "Reparación de motor (culata, cadena/correa de tiempo, pistones, bruñido de cilindros)",
+        "Reparación de caja",
+        "Electricidad automotriz (alternadores, cableado, electroventiladores)",
+        "Limpieza de inyectores",
+        "Escaneo automotriz y diagnóstico inicial gratuito (según promoción vigente)",
+        "Venta de repuestos y lubricantes al detal (mostrador y catálogo virtual)"
+      ],
+      "vehicle_types_and_brands": [
+        "Sedanes, hatchbacks, camionetas SUV, pickups y flotas comerciales (ej. Transporte de Desechos Médicos / TODO CASO)",
+        "Marcas observadas en señalética y galpón: Chevrolet (Aveo, Optra, Spark, TrailBlazer, Silverado), Ford (EcoSport, Explorer, Fiesta), Toyota (4Runner, Hilux, Land Cruiser), Kia (Rio Stylus), Chery (Orinoco/Arauca), Jeep (Grand Cherokee), Honda (Civic), Mercedes-Benz (W210), Chrysler, Fiat, Hyundai, Volkswagen, Peugeot, Tata (Indica)."
+      ],
+      "current_system_and_inventory": {
+        "software": "App móvil Treinta (cuenta 'AUTO2013 C.A', rol Propietario)",
+        "registered_skus": 1653,
+        "inventory_cost_usd": 65067.24,
+        "tracked_fields": ["Nombre", "Código interno (ej. A-200000)", "Código de barras", "Categoría", "Unidades", "Alerta stock mínimo", "Costo USD/Bs", "Precio venta USD/Bs", "Tasa BCV", "Catálogo virtual"],
+        "identified_gaps": [
+          "Treinta es un POS comercial genérico: no gestiona órdenes de trabajo ni historial por placa/vehículo.",
+          "No separa mano de obra/comisiones de mecánicos de la venta de repuestos (registran servicios/abonos como ítems genéricos ej. '(50%) Pago parcial (1 Ford fie...)').",
+          "No gestiona flujo de diagnóstico -> presupuesto -> aprobación -> reparación -> garantía.",
+          "No integra consultas inteligentes PLN ni reportes PDF gerenciales."
+        ]
+      },
+      "payment_methods_observed": [
+        "Efectivo (USD / Bs)",
+        "Tarjeta (Punto de venta)",
+        "Transferencia bancaria",
+        "Pago Móvil (QR en entrada)",
+        "Zelle",
+        "Binance (QR en entrada)",
+        "Cashea (flyers y habladores en mostrador)",
+        "Pagos mixtos/parciales (ej. 50%/50% o 80%/20%) y control de Deudas/abonos"
+      ],
+      "infrastructure_observed": {
+        "workshop_capacity": "Galpón techado con capacidad simultánea observada de 6 a 8 vehículos, más atención ocasional en acera frontal.",
+        "tools_and_equipment": "Polipasto/señorita de cadena en viga, prensa hidráulica, burros/torres TOTAL, gatos, pistola de impacto, esmeril angular, juego de dados, bruñidor de cilindros, probador eléctrico. Sin elevadores hidráulicos de 2 postes visibles.",
+        "hardware_counter": "PC de escritorio con monitor en mostrador, teclado, vitrinas de vidrio, anaqueles metálicos con etiquetas impresas por ubicación, gaveteros azules, aire split, cámaras CCTV."
+      }
+    },
+    "data_collection_status": {
+      "completed": [
+        "Nombre comercial, tipo de negocio y RIF (J-40248906-4)",
+        "Ubicación exacta, punto de referencia (frente a Distribuidora Bara Licor) y ruta vehicular",
+        "Horario de atención (Lunes a sábado 8:00 a. m. - 5:00 p. m.)",
+        "Medios de contacto, QR de catálogo Treinta y presencia visual",
+        "Branding oficial: escudo, paleta de colores, uniformes y flyers",
+        "Catálogo base de servicios mecánicos, tipos de vehículos y familias de repuestos",
+        "Sistema actual identificado (Treinta: 1.653 referencias, $65.067,24 costo) y métodos de pago"
+      ],
+      "pending_discovery_blocks": [
+        "1. Reseña histórica (confirmar año de fundación 2013 y posible sede previa de 2016 en Carrera 35 con Av. Carabobo), misión, visión y valores.",
+        "2. Confirmar correo oficial activo (auto2013c vs auto2013c.a) y handle principal de Instagram (@auto2013ca vs @auto2013c.a).",
+        "3. Organigrama exacto, cantidad total de trabajadores, especialidades de mecánicos, ayudantes, cajeros/vendedores y esquema de pago/comisiones.",
+        "4. Detalle de clientes particulares vs flotas/empresas (ej. Transporte de Desechos Médicos / TODO CASO) y volumen diario/semanal de órdenes.",
+        "5. Reglas exactas de flujo operativo: recepción (presencial, WhatsApp, grúa), condiciones del diagnóstico gratis, aprobación de presupuestos, garantías y cobro con Cashea/Deudas.",
+        "6. Inventario de hardware exacto: especificaciones de la PC del mostrador, impresora fiscal/tickets, lector de código de barras y estabilidad de internet.",
+        "7. Frecuencia y mecanismo de abastecimiento con proveedores (ej. MHW, Hybrid, Valvoline, Zoto, Master King) y manejo de repuestos comprados por el cliente vs suministrados por el taller."
+      ]
+    }
+  },
+  "workspace_architecture": {
+    "drive_root_id": "1Lopb63A08sbuTje8Phzv-2NPQUcXzqtz",
+    "drive_folders": {
+      "00_LEVANTAMIENTO_DATOS_Y_BRANDING": "19w3x5eOQCbCrsPJ5iGBUJ0KO026Nxv7d",
+      "01_INTERNO_EQUIPO": "1nGIrX9EXJUbGfLNAjr8Dx3lUos28BNka",
+      "02_DOCUMENTACION_Y_DIAGRAMAS": "1rIz35dtYkOp2VybK0BXNcCAfvh4oQ57T",
+      "02_DOCUMENTACION_Y_DIAGRAMAS/01_Manuales_Provisionales": "19EZEtXryZWG3-JUFfApiOWGvqRsBcaiZ",
+      "03_EVIDENCIAS": "1H--BqHVEVuXTDKmDB7oaUPY8awxdDJ6M",
+      "04_MATERIAS_RELACIONADAS": "1Xs56zhZbZMxm9gSOOWUru_8UnoD6y43y",
+      "05_REVISION_DEL_TUTOR": "1z2MV2EP0Ah5OOVwxRDemODuLoWdJHjXt",
+      "06_ENTREGAS_FINALES": "1eWX5R-O90XzbmB96KiIqdvIt73frIbyg"
+    },
+    "local_workspace": {
+      "root": "c:\\proyectos\\siga13",
+      "directories": [
+        "docs/ (Análisis de levantamiento, inventario SICGOV, Cuadro de Procesos, manuales provisionales HTML/PDF)",
+        "resources/levantamiento_inicial/ (43 fotos y 19 videos clasificados por categoría; respaldado en Drive e ignorado en Git)",
+        "diagrams/ (Pendiente: Draw.io, Mermaid, PlantUML)",
+        "src/ (Pendiente: Sistema Web PHP 8+ MVC)",
+        "ai-service/ (Pendiente: Reservas locales; repo dedicado siga13-ia)",
+        "tests/ (Pendiente: PHPUnit y Codeception)",
+        "management/ (Pendiente: Plantillas WhatsApp, Trello, Cronograma)"
+      ]
+    },
+    "github_architecture": {
+      "project_name": "SIGA13 - Auto 2013 C.A. (Proyecto 2027)",
+      "project_number": 2,
+      "project_url": "https://github.com/users/JorgeCabrera2003/projects/2",
+      "repositories": [
+        {
+          "name": "siga13-web",
+          "url": "https://github.com/JorgeCabrera2003/siga13-web",
+          "visibility": "private",
+          "branches": ["main", "dev"],
+          "stack": "PHP 8.2+ OOP MVC, PDO, MySQL/MariaDB, HTML5/CSS3 BEM, JS ES6+, Dompdf, PHPUnit",
+          "purpose": "Sistema de Información Web principal (taller, inventario, caja bimoneda, RBAC, auditoría)."
+        },
+        {
+          "name": "siga13-ia",
+          "url": "https://github.com/JorgeCabrera2003/siga13-ia",
+          "visibility": "private",
+          "branches": ["main", "dev"],
+          "stack": "Python 3.11+, FastAPI, scikit-learn, PyMySQL/SQLAlchemy, generación de reportes",
+          "purpose": "Microservicio desacoplado de Procesamiento de Lenguaje Natural (PLN) para consultas ejecutivas y reportes automatizados."
+        },
+        {
+          "name": "siga13-app",
+          "url": "https://github.com/JorgeCabrera2003/siga13-app",
+          "visibility": "private",
+          "branches": ["main", "dev"],
+          "stack": "React Native (Expo / CLI), TypeScript/JS, Hooks personalizados, StyleSheet modular",
+          "purpose": "Aplicación móvil requerida para Electiva III y operación ágil en patio (recepción de vehículos, seguimiento de órdenes y consulta rápida)."
+        }
+      ]
+    }
+  },
+  "academic_deliverables": {
+    "evaluation_alignment_uptaeb": {
+      "tutor_asesor_5pct": "Entregas puntuales, diseño acorde a atributos visuales del negocio (azul/naranja/negro Auto 2013 C.A.), plan de pruebas alfa/beta y casos de prueba.",
+      "ingenieria_software_20pct": "Escenarios/casos de prueba, técnicas/tipos de prueba, pipelines CI, pruebas automatizadas y cobertura, integración BD/servicios, actas de validación.",
+      "docente_proyecto_10pct": "Capítulo III, manual de usuario por rol, plan de instalación, capacitación y pruebas de aceptación, mejoras de seguridad/escalabilidad, actas/citas.",
+      "electiva_iii_5pct": "Aplicación móvil React Native funcional, arquitectura documentada, correcta componentización, hooks separando lógica de UI y hoja de estilos."
+    },
+    "chapter_1_structure": {
+      "1.1": "Caracterización de la Comunidad (Auto 2013 C.A.)",
+      "1.2": {
+        "title": "Diagnóstico Situacional y Modelado del Negocio",
+        "items": [
+          "a. Técnicas e Instrumentos de recolección de datos (Entrevista Semiestructurada basada en Sampieri)",
+          "b. Análisis e interpretación de la información",
+          "c. Problemas, necesidades o intereses del contexto",
+          "d. Modelado del negocio: Cuadro de Procesos, Diagrama de Caso de Uso del Negocio, Diagramas de Actividades y Plantillas IBM",
+          "e. Descripción de la solución propuesta"
+        ]
+      },
+      "1.3": "Objetivos del Proyecto (General y Específicos)",
+      "1.4": {
+        "title": "Fundamentación del Proyecto",
+        "items": [
+          "Bases teóricas (Scrum, MVC, Software Libre, PLN/IA, Desarrollo Móvil)",
+          "Bases legales Venezuela (CRBV Art. 108 y 110, LOCTI Art. 1, Ley de Infogobierno Art. 1, Ley Especial Contra Delitos Informáticos, Ley de Mensajes de Datos y Firmas Electrónicas, LOTTT)",
+          "Impacto social",
+          "Vinculación con el Plan de la Patria 2025-2031 / Plan de las 7T",
+          "Líneas de investigación del PNFI"
+        ]
+      }
+    }
+  },
+  "agent_directives": {
+    "current_phase": "FASE 1 - Levantamiento de Datos, Organización de Recursos y Estructura de Procesos (NO codificar PHP ni generar diagramas UML todavía)",
+    "working_rules": [
+      "No generar código PHP ni diagramas UML/Mermaid hasta completar la entrevista y validar el Cuadro de Procesos con el usuario.",
+      "No inventar datos internos no confirmados (empleados, salarios/comisiones, precios no observados, reseña histórica previa a 2026); usar siempre marcadores [POR CONFIRMAR].",
+      "Al recibir nuevas respuestas, audios o fotos de visitas al taller, actualizar este JSON, docs/01_ANALISIS_RECURSOS_INICIALES.md y docs/02_CUADRO_DE_PROCESOS_ESTRUCTURA.md."
+    ]
+  }
+}
