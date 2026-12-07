@@ -35,8 +35,11 @@ Para alinear el desarrollo con la exigencia académica (Web PHP MVC + Microservi
 | **`siga13-ia`** | Python 3.11+, FastAPI, scikit-learn, PyMySQL, Pydantic | Microservicio desacoplado de PLN para consultas ejecutivas y generación automatizada de reportes. | `https://github.com/JorgeCabrera2003/siga13-ia` |
 | **`siga13-app`** | React Native, Hooks personalizados, StyleSheet modular | Aplicación móvil (Electiva III) para gestión ágil en patio, recepción de vehículos y consulta de estado. | `https://github.com/JorgeCabrera2003/siga13-app` |
 
-### Flujo de Ramas (Heredado de SICGOV)
+### Flujo de Ramas y Colaboración (3 Niveles)
 
-- `main`: rama estable de entregas y despliegues validados.
-- `dev`: rama de integración continua del equipo antes de pasar a `main`.
+Todo el equipo trabaja en todos los repositorios (`siga13-web`, `siga13-ia`, `siga13-app`) siguiendo las reglas detalladas en [CONTRIBUTING.md](CONTRIBUTING.md):
+
+1. **Ramas personales de trabajo:** `jorge-dev` (Jorge), `abraham-dev` (Abraham) y `elioc-dev` (Elioc). Cada integrante edita únicamente en su rama y la mantiene actualizada con `origin/dev`.
+2. **Integración (`dev`):** los cambios de cada miembro ingresan mediante **Pull Request hacia `dev`** con revisión de `@JorgeCabrera2003`.
+3. **Producción / Entregas (`main`):** solo recibe cambios mediante **Pull Request aprobado de `dev` hacia `main`**.
 - **Respaldo multimedia:** Las 43 fotografías y 19 videos originales están respaldados en Google Drive (`resources/levantamiento_inicial/` está excluido en `.gitignore` para mantener el repositorio ligero).

@@ -9,7 +9,24 @@
       "name": "TSU Jorge Cabrera",
       "github_user": "JorgeCabrera2003",
       "role": "Líder Técnico / Desarrollador de Software / Scrum Master"
-    }
+    },
+    "team_members": [
+      {
+        "name": "TSU Jorge Cabrera",
+        "branch": "jorge-dev",
+        "github_user": "JorgeCabrera2003"
+      },
+      {
+        "name": "Abraham [POR CONFIRMAR apellido]",
+        "branch": "abraham-dev",
+        "github_user": "[POR CONFIRMAR]"
+      },
+      {
+        "name": "Elioc [POR CONFIRMAR apellido]",
+        "branch": "elioc-dev",
+        "github_user": "[POR CONFIRMAR]"
+      }
+    ]
   },
   "project_identity": {
     "short_name": "SIGA13",
@@ -170,7 +187,7 @@
           "name": "siga13-web",
           "url": "https://github.com/JorgeCabrera2003/siga13-web",
           "visibility": "private",
-          "branches": ["main", "dev"],
+          "branches": ["main", "dev", "jorge-dev", "abraham-dev", "elioc-dev"],
           "stack": "PHP 8.2+ OOP MVC, PDO, MySQL/MariaDB, HTML5/CSS3 BEM, JS ES6+, Dompdf, PHPUnit",
           "purpose": "Sistema de Información Web principal (taller, inventario, caja bimoneda, RBAC, auditoría)."
         },
@@ -178,7 +195,7 @@
           "name": "siga13-ia",
           "url": "https://github.com/JorgeCabrera2003/siga13-ia",
           "visibility": "private",
-          "branches": ["main", "dev"],
+          "branches": ["main", "dev", "jorge-dev", "abraham-dev", "elioc-dev"],
           "stack": "Python 3.11+, FastAPI, scikit-learn, PyMySQL/SQLAlchemy, generación de reportes",
           "purpose": "Microservicio desacoplado de Procesamiento de Lenguaje Natural (PLN) para consultas ejecutivas y reportes automatizados."
         },
@@ -186,7 +203,7 @@
           "name": "siga13-app",
           "url": "https://github.com/JorgeCabrera2003/siga13-app",
           "visibility": "private",
-          "branches": ["main", "dev"],
+          "branches": ["main", "dev", "jorge-dev", "abraham-dev", "elioc-dev"],
           "stack": "React Native (Expo / CLI), TypeScript/JS, Hooks personalizados, StyleSheet modular",
           "purpose": "Aplicación móvil requerida para Electiva III y operación ágil en patio (recepción de vehículos, seguimiento de órdenes y consulta rápida)."
         }
