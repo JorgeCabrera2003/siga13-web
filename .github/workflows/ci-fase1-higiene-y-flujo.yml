@@ -1,0 +1,84 @@
+name: CI Fase 1 - Higiene y Flujo de Ramas
+
+on:
+  pull_request:
+    branches:
+      - dev
+      - main
+  push:
+    branches:
+      - jorge-dev
+      - abraham-dev
+      - elioc-dev
+
+jobs:
+  validar-flujo-pr:
+    name: Validar Origen de Rama y Titulo de PR
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verificar promocion permitida (miembro-dev -> dev -> main)
+        shell: bash
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Evaluando PR: '$HEAD_REF' -> '$BASE_REF' | Titulo: $PR_TITLE"
+          if [ "$BASE_REF" = "main" ]; then
+            if [ "$HEAD_REF" != "dev" ] && [[ ! "$HEAD_REF" =~ ^hotfix/.+ ]]; then
+              echo "::error::Solo se permite promover a 'main' desde 'dev' (o 'hotfix/*'). Recibido: '$HEAD_REF'."
+              exit 1
+            fi
+          fi
+          if [ "$BASE_REF" = "dev" ]; then
+            if [[ ! "$HEAD_REF" =~ ^(jorge-dev|abraham-dev|elioc-dev|feat/.+|fix/.+|docs/.+)$ ]]; then
+              echo "::error::Los PR hacia 'dev' deben venir de 'jorge-dev', 'abraham-dev', 'elioc-dev' o 'feat|fix|docs/*'."
+              exit 1
+            fi
+          fi
+          if [[ ! "$PR_TITLE" =~ ^([Ff][Ee][Aa][Tt]|[Ff][Ii][Xx]|[Dd][Oo][Cc][Ss]|[Ss][Tt][Yy][Ll][Ee]|[Rr][Ee][Ff][Aa][Cc][Tt][Oo][Rr]|[Tt][Ee][Ss][Tt]|[Cc][Hh][Oo][Rr][Ee]|[Hh][Oo][Tt][Ff][Ii][Xx])(\([a-zA-Z0-9_-]+\))?:[[:space:]].+ ]]; then
+            echo "::error::El titulo del PR debe iniciar con un prefijo comodo, ej: 'feat(taller): agrega...' o 'fix(caja): corrige...' o 'docs: actualiza...'"
+            exit 1
+          fi
+          echo "Flujo y titulo de PR correctos."
+
+  higiene-repositorio:
+    name: Higiene del Repositorio (Sin pruebas pesadas en Fase 1)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar archivos prohibidos (.env) y binarios pesados (>5 MB)
+        shell: bash
+        run: |
+          if git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$'; then
+            echo "::error::Se detecto un archivo .env versionado. Eliminarlo de Git y usar .env.example."
+            exit 1
+          fi
+          heavy=$(find . -path './.git' -prune -o -type f -size +5M -print)
+          if [ -n "$heavy" ]; then
+            echo "::error::Archivos mayores a 5 MB detectados (videos/fotos pesadas deben ir en Google Drive):"
+            echo "$heavy"
+            exit 1
+          fi
+          echo "Sin secretos .env ni archivos pesados."
+
+      - name: Validar sintaxis de archivos JSON (si existen)
+        shell: bash
+        run: |
+          python3 -c "import glob, json; files=[f for f in glob.glob('**/*.json', recursive=True) if 'node_modules' not in f and 'vendor' not in f]; [json.load(open(p, encoding='utf-8-sig')) for p in files]; print(f'OK JSON ({len(files)} archivos)')"
+
+      - name: Verificar sintaxis basica si ya existen archivos PHP o Python (informativo Fase 1)
+        shell: bash
+        run: |
+          php_count=$(find . -path './vendor' -prune -o -name '*.php' -print | wc -l)
+          py_count=$(find . -path './.venv' -prune -o -name '*.py' -print | wc -l)
+          if [ "$php_count" -gt 0 ] && command -v php >/dev/null 2>&1; then
+            find . -path './vendor' -prune -o -name '*.php' -exec php -l {} +
+          elif [ "$py_count" -gt 0 ]; then
+            python3 -m compileall -q .
+          else
+            echo "Fase 1/Pre-desarrollo: sin codigo PHP/Python aun. Las pruebas unitarias/E2E se activaran en Fase 2."
+          fi

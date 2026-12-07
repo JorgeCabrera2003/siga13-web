@@ -1,0 +1,35 @@
+name: Asistente Automatico de Etiquetas en PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  auto-etiquetar:
+    name: Etiquetar PR segun prefijo y estado de revision
+    runs-on: ubuntu-latest
+    steps:
+      - name: Asignar etiquetas automaticamente
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          labels="en-revision"
+          lower_title=$(echo "$PR_TITLE" | tr '[:upper:]' '[:lower:]')
+          case "$lower_title" in
+            feat*)     labels="$labels,feat" ;;
+            fix*|hotfix*) labels="$labels,fix" ;;
+            docs*)     labels="$labels,docs" ;;
+            style*)    labels="$labels,style" ;;
+            refactor*) labels="$labels,refactor" ;;
+            test*)     labels="$labels,test" ;;
+            chore*)    labels="$labels,chore" ;;
+          esac
+          echo "Aplicando etiquetas [$labels] al PR #$PR_NUMBER en $REPO"
+          gh pr edit "$PR_NUMBER" -R "$REPO" --add-label "$labels" || echo "Algunas etiquetas opcionales no pudieron aplicarse."
