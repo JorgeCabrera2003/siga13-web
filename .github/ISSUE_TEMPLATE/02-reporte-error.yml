@@ -1,0 +1,31 @@
+name: "🐛 Reporte de Error / Bug (fix)"
+description: "Reportar una falla, error visual, de cálculo o de flujo."
+title: "fix: "
+labels: ["fix"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe el error de forma clara para que el responsable de su módulo pueda reproducirlo y cerrarlo mediante `Fixes #N` en su Pull Request.
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: "¿Qué está fallando?"
+      placeholder: "Ej: Al registrar pago mixto 50% Pago Móvil y 50% Efectivo USD no suma correctamente..."
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: "Pasos para reproducir el error"
+      placeholder: |
+        1. Entrar al módulo...
+        2. Hacer clic en...
+        3. Observar el error en...
+    validations:
+      required: true
+  - type: input
+    id: rama
+    attributes:
+      label: "¿En qué rama ocurrió?"
+      placeholder: "dev / main / jorge-dev / abraham-dev / elioc-dev"

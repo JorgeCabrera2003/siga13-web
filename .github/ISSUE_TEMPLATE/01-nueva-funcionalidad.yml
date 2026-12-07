@@ -1,0 +1,40 @@
+name: "✨ Nueva Funcionalidad / Tarea (feat)"
+description: "Proponer o registrar una nueva funcionalidad o tarea de módulo."
+title: "feat: "
+labels: ["feat"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Usa esta plantilla para tareas nuevas del sistema. **Recuerda:** una vez creada, asigna al responsable en *Assignees* (derecha) y agrégala al **Project #2 (SIGA13)**.
+  - type: dropdown
+    id: modulo
+    attributes:
+      label: "¿A qué módulo / repositorio pertenece?"
+      options:
+        - "Web: Taller / Órdenes de Trabajo (siga13-web)"
+        - "Web: Inventario / Repuestos (siga13-web)"
+        - "Web: Caja Bimoneda / Pagos (siga13-web)"
+        - "Web: Seguridad / RBAC / Bitácora (siga13-web)"
+        - "IA / PLN: Consultas y Reportes (siga13-ia)"
+        - "App Móvil: React Native Electiva III (siga13-app)"
+    validations:
+      required: true
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: "¿Qué se necesita construir o lograr?"
+      description: "Explica el objetivo claro y a quién beneficia en Auto 2013 C.A."
+      placeholder: "Ej: Registrar órdenes de trabajo diferenciando si el vehículo ingresó rodando o en grúa..."
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: "Criterios de Aceptación (¿Cuándo se considera terminado?)"
+      value: |
+        - [ ] Implementado en la rama personal (`abraham-dev`, `elioc-dev` o `jorge-dev`)
+        - [ ] Probado manualmente sin errores en consola
+        - [ ] Pull Request abierto hacia `dev` con `Closes #N`
+    validations:
+      required: true

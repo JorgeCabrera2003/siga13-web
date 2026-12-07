@@ -1,0 +1,22 @@
+name: "📝 Documentación / Levantamiento / Diagrama (docs)"
+description: "Registrar tareas de entrevista, Cuadro de Procesos, SRS, diagramas UML o manuales."
+title: "docs: "
+labels: ["docs"]
+body:
+  - type: dropdown
+    id: fase
+    attributes:
+      label: "Fase Académica UPTAEB"
+      options:
+        - "Fase 1: Levantamiento de Datos / Entrevista"
+        - "Fase 2: Cuadro de Procesos / Diagramas UML / SRS"
+        - "Fase 3: Manuales / Informe Final / Pruebas"
+    validations:
+      required: true
+  - type: textarea
+    id: detalle
+    attributes:
+      label: "Entregable esperado y vínculo con Drive / NotebookLM"
+      placeholder: "Ej: Confirmar con el propietario si manejan comisiones por porcentaje o salario fijo..."
+    validations:
+      required: true

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Tablero Kanban del Proyecto (SIGA13)
+    url: https://github.com/users/JorgeCabrera2003/projects/2
+    about: Ver el estado global (Todo / In Progress / Done) de los 3 repositorios (web, ia, app).
