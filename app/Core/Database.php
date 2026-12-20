@@ -9,14 +9,15 @@ use PDO;
 use PDOException;
 
 /**
- * Gestor de conexiones PDO dual (siga13_seguridad + siga13_sistema).
- * Compatible con CLI (Windows/Linux), Apache y Docker.
+ * Clase abstracta de conexión PDO dual (siga13_seguridad + siga13_sistema).
+ * Heredada por todos los Modelos (extends Database).
  */
-final class Database
+abstract class Database
 {
     /** @var array<string, PDO> */
     private static array $instances = [];
     private static bool $envLoaded = false;
+    protected ?PDO $pdo = null;
 
     public static function loadEnv(): void
     {
@@ -38,10 +39,7 @@ final class Database
             return $default;
         }
         $str = (string) $val;
-        if (!$allowEmpty && $str === '') {
-            return $default;
-        }
-        return $str;
+        return (!$allowEmpty && $str === '') ? $default : $str;
     }
 
     public static function getSecurityDbName(): string
@@ -71,10 +69,7 @@ final class Database
     public static function getConnection(string $type = 'system'): PDO
     {
         if (!isset(self::$instances[$type])) {
-            $dbName = ($type === 'security')
-                ? self::getSecurityDbName()
-                : self::getSystemDbName();
-
+            $dbName = ($type === 'security') ? self::getSecurityDbName() : self::getSystemDbName();
             $host = self::env('DB_HOST', '127.0.0.1');
             $port = self::env('DB_PORT', '3306');
             $user = self::env('DB_USER', 'root');
@@ -96,6 +91,24 @@ final class Database
             }
         }
         return self::$instances[$type];
+    }
+
+    protected function LlamarConexion(string $nombreBD = 'system', ?PDO &$pdo = null): PDO
+    {
+        if ($pdo !== null) {
+            $this->pdo = $pdo;
+        }
+        if ($this->pdo === null) {
+            $this->pdo = self::getConnection($nombreBD);
+        }
+        return $this->pdo;
+    }
+
+    protected function DestruirConexion(bool $cerrar = true): void
+    {
+        if ($cerrar) {
+            $this->pdo = null;
+        }
     }
 
     public static function resetConnections(): void

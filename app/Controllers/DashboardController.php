@@ -2,21 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\Controllers;
-
 use App\Models\System\DashboardStats;
-use App\Traits\AuthSessionTrait;
 
-final class DashboardController
-{
-    use AuthSessionTrait;
+verificarSesion();
 
-    public function handle(): void
-    {
-        $this->verificarSesion();
-        $resumen = (new DashboardStats())->obtenerResumen();
-        $activePage = 'Dashboard';
-        $pageTitle = 'Dashboard General';
-        require BASE_PATH . DS . 'resources' . DS . 'views' . DS . 'dashboard' . DS . 'index.php';
-    }
-}
+$res = (new DashboardStats())->Transaccion(['peticion' => 'resumen']);
+$resumen = $res['data'];
+$activePage = 'Dashboard';
+$pageTitle = 'Dashboard General';
+
+require BASE_PATH . DS . 'resources' . DS . 'views' . DS . 'dashboard' . DS . 'index.php';

@@ -13,33 +13,14 @@ $scriptDir = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? '/index.php'), '/\\');
 define('BASE_URL', rtrim($protocol . $host . $scriptDir, '/\\') . '/');
 
 date_default_timezone_set('America/Caracas');
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
-
-use App\Controllers\FrontController;
+iniciarSesionSegura();
 
 try {
-    (new FrontController())->dispatch();
+    require_once BASE_PATH . DS . 'app' . DS . 'Controllers' . DS . 'FrontController.php';
 } catch (Throwable $e) {
-    $isAjax = !empty($_SERVER['HTTP_X_REQUESTED_WITH'])
-        && strtolower((string) $_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
-
-    if ($isAjax) {
-        if (ob_get_length()) {
-            ob_clean();
-        }
-        http_response_code(500);
-        header('Content-Type: application/json; charset=utf-8');
-        echo json_encode([
-            'ok' => false,
-            'resultado' => 500,
-            'mensaje' => 'Error interno del servidor',
-            'detalle' => $e->getMessage(),
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
+    if (isAjaxRequest()) {
+        jsonError('Error interno del servidor: ' . $e->getMessage(), 500);
     }
-
     http_response_code(500);
     echo '<h1>Error en SIGA13</h1><p>' . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8') . '</p>';
 }

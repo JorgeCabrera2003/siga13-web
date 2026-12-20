@@ -7,95 +7,104 @@ namespace App\Models\System;
 use App\Core\Database;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
-use PDO;
 
-/**
- * Modelo auxiliar: Categorías de Repuestos y Consumibles (CRUD con validación estricta).
- */
-final class CategoriaRepuesto
+final class CategoriaRepuesto extends Database
 {
     use IdGeneratorTrait;
     use ValidationTrait;
 
-    private PDO $pdo;
+    private string $id = '';
+    private string $nombre = '';
+    private string $tipo = 'repuesto';
+    private string $descripcion = '';
+    private int $estado = 1;
 
-    public function __construct(?PDO $pdo = null)
+    public function setId(string $val): void { $this->id = $this->validarPatron($val, 'id', 'ID de Categoría'); }
+    public function setNombre(string $val): void { $this->nombre = $this->validarPatron($val, 'nombre_objeto', 'Nombre del grupo'); }
+    public function setTipo(string $val): void { $this->tipo = $this->validarPatron($val, 'tipo_cat', 'Tipo'); }
+    public function setDescripcion(string $val): void { $this->descripcion = $this->validarPatron($val, 'descripcion', 'Nota corta', false); }
+    public function setEstado(int $val): void { $this->estado = $val === 1 ? 1 : 0; }
+
+    public function Transaccion(array $peticion): array
     {
-        $this->pdo = $pdo ?? Database::getConnection('system');
+        return match ($peticion['peticion'] ?? '') {
+            'listar'    => $this->listar(),
+            'obtener'   => $this->obtenerPorId(),
+            'registrar' => $this->registrar(),
+            'modificar' => $this->modificar(),
+            'eliminar'  => $this->eliminar(),
+            default     => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
+        };
     }
 
-    public function listar(): array
+    private function listar(): array
     {
-        $stmt = $this->pdo->query(
+        $pdo = $this->LlamarConexion('system');
+        $rows = $pdo->query(
             'SELECT id_categoria, nombre_categoria, tipo, descripcion, estado, creado_en
-             FROM categoria_repuesto
-             ORDER BY estado DESC, nombre_categoria ASC'
-        );
-        return $stmt->fetchAll();
+             FROM categoria_repuesto ORDER BY estado DESC, nombre_categoria ASC'
+        )->fetchAll();
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => $rows];
     }
 
-    public function obtenerPorId(string $id): array
+    private function obtenerPorId(): array
     {
-        $id = $this->validarPatron($id, 'id', 'ID de Categoría');
-        return $this->assertRecordExists($this->pdo, 'categoria_repuesto', 'id_categoria', $id, 'Categoría');
+        $pdo = $this->LlamarConexion('system');
+        $row = $this->assertRecordExists($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'Grupo');
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => $row];
     }
 
-    public function registrar(string $nombre, string $tipo, string $descripcion = ''): array
+    private function registrar(): array
     {
-        $nombre = $this->validarPatron($nombre, 'nombre_objeto', 'Nombre de Categoría');
-        $tipo = $this->validarPatron($tipo, 'tipo_cat', 'Tipo');
-        $descripcion = $this->validarPatron($descripcion, 'descripcion', 'Descripción', false);
+        $pdo = $this->LlamarConexion('system');
+        $this->assertUnique($pdo, 'categoria_repuesto', 'nombre_categoria', $this->nombre, null, null, 'grupo');
 
-        $this->assertUnique($this->pdo, 'categoria_repuesto', 'nombre_categoria', $nombre, null, null, 'categoría');
-
-        $id = self::generarId('CATR');
-        $stmt = $this->pdo->prepare(
+        $this->id = self::generarId('CATR');
+        $pdo->prepare(
             'INSERT INTO categoria_repuesto (id_categoria, nombre_categoria, tipo, descripcion, estado)
              VALUES (:id, :nombre, :tipo, :desc, 1)'
-        );
-        $stmt->execute([
-            ':id' => $id,
-            ':nombre' => $nombre,
-            ':tipo' => $tipo,
-            ':desc' => $descripcion !== '' ? $descripcion : null,
+        )->execute([
+            ':id'     => $this->id,
+            ':nombre' => $this->nombre,
+            ':tipo'   => $this->tipo,
+            ':desc'   => $this->descripcion !== '' ? $this->descripcion : null,
         ]);
 
-        return $this->obtenerPorId($id);
+        $row = $this->assertRecordExists($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'Grupo');
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Grupo registrado correctamente.', 'data' => $row];
     }
 
-    public function modificar(string $id, string $nombre, string $tipo, string $descripcion = '', int $estado = 1): array
+    private function modificar(): array
     {
-        $id = $this->validarPatron($id, 'id', 'ID de Categoría');
-        $this->assertRecordExists($this->pdo, 'categoria_repuesto', 'id_categoria', $id, 'Categoría');
+        $pdo = $this->LlamarConexion('system');
+        $this->assertRecordExists($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'Grupo');
+        $this->assertUnique($pdo, 'categoria_repuesto', 'nombre_categoria', $this->nombre, 'id_categoria', $this->id, 'grupo');
 
-        $nombre = $this->validarPatron($nombre, 'nombre_objeto', 'Nombre de Categoría');
-        $tipo = $this->validarPatron($tipo, 'tipo_cat', 'Tipo');
-        $descripcion = $this->validarPatron($descripcion, 'descripcion', 'Descripción', false);
-
-        $this->assertUnique($this->pdo, 'categoria_repuesto', 'nombre_categoria', $nombre, 'id_categoria', $id, 'categoría');
-
-        $stmt = $this->pdo->prepare(
-            'UPDATE categoria_repuesto
-             SET nombre_categoria = :nombre, tipo = :tipo, descripcion = :desc, estado = :estado
+        $pdo->prepare(
+            'UPDATE categoria_repuesto SET nombre_categoria = :nombre, tipo = :tipo, descripcion = :desc, estado = :estado
              WHERE id_categoria = :id'
-        );
-        $stmt->execute([
-            ':id' => $id,
-            ':nombre' => $nombre,
-            ':tipo' => $tipo,
-            ':desc' => $descripcion !== '' ? $descripcion : null,
-            ':estado' => $estado === 1 ? 1 : 0,
+        )->execute([
+            ':id'     => $this->id,
+            ':nombre' => $this->nombre,
+            ':tipo'   => $this->tipo,
+            ':desc'   => $this->descripcion !== '' ? $this->descripcion : null,
+            ':estado' => $this->estado,
         ]);
 
-        return $this->obtenerPorId($id);
+        $row = $this->assertRecordExists($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'Grupo');
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Grupo actualizado correctamente.', 'data' => $row];
     }
 
-    public function eliminar(string $id): void
+    private function eliminar(): array
     {
-        $id = $this->validarPatron($id, 'id', 'ID de Categoría');
-        $this->assertRecordExists($this->pdo, 'categoria_repuesto', 'id_categoria', $id, 'Categoría');
-
-        $stmt = $this->pdo->prepare('DELETE FROM categoria_repuesto WHERE id_categoria = :id');
-        $stmt->execute([':id' => $id]);
+        $pdo = $this->LlamarConexion('system');
+        $this->assertRecordExists($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'Grupo');
+        $pdo->prepare('DELETE FROM categoria_repuesto WHERE id_categoria = :id')->execute([':id' => $this->id]);
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Grupo eliminado correctamente.'];
     }
 }
