@@ -24,12 +24,25 @@
   --s13-success-soft: color-mix(in srgb, var(--s13-success) 13%, #FFFFFF);
   --s13-warning-soft: color-mix(in srgb, var(--s13-warning) 14%, #FFFFFF);
   --s13-danger-soft: color-mix(in srgb, var(--s13-danger) 12%, #FFFFFF);
+
+  /* Reglas de Espaciado y Tamaños (Escala 8px — Cero amontonamiento) */
+  --s13-space-xs: 0.5rem;      /* 8px: separación mínima entre icono y texto */
+  --s13-space-sm: 0.75rem;     /* 12px: separación entre label e input */
+  --s13-space-md: 1rem;        /* 16px: separación estándar entre campos */
+  --s13-space-lg: 1.5rem;      /* 24px: padding interno de tarjetas y modales */
+  --s13-space-xl: 2rem;        /* 32px: separación entre secciones */
+  --s13-space-2xl: 2.75rem;    /* 44px: aire amplio en paneles principales */
+  --s13-control-min-h: 44px;   /* Altura mínima cómoda para clics y tacto */
+  --s13-control-sm-h: 36px;    /* Altura para controles compactos de tabla */
+  --s13-radius-md: 12px;
+  --s13-radius-lg: 18px;
 }
 
 body {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background-color: var(--s13-surface);
   color: var(--s13-charcoal);
+  line-height: 1.55;
 }
 
 /* === LOGO OFICIAL (TRANSPARENTE, SIN FONDO NEGRO) === */
@@ -165,14 +178,29 @@ body {
   }
 }
 
-/* === BOTONES Y FORMULARIOS === */
+/* === BOTONES, FORMULARIOS, TARJETAS Y TABLAS (ESPACIADO CONSISTENTE) === */
+.s13-btn-primary,
+.s13-btn-accent {
+  min-height: var(--s13-control-min-h);
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s13-space-xs);
+}
+
+.s13-btn-primary.btn-sm,
+.s13-btn-accent.btn-sm {
+  min-height: var(--s13-control-sm-h);
+  padding: 0.4rem 0.9rem;
+}
+
 .s13-btn-primary {
   background-color: var(--s13-navy);
   border-color: var(--s13-navy);
   color: #FFFFFF;
-  font-weight: 600;
-  padding: 0.7rem 1.2rem;
-  border-radius: 10px;
 }
 
 .s13-btn-primary:hover,
@@ -186,13 +214,43 @@ body {
   background-color: var(--s13-orange);
   border-color: var(--s13-orange);
   color: #FFFFFF;
-  font-weight: 600;
 }
 
 .s13-btn-accent:hover {
   background-color: var(--s13-orange-hover);
   border-color: var(--s13-orange-hover);
   color: #FFFFFF;
+}
+
+.form-control:not(.form-control-sm),
+.form-select:not(.form-select-sm) {
+  min-height: var(--s13-control-min-h);
+  padding: 0.6rem 0.9rem;
+}
+
+.form-control-sm,
+.form-select-sm {
+  min-height: var(--s13-control-sm-h);
+}
+
+.card,
+.modal-content {
+  border-radius: var(--s13-radius-md);
+}
+
+.card-header,
+.modal-header,
+.modal-footer {
+  padding: var(--s13-space-md) var(--s13-space-lg);
+}
+
+.card-body,
+.modal-body {
+  padding: var(--s13-space-lg);
+}
+
+.table > :not(caption) > * > * {
+  padding: 0.85rem 1rem;
 }
 
 .form-control:focus,
