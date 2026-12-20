@@ -40,21 +40,6 @@ trait IdGeneratorTrait
 
     public static function generarId(string $prefijo, ?string $clave = null, int $contador = 0): string
     {
-        $prefijo = preg_replace('/[^A-Za-z0-9]/', '', $prefijo) ?? '';
-        $prefijo = strtoupper(substr(trim($prefijo), 0, 5));
-
-        $msRaw = number_format(microtime(true) * 1000, 0, '', '');
-        $milisegundo = ((int) substr($msRaw, -4) + $contador) % 10000;
-        $msStr = str_pad((string) $milisegundo, 4, '0', STR_PAD_LEFT);
-
-        if ($clave === null || trim($clave) === '') {
-            $clave = substr($msRaw, -5);
-        } else {
-            $clave = preg_replace('/[^A-Za-z0-9]/', '', $clave) ?? '';
-            $clave = strtoupper(substr(trim($clave), 0, 5));
-        }
-
-        $fecha = date('YmdHis');
-        return $prefijo . $clave . $fecha . $msStr;
+        return generarIdNomenclatura($prefijo, $clave, $contador);
     }
 }

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-$page = trim((string) ($_REQUEST['page'] ?? ''));
+$page = inputRequest('page');
 if ($page === '') {
-    $page = !empty($_SESSION['user']['id_usuario']) ? 'Dashboard' : 'Login';
+    $page = estaAutenticado() ? 'Dashboard' : 'Login';
 }
 
 $archivo = match ($page) {
@@ -17,9 +17,7 @@ $archivo = match ($page) {
 
 $ruta = $archivo !== null ? BASE_PATH . DS . 'app' . DS . 'Controllers' . DS . $archivo : null;
 if ($ruta === null || !file_exists($ruta)) {
-    http_response_code(404);
-    require BASE_PATH . DS . 'resources' . DS . 'views' . DS . 'errors' . DS . '404.php';
-    exit;
+    abortError(404, 'La página solicitada no existe.');
 }
 
 require_once $ruta;

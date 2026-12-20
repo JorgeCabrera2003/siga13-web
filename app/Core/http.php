@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 use App\Core\Database;
 
+/**
+ * Helpers HTTP, sesión, autorización, vistas configurables, bitácora y despacho transaccional.
+ */
+
 function iniciarSesionSegura(): void
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -11,10 +15,61 @@ function iniciarSesionSegura(): void
     }
 }
 
+function usuarioActual(): ?array
+{
+    iniciarSesionSegura();
+    return $_SESSION['user'] ?? null;
+}
+
+function estaAutenticado(): bool
+{
+    $user = usuarioActual();
+    return !empty($user['id_usuario']);
+}
+
+function destruirSesionSegura(): void
+{
+    iniciarSesionSegura();
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params['path'],
+            $params['domain'],
+            $params['secure'],
+            $params['httponly']
+        );
+    }
+    session_destroy();
+}
+
 function isAjaxRequest(): bool
 {
     return !empty($_SERVER['HTTP_X_REQUESTED_WITH'])
         && strtolower((string) $_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
+}
+
+function isPostRequest(): bool
+{
+    return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
+}
+
+function inputPost(string $key, string $default = ''): string
+{
+    return trim((string) ($_POST[$key] ?? $default));
+}
+
+function inputPostInt(string $key, int $default = 0): int
+{
+    return isset($_POST[$key]) ? (int) $_POST[$key] : $default;
+}
+
+function inputRequest(string $key, string $default = ''): string
+{
+    return trim((string) ($_REQUEST[$key] ?? $default));
 }
 
 function jsonResponse(array $payload, int $status = 200): never
@@ -33,23 +88,84 @@ function jsonError(string $mensaje, int $status = 400, array $extra = []): never
     jsonResponse(array_merge(['ok' => false, 'resultado' => $status, 'mensaje' => $mensaje], $extra), $status);
 }
 
+function redirectTo(string $page, array $params = []): never
+{
+    header('Location: ' . pageUrl($page, $params));
+    exit;
+}
+
+/**
+ * Carga y renderiza una vista de resources/views/ de forma configurable.
+ * Ejemplo: renderView('auxiliares/categorias', ['activePage' => 'CategoriaRepuesto', 'pageTitle' => 'Grupos']);
+ */
+function renderView(string $vista, array $data = [], int $status = 200): never
+{
+    $relativa = str_replace(['/', '\\'], DS, trim($vista, '/\\'));
+    $ruta = BASE_PATH . DS . 'resources' . DS . 'views' . DS . $relativa . '.php';
+
+    if (!file_exists($ruta)) {
+        http_response_code(500);
+        echo 'Vista no encontrada: ' . e($vista);
+        exit;
+    }
+
+    http_response_code($status);
+    if ($data !== []) {
+        extract($data, EXTR_SKIP);
+    }
+
+    require $ruta;
+    exit;
+}
+
+function abortError(int $status = 404, string $mensaje = 'Recurso no encontrado.'): never
+{
+    if (isAjaxRequest()) {
+        jsonError($mensaje, $status);
+    }
+    $vistaError = BASE_PATH . DS . 'resources' . DS . 'views' . DS . 'errors' . DS . $status . '.php';
+    $vista = file_exists($vistaError) ? "errors/{$status}" : 'errors/404';
+    renderView($vista, ['errorMessage' => $mensaje, 'errorCode' => $status], $status);
+}
+
 function verificarSesion(): void
 {
-    iniciarSesionSegura();
-    if (!empty($_SESSION['user']['id_usuario'])) {
+    if (estaAutenticado()) {
         return;
     }
     if (isAjaxRequest()) {
         jsonError('Sesión expirada. Inicia sesión nuevamente.', 401);
     }
-    header('Location: ' . BASE_URL . '?page=Login');
-    exit;
+    redirectTo('Login');
 }
 
 function tienePermiso(string $codigoModulo, string $accion = 'puede_ver'): bool
 {
-    iniciarSesionSegura();
-    return !empty($_SESSION['user']['permisos'][$codigoModulo][$accion]);
+    $user = usuarioActual();
+    return !empty($user['permisos'][$codigoModulo][$accion]);
+}
+
+function requerirPermiso(string $codigoModulo, string $accion = 'puede_ver', ?string $mensaje = null): void
+{
+    if (tienePermiso($codigoModulo, $accion)) {
+        return;
+    }
+    abortError(403, $mensaje ?? 'No tienes permiso para acceder a este módulo.');
+}
+
+function verificarPermisoPeticion(
+    string $codigoModulo,
+    string $peticion,
+    array $mapaPermisos = [
+        'registrar' => 'puede_crear',
+        'modificar' => 'puede_editar',
+        'eliminar'  => 'puede_eliminar',
+    ]
+): void {
+    $permisoRequerido = $mapaPermisos[$peticion] ?? null;
+    if ($permisoRequerido !== null && !tienePermiso($codigoModulo, $permisoRequerido)) {
+        jsonError("No tienes permiso para {$peticion} en este módulo.", 403);
+    }
 }
 
 function registrarBitacora(
@@ -61,11 +177,12 @@ function registrarBitacora(
     ?string $codigoTransaccion = null
 ): void {
     try {
-        iniciarSesionSegura();
-        $idUsuario = $_SESSION['user']['id_usuario'] ?? null;
+        $user = usuarioActual();
+        $idUsuario = $user['id_usuario'] ?? null;
         if (!$idUsuario) {
             return;
         }
+
         $secPdo = Database::getConnection('security');
         $modStmt = $secPdo->prepare('SELECT id_modulo FROM modulo WHERE codigo_modulo = :cod LIMIT 1');
         $modStmt->execute([':cod' => $codigoModulo]);
@@ -73,24 +190,54 @@ function registrarBitacora(
         if (!$idModulo) {
             return;
         }
-        $msRaw = number_format(microtime(true) * 1000, 0, '', '');
-        $idBit = 'BITA' . substr($msRaw, -5) . date('YmdHis') . substr($msRaw, -4);
 
         $secPdo->prepare(
             'INSERT INTO bitacora (id_bitacora, id_usuario, id_modulo, codigo_transaccion, tabla_afectada, id_registro, accion, detalle_json, ip_origen)
              VALUES (:id, :usu, :mod, :cod_tx, :tabla, :reg, :acc, :det, :ip)'
         )->execute([
-            ':id' => $idBit,
-            ':usu' => $idUsuario,
-            ':mod' => $idModulo,
+            ':id'     => generarIdNomenclatura('BITA'),
+            ':usu'    => $idUsuario,
+            ':mod'    => $idModulo,
             ':cod_tx' => $codigoTransaccion,
-            ':tabla' => $tablaAfectada,
-            ':reg' => $idRegistro,
-            ':acc' => strtoupper($accion),
-            ':det' => $detalle !== null ? json_encode($detalle, JSON_UNESCAPED_UNICODE) : null,
-            ':ip' => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+            ':tabla'  => $tablaAfectada,
+            ':reg'    => $idRegistro,
+            ':acc'    => strtoupper($accion),
+            ':det'    => $detalle !== null ? json_encode($detalle, JSON_UNESCAPED_UNICODE) : null,
+            ':ip'     => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
         ]);
     } catch (Throwable $e) {
         error_log('[SIGA13 Bitacora] ' . $e->getMessage());
+    }
+}
+
+/**
+ * Ejecuta Transaccion() sobre un modelo, registra bitácora si corresponde y responde JSON.
+ *
+ * @param array{modulo: string, tabla: string, pk?: string, acciones?: string[]}|null $bitacora
+ */
+function ejecutarTransaccion(object $model, string $peticion, ?array $bitacora = null): never
+{
+    try {
+        $res = $model->Transaccion(['peticion' => $peticion]);
+
+        if (!empty($res['ok']) && $bitacora !== null) {
+            $accionesAuditables = $bitacora['acciones'] ?? ['registrar', 'modificar', 'eliminar'];
+            if (in_array($peticion, $accionesAuditables, true)) {
+                $pk = $bitacora['pk'] ?? null;
+                $idReg = ($pk !== null ? ($res['data'][$pk] ?? inputPost($pk)) : null) ?: null;
+                registrarBitacora(
+                    $bitacora['modulo'],
+                    $peticion,
+                    $bitacora['tabla'],
+                    $idReg !== null ? (string) $idReg : null,
+                    $res['data'] ?? null,
+                    $bitacora['codigo_tx'] ?? null
+                );
+            }
+        }
+
+        jsonResponse($res, (int) ($res['resultado'] ?? 200));
+    } catch (Throwable $e) {
+        jsonError($e->getMessage(), 400);
     }
 }

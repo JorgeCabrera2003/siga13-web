@@ -12,34 +12,14 @@ use PDO;
  */
 trait ValidationTrait
 {
-    private const PATRONES = [
-        'id'            => '/^[A-Za-z0-9\-]{3,35}$/',
-        'usuario'       => '/^[0-9a-zA-Z_@.]{3,80}$/',
-        'password'      => '/^.{6,100}$/',
-        'nombre_objeto' => '/^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,()\/]{3,80}$/u',
-        'descripcion'   => '/^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,():;\/]{0,180}$/u',
-        'tipo_cat'      => '/^(repuesto|consumible)$/',
-    ];
-
     protected function limpiarTexto(?string $valor): string
     {
-        return trim((string) $valor);
+        return limpiarTexto($valor);
     }
 
     protected function validarPatron(string $valor, string $patronKey, string $campo, bool $requerido = true): string
     {
-        $valor = $this->limpiarTexto($valor);
-        if ($valor === '') {
-            if ($requerido) {
-                throw new InvalidArgumentException("El campo '{$campo}' es obligatorio.");
-            }
-            return '';
-        }
-        $regex = self::PATRONES[$patronKey] ?? null;
-        if ($regex === null || !preg_match($regex, $valor)) {
-            throw new InvalidArgumentException("El campo '{$campo}' no cumple con el formato o longitud permitida.");
-        }
-        return $valor;
+        return validarExpresion($valor, $patronKey, $campo, $requerido);
     }
 
     /**
