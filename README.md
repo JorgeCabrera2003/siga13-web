@@ -15,7 +15,7 @@
 ## Estructura del Workspace Local
 
 - `contexto-proyecto.json` — Contexto maestro del proyecto (respaldado también en Google Drive `01_INTERNO_EQUIPO`).
-- `docs/00_INVENTARIO_SICGOV_EN_PC.md` — Auditoría de los repositorios y documentos de referencia de **SICGOV** y **Mar-ia** encontrados en el equipo.
+- `docs/00_BASE_CONOCIMIENTO_CENTRAL_SIGA13.md` — Base de conocimiento centralizada de **Auto 2013 C.A.** y arquitectura oficial de **SIGA13**.
 - `docs/01_ANALISIS_RECURSOS_INICIALES.md` — Análisis detallado de las 43 imágenes y 19 videos iniciales de Auto 2013 C.A.
 - `docs/02_CUADRO_DE_PROCESOS_ESTRUCTURA.md` — Estructura base del Cuadro de Procesos (9 columnas UPTAEB) con datos confirmados y marcadores `[POR CONFIRMAR]`.
 - `resources/levantamiento_inicial/` — Recursos multimedia clasificados en 6 subcarpetas (`01_fachada_y_local` hasta `06_videos_promocionales_y_taller`).

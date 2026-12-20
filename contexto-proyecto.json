@@ -4,7 +4,7 @@
     "target_ide": "Google Antigravity IDE",
     "language": "es-VE",
     "time_format": "12h (a. m. / p. m.)",
-    "last_updated": "2026-12-06",
+    "last_updated": "2026-12-20",
     "project_lead": {
       "name": "TSU Jorge Cabrera",
       "github_user": "JorgeCabrera2003",
@@ -14,17 +14,32 @@
       {
         "name": "TSU Jorge Cabrera",
         "branch": "jorge-dev",
-        "github_user": "JorgeCabrera2003"
+        "github_user": "JorgeCabrera2003",
+        "transactional_modules": ["Liquidación, Pagos Mixtos y Cashea (CUN-11)", "Cuentas por Cobrar y Abonos BCV (CUN-12)", "Gastos, Cierre Diario y Nómina Semanal (CUN-16)"]
       },
       {
-        "name": "Abraham [POR CONFIRMAR apellido]",
+        "name": "Abraham Rodríguez",
         "branch": "abraham-dev",
-        "github_user": "[POR CONFIRMAR]"
+        "github_user": "[POR CONFIRMAR]",
+        "transactional_modules": ["Recepción y Orden de Servicio (CUN-05)", "Diagnóstico Técnico y Escaneo $0/$30 (CUN-06)", "Ejecución, Evidencias e Historial Clínico (CUN-08)"]
       },
       {
         "name": "Elioc [POR CONFIRMAR apellido]",
         "branch": "elioc-dev",
-        "github_user": "[POR CONFIRMAR]"
+        "github_user": "[POR CONFIRMAR]",
+        "transactional_modules": ["Presupuestos Bimoneda y Fallas Ocultas (CUN-07)", "Ventas al Público Mostrador/Delivery (CUN-03)", "Cambios y Devoluciones (CUN-04)"]
+      },
+      {
+        "name": "Danielson Goyo",
+        "branch": "danielson-dev",
+        "github_user": "[POR CONFIRMAR]",
+        "transactional_modules": ["Libreta Digital Almacén-Taller (CUN-09)", "Compras y CxP a Proveedores 25d-5m (CUN-15)", "Kardex, Ajustes y Plan Mantenimiento IA (CUN-14)"]
+      },
+      {
+        "name": "[POR CONFIRMAR integrante #5]",
+        "branch": "[POR CONFIRMAR]",
+        "github_user": "[POR CONFIRMAR]",
+        "transactional_modules": ["Control Visual de Galpón y Bahías (CUN-02/05)", "Agendamiento de Citas del Taller (CUN-02)", "Servicios con Aliados Externos (CUN-10) + Garantías (CUN-13)"]
       }
     ]
   },
@@ -34,23 +49,11 @@
     "full_academic_title": "Sistema de Información Web para la Gestión de Taller Mecánico y Venta de Repuestos con Procesamiento de Lenguaje Natural (PLN) para la Comunidad 'Auto 2013 C.A.' en Barquisimeto, Estado Lara",
     "academic_period": "Proyecto 2027",
     "institution": "Universidad Politécnica Territorial del Estado Lara Andrés Eloy Blanco (UPTAEB) - PNFI",
-    "reference_project": {
-      "name": "SICGOV",
-      "local_paths": {
-        "web_repo": "\\\\wsl.localhost\\Ubuntu\\home\\jacabreram\\proyectos\\Proyecto UPTAEB - trayecto 3\\SICGOV",
-        "ai_repo": "\\\\wsl.localhost\\Ubuntu\\home\\jacabreram\\proyectos\\Proyecto UPTAEB - trayecto 3\\Mar-ia",
-        "academic_docs_downloads": [
-          "C:\\Users\\PC\\Downloads\\Baremos Proyecto Fase II.docx.pdf",
-          "C:\\Users\\PC\\Downloads\\SRS - GOOB VIBES.pdf",
-          "C:\\Users\\PC\\Downloads\\Matriz_de_Trazabilidad_de_Pruebas_SICGOV.docx",
-          "C:\\Users\\PC\\Downloads\\Manual Integral y Guía de Buenas Prácticas Pruebas Unitarias con PHPUnit en SICGOV.pdf",
-          "C:\\Users\\PC\\Downloads\\Manual Integral y Guía Maestra de Pruebas Unitarias 2.0 PHPUnit en SICGOV.pdf",
-          "C:\\Users\\PC\\Downloads\\Pruebas de Software en Ingeniería de Software (SICGOV).pptx",
-          "C:\\Users\\PC\\Downloads\\Estadísticas del Sistema - SICGOV.pdf",
-          "C:\\Users\\PC\\Downloads\\Video de Implantacion y pruebas Good Vibes.docx"
-        ]
-      },
-      "usage_rule": "Reutilizar la arquitectura limpia MVC PHP 8+, estructura de pruebas PHPUnit, microservicio FastAPI PLN, documentación académica UPTAEB y estándares de calidad de SICGOV, corrigiendo inconsistencias de numeración/redacción detectadas en el SRS anterior y adaptando todo desde cero a Auto 2013 C.A. No arrastrar datos ni lógica de restaurante."
+    "methodology_standards": {
+      "framework": "UPTAEB - PNFI (Proyecto Socio-Tecnológico 2027)",
+      "modeling": "Cuadro de Procesos oficial (8 columnas), Casos de Uso del Negocio (CUN), Diagramas de Actividades y Plantillas IBM",
+      "engineering_stack": "Arquitectura MVC PHP 8.2+, pruebas automatizadas PHPUnit, microservicio FastAPI PLN (siga13-ia) y aplicación móvil React Native (siga13-app)",
+      "usage_rule": "Todo el modelado, arquitectura, datos y lógica están diseñados desde cero a la medida exclusiva de Auto 2013 C.A. (SIGA13)."
     }
   },
   "client_profile": {
@@ -67,11 +70,12 @@
     },
     "schedule": "Lunes a sábado, 8:00 a. m. a 5:00 p. m.",
     "contact": {
+      "owner_general_manager": "Salman Ghanem",
       "phone_owner": "0414-5614508",
-      "emails_found": ["auto2013c@gmail.com", "auto2013c.a@gmail.com"],
-      "instagram_handles_found": ["@auto2013ca", "@auto2013c.a"],
+      "official_email": "auto2013c@gmail.com",
+      "official_instagram": "@auto2013ca",
       "treinta_catalog_url": "https://catalogo.treinta.co/auto2013ca-79cf82",
-      "note_to_validate": "Confirmar en visita cuál correo (@gmail) y usuario de Instagram es el principal vigente."
+      "business_history": "Fundado en 2013 (solo lubricantes y cambios de aceite); sede previa en 2016 en Carrera 35 con Av. Carabobo; cierre temporal en pandemia; reapertura en 2022 en Calle 29 entre Carreras 29 y 30; mudanza en diciembre de 2025 a Calle 40 entre Carreras 17 y 18 ampliando repuestos e incorporando mecánica."
     },
     "branding_observed": {
       "logo": "Escudo azul marino con borde metálico plata/naranja, llave inglesa doble boca, vehículo deportivo blanco, texto 'TALLER DE MECÁNICA / AUTO2013CA. / VENTA DE REPUESTOS'.",
@@ -131,26 +135,71 @@
         "workshop_capacity": "Galpón techado con capacidad simultánea observada de 6 a 8 vehículos, más atención ocasional en acera frontal.",
         "tools_and_equipment": "Polipasto/señorita de cadena en viga, prensa hidráulica, burros/torres TOTAL, gatos, pistola de impacto, esmeril angular, juego de dados, bruñidor de cilindros, probador eléctrico. Sin elevadores hidráulicos de 2 postes visibles.",
         "hardware_counter": "PC de escritorio con monitor en mostrador, teclado, vitrinas de vidrio, anaqueles metálicos con etiquetas impresas por ubicación, gaveteros azules, aire split, cámaras CCTV."
+      },
+      "staff_confirmed": {
+        "total_employees": 5,
+        "source": "Video WhatsApp (2026-12-13) + Google Form María (2026-12-14)",
+        "general_manager_owner": "Salman Ghanem",
+        "breakdown": [
+          {"role": "Jefe de mecánica", "area": "Taller", "count": 1, "specialties": ["Motor", "Caja", "Tren delantero", "Suspensión", "Frenos", "Sistema eléctrico (exclusivo)", "Escaneo/diagnóstico (exclusivo)", "Asignación de puestos"], "pay": "50% mano de obra (semanal)"},
+          {"role": "Mecánico general", "area": "Taller", "count": 1, "specialties": ["Motor", "Caja", "Tren delantero", "Suspensión", "Frenos"], "pay": "50% mano de obra (semanal)"},
+          {"role": "Ayudante", "area": "Taller", "count": 1, "specialties": ["Cambio de aceite y filtros", "Limpieza de inyectores"], "pay": "Sueldo fijo (semanal)"},
+          {"role": "Administración y Ventas", "area": "Mostrador / Administración", "count": 2, "names": ["Salman Ghanem", "María"], "shared": ["Ventas mostrador", "Cobros/caja", "Compras proveedores", "WhatsApp/Instagram", "Cargar Treinta", "Ajustes inventario"], "salman_only": ["Recibir vehículos (titular)", "Acordar mano de obra", "Prueba final y entrega de llaves", "Pagar semanalmente al taller"], "maria_only": ["Llenar fichas físicas", "Armar presupuestos", "Cobranza de reparaciones", "Verificar facturas de compra", "Cierre diario en cuaderno y reporte semanal", "Diseño de flyers"]}
+        ]
+      },
+      "sales_channels": "Venta al público general en mostrador/catálogo virtual (mayor volumen diario, 1–10 ventas/día, delivery sin apartados) y suministro para vehículos en reparación en el taller (1–10 carros/semana).",
+      "excluded_lines": [
+        "Accesorios automotrices",
+        "Pintura / latonería y pintura (tercerizada externamente si aplica)",
+        "Vehículos excluidos: motos, motores diésel e híbridos/eléctricos"
+      ],
+      "confirmed_rules_from_form": {
+        "diagnostic_fee_policy": "Gratis solo si repara en el taller; $30 USD revisión completa y escaneo si no repara.",
+        "workshop_parts_flow": "Repuestos pasados del almacén al taller se anotan en libreta aparte y se descuentan en Treinta al terminar y cobrar.",
+        "customer_supplied_parts": "Se instalan al mismo precio y con garantía normal de mano de obra.",
+        "cashea_and_mixed_in_treinta": "Facturan todo como pagado en Treinta por falta de soporte; cierre diario real se lleva en cuaderno.",
+        "debts_and_bcv": "Solo a clientes de confianza, deuda en divisa (USD) recalculada a tasa BCV del día de pago.",
+        "suppliers_credit": "Proveedores de contado y otros con crédito de 25 días a 5 meses.",
+        "connectivity_and_software": "Treinta plan de pago, impresora funcional sin lector de barras, Fibex Telecom + UPS, acceso web remoto requerido exclusivo para Salman y María.",
+        "likert_pain_scores_1_to_5": {
+          "armar_presupuestos_bcv": 5,
+          "verificar_precios_bcv_y_stock_real": 5,
+          "trabajo_doble_cashea_mixtos_deudas": 4,
+          "falta_reportes_ganancia_neta_real": 4,
+          "piezas_taller_olvidadas_descontar_cobrar": 3,
+          "mezcla_treinta": 1,
+          "buscar_fichas_viejas": 1,
+          "calcular_comisiones_manualmente": 1
+        }
+      },
+      "client_records_and_fichas": {
+        "current_client_segment": "Clientes particulares (meta a 1–2 años: contratos corporativos con comercios, distribuidoras y flotas locales).",
+        "ficha_format": "Fichas físicas en cartulina/papel archivadas en carpeta.",
+        "ficha_fields_confirmed": [
+          "Nombre y apellido del cliente",
+          "Cédula/RIF y Teléfono/WhatsApp (solicitados incorporar)",
+          "Marca del vehículo",
+          "Placa",
+          "Color",
+          "Kilometraje",
+          "Fechas de atención/cambio",
+          "Repuestos cambiados",
+          "Correcciones de las fallas que tenía el vehículo"
+        ]
       }
     },
     "data_collection_status": {
       "completed": [
-        "Nombre comercial, tipo de negocio y RIF (J-40248906-4)",
-        "Ubicación exacta, punto de referencia (frente a Distribuidora Bara Licor) y ruta vehicular",
-        "Horario de atención (Lunes a sábado 8:00 a. m. - 5:00 p. m.)",
-        "Medios de contacto, QR de catálogo Treinta y presencia visual",
-        "Branding oficial: escudo, paleta de colores, uniformes y flyers",
-        "Catálogo base de servicios mecánicos, tipos de vehículos y familias de repuestos",
-        "Sistema actual identificado (Treinta: 1.653 referencias, $65.067,24 costo) y métodos de pago"
+        "100% de Identidad, Historia (2013->2016->2022->dic 2025), Propietario (Salman Ghanem), contacto oficial (auto2013c@gmail.com, @auto2013ca) y metas 1-2 años",
+        "Organigrama, reparto completo de tareas Salman vs María, especialidades de los 3 técnicos y aliados externos",
+        "Flujo operativo completo P1-P7 (001-010): cotizaciones Marketplace/USD, diagnóstico gratis vs $30 USD, libreta almacén->taller, Cashea, Deudas BCV, crédito proveedores 25d-5m y nómina semanal 50%/sueldo fijo",
+        "Escala Likert de problemáticas, prioridades MVP y matriz RBAC (100% exclusivo Salman y María)"
       ],
       "pending_discovery_blocks": [
-        "1. Reseña histórica (confirmar año de fundación 2013 y posible sede previa de 2016 en Carrera 35 con Av. Carabobo), misión, visión y valores.",
-        "2. Confirmar correo oficial activo (auto2013c vs auto2013c.a) y handle principal de Instagram (@auto2013ca vs @auto2013c.a).",
-        "3. Organigrama exacto, cantidad total de trabajadores, especialidades de mecánicos, ayudantes, cajeros/vendedores y esquema de pago/comisiones.",
-        "4. Detalle de clientes particulares vs flotas/empresas (ej. Transporte de Desechos Médicos / TODO CASO) y volumen diario/semanal de órdenes.",
-        "5. Reglas exactas de flujo operativo: recepción (presencial, WhatsApp, grúa), condiciones del diagnóstico gratis, aprobación de presupuestos, garantías y cobro con Cashea/Deudas.",
-        "6. Inventario de hardware exacto: especificaciones de la PC del mostrador, impresora fiscal/tickets, lector de código de barras y estabilidad de internet.",
-        "7. Frecuencia y mecanismo de abastecimiento con proveedores (ej. MHW, Hybrid, Valvoline, Zoto, Master King) y manejo de repuestos comprados por el cliente vs suministrados por el taller."
+        "1. Texto literal de Misión y Visión (ya redactados; enviar por WhatsApp) y foto de muestra de ficha física / nota de entrega.",
+        "2. Especificaciones de la PC del mostrador (OS, RAM) e identificación del dispositivo junto al monitor Samsung.",
+        "3. Prueba de exportación Excel/CSV de los 1.653 SKUs desde Treinta.",
+        "4. Top 5 servicios mecánicos más solicitados y días referenciales de garantía por trabajo."
       ]
     }
   },
@@ -167,6 +216,7 @@
       "01_03_Branding_Logos_y_Uniformes": "1kmNmuKvR8dF3IHJGyH7J7r0C5qozZhYn",
       "01_04_Sistema_Actual_Treinta_y_Analisis": "1Q7jSTHH93483Lle03pbC5v6DC6iHRh7C",
       "02_MODELADO_DEL_NEGOCIO": "1_MvSzM998t_z0HxpZgZJF9LC8OSy3rRh",
+      "02_00_Roles_y_Plantillas_Drawio": "1Khnu29wQ1u5B7qLHmgshEK_ePkog58l2",
       "02_01_Cuadro_de_Procesos": "1DgggSdQlb3Vw8zoQIdi0o90lZ-rhf24G",
       "02_02_Casos_de_Uso_del_Negocio": "1LZn1zlzHxpUp_t-I0rA5eFeSqsJznhAs",
       "02_03_Diagramas_de_Actividades_Negocio": "1War7N6Baz6conAy-tlXQSAAu-pBVuvYe",
@@ -199,14 +249,51 @@
     "local_workspace": {
       "root": "c:\\proyectos\\siga13",
       "directories": [
-        "docs/ (Análisis de levantamiento, inventario SICGOV, Cuadro de Procesos, guías GitHub/Drive y manuales provisionales HTML/PDF)",
+        "docs/ (Base central 00_BASE_CONOCIMIENTO_CENTRAL_SIGA13.md, análisis de levantamiento, Cuadro de Procesos, guías GitHub/Drive y manuales provisionales HTML/PDF)",
         "resources/levantamiento_inicial/ (43 fotos y 19 videos clasificados por categoría; respaldado en Drive e ignorado en Git)",
-        "diagrams/ (Diagramas oficiales Draw.io/UML organizados en Google Drive 02_ y 03_; excluidos de GitHub)",
+        "diagrams/ (Solo indice en Drive: el equipo mantiene 1 unico archivo .png editable por diagrama en Google Drive; scripts SQL en database/)",
         "src/ (Pendiente: Sistema Web PHP 8+ MVC)",
         "ai-service/ (Pendiente: Reservas locales; repo dedicado siga13-ia)",
         "tests/ (Pendiente: PHPUnit y Codeception)",
         "management/ (Pendiente: Plantillas WhatsApp, Trello, Cronograma)"
-      ]
+      ],
+      "active_instruments": [
+        "Primera solicitud de informacion - Auto 2013 C.A..docx (Drive ID: 1ELhHd1Zvs-Gg8TaTcY6tBcx9wpHnON1u, actualizada 2026-12-15)",
+        "EVID_02_Instrumento_Recoleccion_Datos_LLENO_Auto2013_v2.1_2026-12-15.docx (Drive ID: 13qd3ei1TwDSJVEE5MdPPHbZiWMlqraH6, 112/115 respuestas)",
+        "Google Form Levantamiento Operativo Auto 2013 C.A. (ID: 1xZx35PD9E4fT0Io99kd8iuCdeiMG8UViW65-bS2EyQ4 | Link corto compartir: https://forms.gle/rUDsSA5e2cLEB5FV7 | Editar: https://docs.google.com/forms/d/1xZx35PD9E4fT0Io99kd8iuCdeiMG8UViW65-bS2EyQ4/edit)",
+        "Google Sheet Respuestas Levantamiento Operativo (ID: 18HYtcC6POuiiJjPlmNkDVW5rSSLNs53XHxq08HOy7kk | URL: https://docs.google.com/spreadsheets/d/18HYtcC6POuiiJjPlmNkDVW5rSSLNs53XHxq08HOy7kk/edit)"
+      ],
+      "business_modeling_v2": {
+        "rule_1_to_1": "1 Caso de Uso del Negocio (CUN) -> 1 Diagrama de Actividades B&N UML 2.x (sin muñequitos, rombos vacíos, guardas en vértices, 1 Nodo Final + Cierres Abruptos X) -> 1 Plantilla IBM (Curso Tipico y Atipico)",
+        "single_file_policy": "Unicamente 1 archivo .png editable (con XML draw.io incrustado) por cada diagrama en Drive (sin duplicados .drawio ni respaldos v1.0)",
+        "areas": 5,
+        "external_actors": ["Cliente", "Proveedor de Repuestos", "Aliado Externo"],
+        "business_workers": ["Gerente General", "Encargado de Administración y Ventas", "Jefe de Mecánica", "Mecánico General", "Ayudante de Mecánica"],
+        "processes_and_cun": "CUN-01 a CUN-17 (17 procesos atómicos adaptados a Auto 2013 C.A.)",
+        "drive_files": {
+          "organigrama_roles_png_v1": "1ewZInwlmj6GJ8vYEbvLxDINQ3dNNMzKM",
+          "cuadro_de_procesos_v2": "1_Myt5hjxvzw2pmX3EyJkHNrHturmIVPB",
+          "cun_png_v2": "1nuEnurkwAw6BGXlvuVDjIpCF8kU83ngI",
+          "actividad_cun05_v2_png": "1IeF0LCIIZpN6qzd90wsdK70_HPoCygiL",
+          "actividad_cun06_v2_png": "1I1aPK93_veRS9gM_8xEO-UwQMKCs3Jxz",
+          "actividad_cun07_v2_png": "19a7Quzk_X3LYDi0_Vr2PDzLnIMMKcClF",
+          "actividad_cun08_v2_png": "1L46jxRALEQ5FDrKnohlS1apAtI3uykqi",
+          "actividad_cun09_v2_png": "1o2zW28tSt5kfETyaI95rQuoIlfetZMRE",
+          "plantilla_ibm_cun05_v2": "1X6towPA6QINY2cf5Q7XQ_HfZbGR6nxiq",
+          "plantilla_ibm_cun06_v2": "19Ugb5wzz62lQm6flF5hutH9Jg4HCAqqp",
+          "plantilla_ibm_cun07_v2": "1G789DCMzFnp4gjcLXWpsgwazNbGn_K3w",
+          "plantilla_ibm_cun08_v2": "1G7OQ2PRMMImyqG29M1Wp05W3O_r0lE86",
+          "plantilla_ibm_cun09_v2": "1VxTl4ke-lzv712w5pPQTHYN86jO57rfN",
+          "plantilla_maestra_png": "1l7rIokNrxdf6p2U9AkM_cXWnMY5BE6hV",
+          "plantilla_01_cun_png": "1M41ERKBauPz9H7lyHFO99ssQsTNoFOoC",
+          "plantilla_02_actividad_bw_png": "1iEub7Qj1NrxikcYJtOBwpx3bIRaYmN_B",
+          "plantilla_03_organigrama_png": "1y-jx8HNX_kSMuZ7nl5UfbaeExnXPJjYN",
+          "mer_conceptual_v2_png": "1cFM3gChWyjvr7e2Zi9QYckaqTbF2zgyB",
+          "der_bd1_seguridad_v21_png": "1c3CTQgXMslIoLCF8wbXpzwBz-dmLl9PL",
+          "der_bd2_sistema_v21_png": "18MVlXGPu6PvDkiQKW53mhbPC4qjhpl8A",
+          "diccionario_datos_v21_docx": "1H-o3N4GfjdQaD-Zi8s085Y8KgHClp6L8"
+        }
+      }
     },
     "github_architecture": {
       "project_name": "SIGA13 - Auto 2013 C.A. (Proyecto 2027)",
@@ -239,6 +326,48 @@
         }
       ]
     }
+  },
+  "database_architecture_uptaeb": {
+    "pattern": "Arquitectura dual UPTAEB v2.1 (MariaDB 10.6+ InnoDB UTF8MB4, 3FN estricta, DAG sin ciclos ni triángulos, PK/FK VARCHAR(35) con nomenclatura IdHelper sin AUTO_INCREMENT)",
+    "connections": {
+      "security": {
+        "database": "siga13_seguridad",
+        "tables_count": 9,
+        "purpose": "Autenticación, RBAC, control de sesiones, bitácora (codigo_transaccion lógico), imágenes perfil Nextcloud y notificaciones",
+        "core_tables": ["rol", "modulo", "imagen", "permiso", "usuario", "sesion", "notificacion", "recuperacion_clave", "bitacora"]
+      },
+      "system": {
+        "database": "siga13_sistema",
+        "tables_count": 41,
+        "views_count": 2,
+        "purpose": "Operación integral del taller (bahías B-01..B-08 + espera, historial clínico vehicular, Nextcloud .webp, stock físico/reservado, Kardex, Cashea cuotas, CxC BCV, CxP 25d-5m, cierre diario, nómina y codigo_transaccion único)",
+        "core_domains": [
+          "Nivel 0 Maestros: secuencia_codigo, tasa_bcv, metodo_pago (8 vías), categoria_repuesto, cliente, trabajador, aliado_externo, proveedor, puesto_taller (10 bahías), catalogo_servicio, equipo_herramienta_taller",
+          "Nivel 1-2 Parque/Inventario/Compras: vehiculo (Gasolina + clínica), imagen_vehiculo, cita_taller, plan_mantenimiento_vehiculo, repuesto (stock_disponible VIRTUAL), imagen_repuesto, compra_proveedor, detalle_compra, pago_proveedor, ajuste_inventario, movimiento_inventario, gasto_operativo, cierre_caja_diario, liquidacion_nomina_taller",
+          "Nivel 2-3 Taller/Ventas: orden_trabajo, ocupacion_puesto, presupuesto_orden, detalle_presupuesto, detalle_servicio_orden, libreta_repuesto_taller, evidencia_orden, orden_servicio_aliado, garantia_orden, venta_mostrador, detalle_venta, devolucion_venta",
+          "Nivel 4 Finanzas y Vistas: cuenta_por_cobrar_bcv (CHK arco exclusivo), pago_transaccion (CHK arco exclusivo 3 vías), operacion_cashea, cuota_cashea + vistas vw_historial_clinico_vehiculo y vw_mapa_galpon_activo"
+        ]
+      }
+    }
+  },
+  "academic_bibliography": {
+    "notebook_url": "https://gemini.google.com/notebook/66f83d5e-34d0-491a-9d2c-e34904f2a8da",
+    "local_folder": "C:\\Users\\PC\\Downloads\\libros",
+    "unique_books_count": 12,
+    "books": [
+      {"title": "Metodología de la Investigación", "author": "Roberto Hernández Sampieri", "area": "Metodología / Recolección de datos"},
+      {"title": "Scrum: El arte de hacer el doble de trabajo en la mitad de tiempo", "author": "Jeff Sutherland", "area": "Gestión ágil de sprints"},
+      {"title": "Ingeniería del Software: Un enfoque práctico", "author": "Roger S. Pressman", "area": "SRS, modelado y calidad de software"},
+      {"title": "UML y Patrones", "author": "Craig Larman", "area": "Modelado orientado a objetos, CUN/CUS y actividades"},
+      {"title": "Clean Architecture", "author": "Robert C. Martin", "area": "Arquitectura desacoplada y casos de uso"},
+      {"title": "Código Limpio (Clean Code)", "author": "Robert C. Martin", "area": "Legibilidad, funciones y pruebas limpias"},
+      {"title": "Clean Architecture con React", "author": "Edición React / Frontend", "area": "Arquitectura UI y separación de lógica en React Native"},
+      {"title": "El Programador Pragmático", "author": "Andrew Hunt & David Thomas", "area": "Buenas prácticas de ingeniería y refactoring"},
+      {"title": "Sumérgete en los patrones de diseño (ES + EN Dive Into Design Patterns)", "author": "Alexander Shvets", "area": "Patrones de diseño OOP aplicables a PHP/Python"},
+      {"title": "No me hagas pensar (ES + EN Don't Make Me Think)", "author": "Steve Krug", "area": "Usabilidad UX/UI y baja carga cognitiva"},
+      {"title": "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow", "author": "Aurélien Géron", "area": "Microservicio PLN/IA con scikit-learn"},
+      {"title": "Inteligencia Artificial: Un enfoque moderno", "author": "Stuart J. Russell & Peter Norvig", "area": "Fundamentos teóricos de IA y PLN"}
+    ]
   },
   "academic_deliverables": {
     "evaluation_alignment_uptaeb": {
@@ -273,11 +402,12 @@
     }
   },
   "agent_directives": {
-    "current_phase": "FASE 1 - Levantamiento de Datos, Organización de Recursos y Estructura de Procesos (NO codificar PHP ni generar diagramas UML todavía)",
+    "current_phase": "FASE 1 (Bloque asignado CUN-05 a CUN-09 completado en UML 2.x v2.0 + PLANTILLA_02 actualizada) + Modelado BD (MER + DER + SQL local)",
     "working_rules": [
-      "No generar código PHP ni diagramas UML/Mermaid hasta completar la entrevista y validar el Cuadro de Procesos con el usuario.",
-      "No inventar datos internos no confirmados (empleados, salarios/comisiones, precios no observados, reseña histórica previa a 2026); usar siempre marcadores [POR CONFIRMAR].",
-      "Al recibir nuevas respuestas, audios o fotos de visitas al taller, actualizar este JSON, docs/01_ANALISIS_RECURSOS_INICIALES.md y docs/02_CUADRO_DE_PROCESOS_ESTRUCTURA.md."
+      "Trazabilidad estricta 1 a 1 a 1: 1 CUN -> 1 Diagrama de Actividades B&N UML 2.x (sin muñequitos, rombos vacíos, guardas [...], 1 Nodo Final único y Cierres Abruptos X) -> 1 Plantilla IBM (Curso Tipico y Atipico).",
+      "Mantener 1 solo archivo .png editable (con diagrama draw.io incrustado) por cada diagrama en Drive, evitando duplicados .drawio o scripts sueltos en Drive.",
+      "No inventar datos internos no confirmados; usar siempre marcadores [POR CONFIRMAR].",
+      "Al recibir nuevas respuestas o cambios del equipo, actualizar este JSON y docs/00_BASE_CONOCIMIENTO_CENTRAL_SIGA13.md sincronizando Drive y Notebook."
     ]
   }
 }

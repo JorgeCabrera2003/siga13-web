@@ -80,3 +80,32 @@ Con esta base visual ya resuelta, la entrevista en el sitio puede ir directo al 
 3. **Presupuestos, Diagnóstico Gratis y Garantías:** ¿En qué casos el diagnóstico es gratis y cuándo se cobra? ¿Cómo envían presupuestos por WhatsApp (`"envíanos el modelo de tu vehículo"`) y cuánto tiempo tiene validez? ¿Qué garantía dan por mano de obra vs repuestos?
 4. **Pagos mixtos, Cashea y Mecánicos:** ¿Cómo registran exactamente un pago con Cashea o en cuotas/abonos (`Deudas`)? ¿Cómo calculan el pago o comisión de cada mecánico (porcentaje por mano de obra, sueldo fijo o mixto) y cada cuánto se liquida?
 5. **Migración de Treinta:** Confirmar si desean exportar/migrar sus **1.653 SKUs** actuales desde Treinta hacia **SIGA13** (Excel/CSV) y qué características tiene la PC del mostrador + impresora + internet.
+
+---
+
+## 4. Actualización de Levantamiento — Video WhatsApp (13/12/2026)
+
+**Fuente:** `Screen Recording 2026-12-13 214618.mp4` (conversación de WhatsApp con **María**, acompañada de **Salman**).
+
+* **Estructura de Personal Confirmada (5 trabajadores):**
+  * **Taller (3):** 1 Jefe de mecánica, 1 Mecánico general y 1 Ayudante.
+  * **Administración y Ventas (2):** Salman y María.
+* **Servicios y Alcance de Repuestos:**
+  * Flyers oficiales compartidos en el chat confirman los servicios: cambio de aceite, reparación de motores, suspensión, mecánica general, tren delantero, reparación de caja, frenos en general, sistema eléctrico, limpieza de inyectores y escaneo, junto a venta de repuestos y pago con **Cashea**.
+  * Son **multimarcas** y venden repuestos **tanto al público general como para las reparaciones de vehículos en el taller** (partes de tren delantero, suspensión, sensores, partes de motor, lubricantes, filtros de aceite/gasolina, módulos, entre otros).
+  * **Exclusión explícita:** No trabajan con **accesorios** ni con **pintura**.
+* **Base de Clientes y Fichas de Vehículos:**
+  * Atienden **clientes particulares**; aún no poseen alianzas o contratos con empresas (aunque expresaron interés en crear alianzas futuras).
+  * Llevan **fichas** por cliente/vehículo donde registran: nombre y apellido del cliente, marca, placa, color y kilometraje del vehículo, además de las **fechas, repuestos cambiados y correcciones de fallas**.
+* **Continuidad:** Las preguntas del Bloque 6 (*Operación y Flujo de Trabajo*) quedaron pendientes al finalizar el video, por lo que se consolidó todo en el **Instrumento N.º 2** (`EVID_02_Instrumento_Recoleccion_Procesos_Auto2013_v1.0_2026-12-13.docx`) para cerrar el **Cuadro de Procesos** y las **Plantillas IBM**.
+
+---
+
+## 5. Consolidación de Entrevista Digital — Google Form (14/12/2026)
+
+**Fuente:** `Respuestas — Levantamiento Operativo Auto 2013 C.A. (SIGA13)` (respondido por **María**, `112` de `115` campos completados).
+
+* **Identidad, Historia y Mando:** Propietario/Gerente General **Salman Ghanem**. Fundado en **2013** (lubricantes y cambio de aceite), sede en **2016** (Carrera 35/Av. Carabobo), cierre temporal en pandemia, reapertura en **2022** (Calle 29 entre Carreras 29 y 30) y mudanza en **diciembre de 2025** a Calle 40 entre Carreras 17 y 18. Correo oficial: `auto2013c@gmail.com`; Instagram oficial: `@auto2013ca`. Cuentan con Misión, Visión y Valores redactados (pendiente envío textual por WhatsApp); valores centrales: honestidad, transparencia y compromiso con repuestos originales y genéricos.
+* **Reparto de Roles y Especialidades:** Salman y María comparten mostrador, caja, compras, redes y Treinta; María lleva fichas, presupuestos, cobranza de reparaciones, facturas de compra, cierre diario en cuaderno y flyers; Salman recibe vehículos, acuerda mano de obra, realiza prueba final, entrega llaves y paga semanalmente al taller. En taller: Jefe de mecánica y Mecánico general atienden motor, caja, tren delantero, suspensión y frenos; Jefe de mecánica realiza exclusivamente electricidad, escaneo y asignación de puestos; Ayudante realiza cambio de aceite/filtros y limpieza de inyectores.
+* **Reglas Operativas Clave Confirmadas:** Diagnóstico gratuito solo si repara (`$30 USD` revisión completa y escaneo si no repara); cotizaciones en USD usando precios con descuento de Marketplace; exclusión de motos, motores diésel e híbridos/eléctricos; repuestos entregados al taller anotados en libreta aparte y descontados en Treinta solo al terminar/cobrar; Cashea y pagos mixtos facturados como pagados en Treinta; deudas ancladas en divisa recalculadas a tasa BCV del día; proveedores con crédito de `25` días a `5` meses; pago semanal de taller al `50%` de mano de obra para los dos mecánicos y sueldo fijo para el ayudante; Treinta bajo plan de pago; internet **Fibex Telecom** con **UPS**; permisos en `SIGA13` exclusivos para Salman y María (`Web` + móviles + acceso remoto por internet).
+* **Prioridades y Escala Likert (`1–5`):** Gravedad `5/5` en demora de presupuestos detallados BCV y verificación de precios BCV/stock real; `4/5` en trabajo doble de pagos mixtos/Cashea/Deudas y falta de reportes de ganancia neta real; `3/5` en piezas pasadas al taller olvidadas de descontar/cobrar (contradicción útil frente al `"Nunca"` de la pregunta cerrada `6.3`).

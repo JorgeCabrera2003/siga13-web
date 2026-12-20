@@ -360,7 +360,7 @@
       <div><strong>Comunidad / Empresa:</strong> Auto 2013 C.A. (RIF: J-40248906-4)</div>
       <div><strong>Versión del Documento:</strong> v0.1 — Base Provisional (Pre-Visita)</div>
       <div><strong>Proyecto Académico:</strong> SIGA13 — PNFI Trayecto III (UPTAEB 2027)</div>
-      <div><strong>Referencia Técnica:</strong> Evolución de arquitectura CSS/UI de SICGOV (Good Vibes)</div>
+      <div><strong>Referencia Técnica:</strong> Sistema de Diseño UI/CSS y Guía Móvil Oficial de SIGA13</div>
       <div><strong>Ubicación:</strong> Calle 40 entre Carreras 17 y 18, Barquisimeto, Edo. Lara</div>
       <div><strong>Ecosistema Cubierto:</strong> Web PHP MVC (<code>siga13-web</code>), IA (<code>siga13-ia</code>), App Móvil (<code>siga13-app</code>)</div>
     </div>
@@ -368,7 +368,7 @@
 
   <div class="callout">
     <div class="callout-title">Propósito de esta Versión Provisional (v0.1)</div>
-    Este manual consolida la identidad visual real observada en las <strong>43 fotografías y 19 videos</strong> levantados de Auto 2013 C.A. (escudo oficial, uniformes, fachada, flyers de Instagram y mostrador) y los fusiona con los estándares de arquitectura visual heredados y mejorados de <strong>SICGOV (Good Vibes)</strong>: regla 60-30-10, Modo Claro/Oscuro, metodología CSS BEM con anidamiento nativo y cumplimiento del baremo UPTAEB (<em>"El diseño de las interfaces cumple con los atributos visuales del negocio"</em>). Se refinará tras la entrevista presencial.
+    Este manual consolida la identidad visual real observada en las <strong>43 fotografías y 19 videos</strong> levantados de Auto 2013 C.A. (escudo oficial, uniformes, fachada, flyers de Instagram y mostrador) y los fusiona con los estándares de arquitectura visual del proyecto <strong>SIGA13</strong>: regla 60-30-10, Modo Claro/Oscuro, metodología CSS BEM con anidamiento nativo y cumplimiento del baremo UPTAEB (<em>"El diseño de las interfaces cumple con los atributos visuales del negocio"</em>). Se refinará tras la entrevista presencial.
   </div>
 
   <h3>Mapa Rápido del Manual de Diseño</h3>
@@ -465,7 +465,7 @@
   <div class="section-tag">Sección 2 • Color</div>
   <h1>Paleta Cromática Oficial (Regla 60-30-10)</h1>
 
-  <p>Siguiendo la evolución de la arquitectura visual de <strong>SICGOV</strong> (que aplicaba la regla 60-30-10 con un protagonista cálido sobre neutros limpios), <strong>SIGA13</strong> adopta los colores reales extraídos de la marca Auto 2013 C.A.: <strong>Azul Marino Corporativo</strong> para estructura y autoridad técnica, y <strong>Naranja Mecánico</strong> como acento de acción.</p>
+  <p>Aplicando la regla cromática 60-30-10 (protagonista cálido sobre neutros limpios), <strong>SIGA13</strong> adopta los colores reales extraídos de la marca Auto 2013 C.A.: <strong>Azul Marino Corporativo</strong> para estructura y autoridad técnica, y <strong>Naranja Mecánico</strong> como acento de acción.</p>
 
   <div class="swatch-grid avoid-break">
     <div class="swatch-card">
@@ -588,7 +588,7 @@
 
   <div class="callout-navy">
     <div class="callout-title">Regla de Iconografía Local (Offline-First)</div>
-    Igual que en <strong>SICGOV</strong>, los iconos (<code>Bootstrap Icons</code> / <code>FontAwesome</code> en Web y <code>@expo/vector-icons</code> en React Native) deben servirse de forma local en <code>public/assets/</code> para garantizar operación fluida incluso si falla la conexión a internet en el mostrador.
+    Por estándar arquitectónico de <strong>SIGA13</strong>, los iconos (<code>Bootstrap Icons</code> / <code>FontAwesome</code> en Web y <code>@expo/vector-icons</code> en React Native) deben servirse de forma local en <code>public/assets/</code> para garantizar operación fluida incluso si falla la conexión a internet en el mostrador.
   </div>
 
   <!-- SECCIÓN 4 -->
@@ -632,9 +632,9 @@
   <div class="section-tag">Sección 5 • Sistema de Diseño Digital (Web + Móvil)</div>
   <h1>Arquitectura CSS (BEM) y Tokens para Web &amp; React Native</h1>
 
-  <p>Siguiendo la <code>STYLE_GUIDE.md</code> de <strong>SICGOV</strong> y los criterios de <strong>Electiva III</strong> (React Native), todas las vistas web emplearán <strong>BEM + Anidamiento Nativo CSS3</strong> (sin usar sintaxis Sass inválida como <code>&amp;__elemento</code>) y soporte nativo de Modo Claro/Oscuro:</p>
+  <p>Siguiendo la guía de estilos oficial de <strong>SIGA13</strong> y los criterios de <strong>Electiva III</strong> (React Native), todas las vistas web emplearán <strong>BEM + Anidamiento Nativo CSS3</strong> (sin usar sintaxis Sass inválida como <code>&amp;__elemento</code>) y soporte nativo de Modo Claro/Oscuro:</p>
 
-<pre>/* Tokens Oficiales SIGA13 — Adaptados de SICGOV/STYLE_GUIDE.md para Auto 2013 C.A. */
+<pre>/* Tokens Oficiales SIGA13 para Auto 2013 C.A. */
 :root {
   --color-primary: #EA6B1F;           /* Naranja Taller (Acciones CTA) */
   --color-primary-hover: #C85510;
