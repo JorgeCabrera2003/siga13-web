@@ -2,14 +2,14 @@
 
 <div class="row g-3 mb-4">
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card">
+        <div class="s13-kpi-card royal">
             <div class="small text-muted fw-semibold">Tasa BCV Vigente</div>
             <div class="h4 fw-bold mb-1">Bs <?= number_format((float) $resumen['tasa_bcv']['tasa_bs_por_usd'], 2, ',', '.') ?></div>
             <div class="small text-muted"><?= htmlspecialchars((string) $resumen['tasa_bcv']['fecha_vigencia'], ENT_QUOTES, 'UTF-8') ?></div>
         </div>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card">
+        <div class="s13-kpi-card accent">
             <div class="small text-muted fw-semibold">Categorías Activas</div>
             <div class="h4 fw-bold mb-1"><?= (int) $resumen['categorias_activas'] ?></div>
             <a href="<?= BASE_URL ?>?page=CategoriaRepuesto" class="small text-decoration-none">Gestionar auxiliar →</a>
@@ -23,7 +23,7 @@
         </div>
     </div>
     <div class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card">
+        <div class="s13-kpi-card success">
             <div class="small text-muted fw-semibold">Métodos de Pago / Migraciones</div>
             <div class="h4 fw-bold mb-1"><?= (int) $resumen['metodos_pago'] ?> vías · <?= (int) $resumen['migraciones_ejecutadas'] ?> mig.</div>
             <div class="small text-success">Historial inmutable al día</div>

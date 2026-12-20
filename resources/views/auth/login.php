@@ -13,11 +13,16 @@
     <!-- Panel Izquierdo: Identidad Auto 2013 C.A. -->
     <section class="s13-login-showcase">
         <div class="s13-showcase-inner">
-            <div class="s13-brand-badge mb-4">
-                <i class="bi bi-wrench-adjustable-circle-fill text-warning"></i>
-                <span>AUTO 2013 C.A. · J-40248906-4</span>
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <div class="s13-logo-frame">
+                    <img src="<?= BASE_URL ?>assets/img/logo-auto2013.jpg" alt="Logo Auto 2013 C.A." width="68" height="68">
+                </div>
+                <div>
+                    <div class="fw-bold fs-5 lh-sm">AUTO 2013 C.A.</div>
+                    <div class="small text-white-50">RIF: J-40248906-4 · Taller y Repuestos</div>
+                </div>
             </div>
-            <h1 class="display-6 fw-bold mb-3">SIGA13 — Gestión de Taller y Repuestos</h1>
+            <h1 class="display-6 fw-bold mb-3">SIGA13 — Control Integral</h1>
             <p class="text-white-50 fs-6 mb-4" style="max-width: 500px;">
                 Control operativo unificado para recepción vehicular, diagnóstico técnico, libreta de almacén, inventario bimoneda y auditoría de transacciones.
             </p>

@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Menú lateral estructurado por categorías operativas y orden alfabético interno.
+ * Facilita el crecimiento modular (15 módulos transaccionales + auxiliares + seguridad).
+ */
+return [
+    [
+        'id' => 'grp_general',
+        'titulo' => 'General',
+        'icono' => 'bi-house-door',
+        'items' => [
+            ['nombre' => 'Dashboard Principal', 'ruta' => 'Dashboard', 'icono' => 'bi-speedometer2', 'permiso' => 'DASH', 'activo' => true],
+        ],
+    ],
+    [
+        'id' => 'grp_atencion',
+        'titulo' => '01. Atención y Ventas',
+        'icono' => 'bi-shop',
+        'items' => [
+            ['nombre' => 'Agendar Citas (CUN-02)', 'ruta' => '#', 'icono' => 'bi-calendar-check', 'permiso' => 'CITA', 'activo' => false],
+            ['nombre' => 'Cambios y Devoluciones (CUN-04)', 'ruta' => '#', 'icono' => 'bi-arrow-repeat', 'permiso' => 'DEVO', 'activo' => false],
+            ['nombre' => 'Consultas y Cotizaciones (CUN-01)', 'ruta' => '#', 'icono' => 'bi-chat-dots', 'permiso' => 'COTI', 'activo' => false],
+            ['nombre' => 'Ventas al Público (CUN-03)', 'ruta' => '#', 'icono' => 'bi-bag-check', 'permiso' => 'VENT', 'activo' => false],
+        ],
+    ],
+    [
+        'id' => 'grp_taller',
+        'titulo' => '02. Operaciones de Taller',
+        'icono' => 'bi-wrench-adjustable',
+        'items' => [
+            ['nombre' => 'Aliados Externos (CUN-10)', 'ruta' => '#', 'icono' => 'bi-truck', 'permiso' => 'OALI', 'activo' => false],
+            ['nombre' => 'Control de Bahías (Galpón)', 'ruta' => '#', 'icono' => 'bi-grid-3x3-gap', 'permiso' => 'OCUP', 'activo' => false],
+            ['nombre' => 'Diagnóstico Técnico (CUN-06)', 'ruta' => '#', 'icono' => 'bi-cpu', 'permiso' => 'DIAG', 'activo' => false],
+            ['nombre' => 'Ejecutar Reparación (CUN-08)', 'ruta' => '#', 'icono' => 'bi-tools', 'permiso' => 'ORDE', 'activo' => false],
+            ['nombre' => 'Garantías Post-Servicio (CUN-13)', 'ruta' => '#', 'icono' => 'bi-shield-check', 'permiso' => 'GARA', 'activo' => false],
+            ['nombre' => 'Presupuestos Bimoneda (CUN-07)', 'ruta' => '#', 'icono' => 'bi-file-earmark-text', 'permiso' => 'PRES', 'activo' => false],
+            ['nombre' => 'Recepción de Vehículos (CUN-05)', 'ruta' => '#', 'icono' => 'bi-car-front', 'permiso' => 'RECE', 'activo' => false],
+        ],
+    ],
+    [
+        'id' => 'grp_inventario',
+        'titulo' => '03. Inventario y Proveedores',
+        'icono' => 'bi-boxes',
+        'items' => [
+            ['nombre' => 'Ajustes y Kardex (CUN-14)', 'ruta' => '#', 'icono' => 'bi-clipboard-data', 'permiso' => 'MOVI', 'activo' => false],
+            ['nombre' => 'Compras y Proveedores (CUN-15)', 'ruta' => '#', 'icono' => 'bi-box-seam', 'permiso' => 'COMP', 'activo' => false],
+            ['nombre' => 'Libreta Digital Taller (CUN-09)', 'ruta' => '#', 'icono' => 'bi-journal-text', 'permiso' => 'LIBR', 'activo' => false],
+            ['nombre' => 'Repuestos y Catálogo', 'ruta' => '#', 'icono' => 'bi-gear-wide-connected', 'permiso' => 'REPU', 'activo' => false],
+        ],
+    ],
+    [
+        'id' => 'grp_finanzas',
+        'titulo' => '04. Finanzas y Caja',
+        'icono' => 'bi-cash-coin',
+        'items' => [
+            ['nombre' => 'Cierre Diario de Caja (CUN-16)', 'ruta' => '#', 'icono' => 'bi-safe2', 'permiso' => 'CIER', 'activo' => false],
+            ['nombre' => 'Cuentas por Cobrar BCV (CUN-12)', 'ruta' => '#', 'icono' => 'bi-receipt', 'permiso' => 'CXCB', 'activo' => false],
+            ['nombre' => 'Gastos Operativos', 'ruta' => '#', 'icono' => 'bi-wallet2', 'permiso' => 'GAST', 'activo' => false],
+            ['nombre' => 'Liquidación y Cashea (CUN-11)', 'ruta' => '#', 'icono' => 'bi-credit-card', 'permiso' => 'PAGO', 'activo' => false],
+            ['nombre' => 'Nómina Semanal Taller', 'ruta' => '#', 'icono' => 'bi-people', 'permiso' => 'NOMI', 'activo' => false],
+        ],
+    ],
+    [
+        'id' => 'grp_auxiliares',
+        'titulo' => '05. Auxiliares y Catálogos',
+        'icono' => 'bi-sliders',
+        'items' => [
+            ['nombre' => 'Categorías de Repuestos', 'ruta' => 'CategoriaRepuesto', 'icono' => 'bi-tags', 'permiso' => 'CATR', 'activo' => true],
+            ['nombre' => 'Métodos de Pago', 'ruta' => '#', 'icono' => 'bi-currency-exchange', 'permiso' => 'MPAG', 'activo' => false],
+            ['nombre' => 'Puestos del Galpón', 'ruta' => '#', 'icono' => 'bi-geo-alt', 'permiso' => 'PUES', 'activo' => false],
+            ['nombre' => 'Tasa BCV', 'ruta' => '#', 'icono' => 'bi-graph-up-arrow', 'permiso' => 'BCV', 'activo' => false],
+        ],
+    ],
+    [
+        'id' => 'grp_seguridad',
+        'titulo' => '06. Seguridad y Sistema',
+        'icono' => 'bi-shield-lock',
+        'items' => [
+            ['nombre' => 'Bitácora y Auditoría', 'ruta' => '#', 'icono' => 'bi-journal-check', 'permiso' => 'SEGU', 'activo' => false],
+            ['nombre' => 'Roles y Permisos', 'ruta' => '#', 'icono' => 'bi-person-lock', 'permiso' => 'SEGU', 'activo' => false],
+            ['nombre' => 'Usuarios del Sistema', 'ruta' => '#', 'icono' => 'bi-person-gear', 'permiso' => 'SEGU', 'activo' => false],
+        ],
+    ],
+];

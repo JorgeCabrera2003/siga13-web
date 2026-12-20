@@ -1,13 +1,29 @@
+/* Paleta de Colores Automatizada y Semántica — Auto 2013 C.A. (SIGA13) */
 :root {
-  --s13-navy: #0D2B52;
-  --s13-navy-deep: #071933;
-  --s13-royal: #1B4FD8;
-  --s13-orange: #EA6B1F;
-  --s13-orange-hover: #D25A12;
-  --s13-charcoal: #1A1A1A;
-  --s13-surface: #F3F6FA;
+  /* Colores Base Oficiales */
+  --s13-navy: #0D2B52;         /* Autoridad, estructura y navegación */
+  --s13-navy-deep: #071933;    /* Fondo cockpit / contraste alto */
+  --s13-royal: #1B4FD8;        /* Acción principal e interacción */
+  --s13-orange: #EA6B1F;       /* Énfasis taller, alertas y foco */
+  --s13-charcoal: #1A1A1A;     /* Texto principal */
+  --s13-surface: #F3F6FA;      /* Superficie neutra */
   --s13-border: #DCE3ED;
   --s13-muted: #5E6E82;
+
+  /* Colores Semánticos Automatizados (con significado operativo) */
+  --s13-success: #15803D;      /* Disponible, aprobado, activo */
+  --s13-warning: #B45309;      /* En espera, consumible, pendiente */
+  --s13-danger: #B91C1C;       /* Error, rechazo, eliminar */
+  --s13-info: #0369A1;         /* Técnico, diagnóstico, auditoría */
+
+  /* Derivados Automáticos vía color-mix() */
+  --s13-royal-hover: color-mix(in srgb, var(--s13-royal) 85%, #000000);
+  --s13-orange-hover: color-mix(in srgb, var(--s13-orange) 85%, #000000);
+  --s13-royal-soft: color-mix(in srgb, var(--s13-royal) 12%, #FFFFFF);
+  --s13-orange-soft: color-mix(in srgb, var(--s13-orange) 14%, #FFFFFF);
+  --s13-success-soft: color-mix(in srgb, var(--s13-success) 13%, #FFFFFF);
+  --s13-warning-soft: color-mix(in srgb, var(--s13-warning) 14%, #FFFFFF);
+  --s13-danger-soft: color-mix(in srgb, var(--s13-danger) 12%, #FFFFFF);
 }
 
 body {
@@ -16,7 +32,25 @@ body {
   color: var(--s13-charcoal);
 }
 
-/* === SPLIT LOGIN AUTOMOTRIZ (45/55) === */
+/* === LOGO OFICIAL === */
+.s13-logo-frame {
+  background: #050910;
+  border: 2px solid var(--s13-orange);
+  border-radius: 14px;
+  padding: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.s13-logo-frame img {
+  display: block;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+/* === SPLIT LOGIN AUTOMOTRIZ === */
 .s13-login-shell {
   min-height: 100vh;
   display: grid;
@@ -25,11 +59,11 @@ body {
 
 .s13-login-showcase {
   background:
-    radial-gradient(circle at 18% 20%, rgba(27, 79, 216, 0.28), transparent 52%),
-    radial-gradient(circle at 85% 85%, rgba(234, 107, 31, 0.22), transparent 48%),
+    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--s13-royal) 32%, transparent), transparent 52%),
+    radial-gradient(circle at 85% 85%, color-mix(in srgb, var(--s13-orange) 24%, transparent), transparent 48%),
     linear-gradient(155deg, var(--s13-navy-deep) 0%, var(--s13-navy) 65%, #113666 100%);
   color: #FFFFFF;
-  padding: 3rem 3.5rem;
+  padding: 2.8rem 3.2rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -47,36 +81,20 @@ body {
   pointer-events: none;
 }
 
-.s13-showcase-inner {
-  position: relative;
-  z-index: 1;
-}
-
-.s13-brand-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-}
+.s13-showcase-inner { position: relative; z-index: 1; }
 
 .s13-telemetry-card {
-  background: rgba(7, 25, 51, 0.68);
+  background: rgba(7, 25, 51, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 14px;
-  padding: 1.25rem 1.4rem;
+  padding: 1.2rem 1.35rem;
 }
 
 .s13-metric-pill {
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 10px;
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 0.95rem;
 }
 
 .s13-login-form-pane {
@@ -87,17 +105,15 @@ body {
   padding: 2.5rem 2rem;
 }
 
-.s13-login-box {
-  width: 100%;
-  max-width: 410px;
-}
+.s13-login-box { width: 100%; max-width: 410px; }
 
+/* === BOTONES Y FORMULARIOS === */
 .s13-btn-primary {
   background-color: var(--s13-navy);
   border-color: var(--s13-navy);
   color: #FFFFFF;
   font-weight: 600;
-  padding: 0.72rem 1.2rem;
+  padding: 0.7rem 1.2rem;
   border-radius: 10px;
 }
 
@@ -124,22 +140,16 @@ body {
 .form-control:focus,
 .form-select:focus {
   border-color: var(--s13-royal);
-  box-shadow: 0 0 0 0.2rem rgba(27, 79, 216, 0.16);
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--s13-royal) 18%, transparent);
 }
 
-.form-select {
-  appearance: none;
-  -webkit-appearance: none;
-}
+.form-select { appearance: none; -webkit-appearance: none; }
 
-/* === APP SHELL (SIDEBAR + TOPBAR) === */
-.s13-app-wrapper {
-  min-height: 100vh;
-  display: flex;
-}
+/* === APP SHELL & SIDEBAR ESTRUCTURADO === */
+.s13-app-wrapper { min-height: 100vh; display: flex; }
 
 .s13-sidebar {
-  width: 260px;
+  width: 280px;
   flex-shrink: 0;
   background: linear-gradient(180deg, var(--s13-navy-deep) 0%, var(--s13-navy) 100%);
   color: #FFFFFF;
@@ -147,36 +157,58 @@ body {
   flex-direction: column;
 }
 
+.s13-sidebar-search {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-size: 0.85rem;
+}
+
+.s13-sidebar-search::placeholder { color: rgba(255, 255, 255, 0.55); }
+.s13-sidebar-search:focus {
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border-color: var(--s13-orange);
+  box-shadow: none;
+}
+
+.s13-group-btn {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 8px;
+}
+
+.s13-group-btn:hover { background: rgba(255, 255, 255, 0.06); color: #FFFFFF; }
+
 .s13-nav-link {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  color: rgba(255, 255, 255, 0.8);
+  justify-content: space-between;
+  gap: 0.55rem;
+  color: rgba(255, 255, 255, 0.84);
   text-decoration: none;
-  padding: 0.72rem 1rem;
-  border-radius: 10px;
-  font-size: 0.94rem;
+  padding: 0.52rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.86rem;
   font-weight: 500;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.s13-nav-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #FFFFFF;
-}
+.s13-nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
+.s13-nav-link.active { background: var(--s13-orange); color: #FFFFFF; font-weight: 600; }
+.s13-nav-link.disabled-soon { opacity: 0.55; cursor: not-allowed; }
 
-.s13-nav-link.active {
-  background: var(--s13-orange);
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-.s13-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
+.s13-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
 .s13-topbar {
   background: #FFFFFF;
@@ -187,9 +219,14 @@ body {
 .s13-kpi-card {
   background: #FFFFFF;
   border: 1px solid var(--s13-border);
+  border-top: 3px solid var(--s13-navy);
   border-radius: 12px;
-  padding: 1.15rem 1.25rem;
+  padding: 1.1rem 1.25rem;
 }
+
+.s13-kpi-card.accent { border-top-color: var(--s13-orange); }
+.s13-kpi-card.success { border-top-color: var(--s13-success); }
+.s13-kpi-card.royal { border-top-color: var(--s13-royal); }
 
 .s13-bay-tile {
   border: 1px solid var(--s13-border);
@@ -199,21 +236,11 @@ body {
   background: #FFFFFF;
 }
 
-.s13-bay-tile.espera {
-  border-left-color: var(--s13-orange);
-}
+.s13-bay-tile.espera { border-left-color: var(--s13-orange); }
 
 @media (max-width: 991.98px) {
-  .s13-login-shell {
-    grid-template-columns: 1fr;
-  }
-  .s13-login-showcase {
-    display: none;
-  }
-  .s13-sidebar {
-    width: 100%;
-  }
-  .s13-app-wrapper {
-    flex-direction: column;
-  }
+  .s13-login-shell { grid-template-columns: 1fr; }
+  .s13-login-showcase { display: none; }
+  .s13-sidebar { width: 100%; }
+  .s13-app-wrapper { flex-direction: column; }
 }
