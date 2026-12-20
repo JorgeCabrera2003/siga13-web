@@ -9,6 +9,9 @@ declare(strict_types=1);
  */
 $page = inputRequest('page');
 if ($page === '') {
+    $page = inputRequest('url');
+}
+if ($page === '') {
     $page = estaAutenticado() ? 'Dashboard' : 'Login';
 }
 

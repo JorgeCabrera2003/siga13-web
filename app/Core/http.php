@@ -118,6 +118,27 @@ function renderView(string $vista, array $data = [], int $status = 200): never
     exit;
 }
 
+/**
+ * Renderiza un bloque o parcial reutilizable de resources/views/ sin detener la ejecución.
+ * Ejemplo: renderBlock('partials/crud_card_header', ['titulo' => '...', 'puedeCrear' => true]);
+ */
+function renderBlock(string $bloque, array $data = []): void
+{
+    $relativa = str_replace(['/', '\\'], DS, trim($bloque, '/\\'));
+    $ruta = BASE_PATH . DS . 'resources' . DS . 'views' . DS . $relativa . '.php';
+
+    if (!file_exists($ruta)) {
+        echo '<!-- Bloque no encontrado: ' . e($bloque) . ' -->';
+        return;
+    }
+
+    if ($data !== []) {
+        extract($data, EXTR_SKIP);
+    }
+
+    require $ruta;
+}
+
 function abortError(int $status = 404, string $mensaje = 'Recurso no encontrado.'): never
 {
     if (isAjaxRequest()) {

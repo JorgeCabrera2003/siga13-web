@@ -1,20 +1,15 @@
-<?php require BASE_PATH . DS . 'resources' . DS . 'views' . DS . 'layouts' . DS . 'app_top.php'; ?>
+<?php renderBlock('layouts/app_top', ['activePage' => $activePage ?? 'CategoriaRepuesto', 'pageTitle' => $pageTitle ?? 'Grupos de Repuestos']); ?>
 
 <section aria-label="Categorías de repuestos y materiales" class="card border-0 shadow-sm">
-    <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div>
-            <h2 class="h6 fw-bold mb-0">Grupos de Repuestos y Materiales</h2>
-            <small class="text-muted">Organiza tus piezas y materiales para encontrarlos rápido en el mostrador y el taller.</small>
-        </div>
-        <div class="d-flex gap-2">
-            <input type="search" id="filtroCategoria" class="form-control form-control-sm" placeholder="Buscar por nombre..." aria-label="Buscar grupo" style="width: 210px;">
-            <?php if (!empty($_SESSION['user']['permisos']['CATR']['puede_crear'])): ?>
-            <button type="button" id="btnNuevaCategoria" class="btn s13-btn-accent btn-sm">
-                <i class="bi bi-plus-lg me-1"></i>Agregar Nuevo Grupo
-            </button>
-            <?php endif; ?>
-        </div>
-    </div>
+    <?php renderBlock('partials/crud_card_header', [
+        'titulo'            => 'Grupos de Repuestos y Materiales',
+        'subtitulo'         => 'Organiza tus piezas y materiales para encontrarlos rápido en el mostrador y el taller.',
+        'filtroId'          => 'filtroCategoria',
+        'filtroPlaceholder' => 'Buscar por nombre...',
+        'puedeCrear'        => tienePermiso('CATR', 'puede_crear'),
+        'btnNuevoId'        => 'btnNuevaCategoria',
+        'btnNuevoTexto'     => 'Agregar Nuevo Grupo',
+    ]); ?>
 
     <div class="card-body p-0">
         <div class="table-responsive">
@@ -40,10 +35,10 @@
 <div class="modal fade" id="modalCategoria" tabindex="-1" aria-labelledby="modalCategoriaTitulo" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form id="formCategoria" class="modal-content" novalidate>
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="modalCategoriaTitulo">Agregar Grupo</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
+            <?php renderBlock('partials/modal_header', [
+                'idTitulo' => 'modalCategoriaTitulo',
+                'titulo'   => 'Agregar Grupo',
+            ]); ?>
             <div class="modal-body">
                 <input type="hidden" id="id_categoria" name="id_categoria">
 
@@ -78,13 +73,13 @@
                     <div class="invalid-feedback">Usa máximo 180 caracteres.</div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" id="btnGuardarCategoria" class="btn s13-btn-primary">Guardar</button>
-            </div>
+            <?php renderBlock('partials/modal_footer', [
+                'btnGuardarId' => 'btnGuardarCategoria',
+                'textoGuardar' => 'Guardar',
+            ]); ?>
         </form>
     </div>
 </div>
 
-<script type="module" src="<?= BASE_URL ?>assets/js/Handlers/CategoriaRepuestoHandler.js"></script>
-<?php require BASE_PATH . DS . 'resources' . DS . 'views' . DS . 'layouts' . DS . 'app_bottom.php'; ?>
+<script type="module" src="<?= assetUrl('js/Handlers/CategoriaRepuestoHandler.js') ?>"></script>
+<?php renderBlock('layouts/app_bottom'); ?>
