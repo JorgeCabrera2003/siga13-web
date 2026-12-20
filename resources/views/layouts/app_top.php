@@ -6,14 +6,7 @@ $currentPage = $activePage ?? 'Dashboard';
 ?>
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle ?? 'SIGA13', ENT_QUOTES, 'UTF-8') ?> — Auto 2013 C.A.</title>
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/vendor/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/vendor/bootstrap-icons/bootstrap-icons.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/siga13.css">
-</head>
+<?php renderBlock('partials/head', ['pageTitle' => ($pageTitle ?? 'SIGA13') . ' — Auto 2013 C.A.']); ?>
 <body>
 <div class="s13-app-wrapper">
     <aside class="s13-sidebar p-3">
