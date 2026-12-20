@@ -32,16 +32,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderTabla(rows) {
         if (!rows.length) {
-            tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No hay categorías registradas.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No hay grupos registrados con ese nombre.</td></tr>';
             return;
         }
         tbody.innerHTML = rows.map((r) => `
             <tr>
-                <td><code>${escapeHtml(r.id_categoria)}</code></td>
                 <td class="fw-semibold">${escapeHtml(r.nombre_categoria)}</td>
-                <td><span class="badge ${r.tipo === 'consumible' ? 'text-bg-warning' : 'text-bg-primary'}">${escapeHtml(r.tipo)}</span></td>
-                <td class="small text-muted">${escapeHtml(r.descripcion || '—')}</td>
-                <td><span class="badge ${Number(r.estado) === 1 ? 'text-bg-success' : 'text-bg-secondary'}">${Number(r.estado) === 1 ? 'Activo' : 'Inactivo'}</span></td>
+                <td><span class="badge ${r.tipo === 'consumible' ? 'text-bg-warning' : 'text-bg-primary'}">${r.tipo === 'consumible' ? 'Material de taller' : 'Repuesto'}</span></td>
+                <td class="small text-muted">${escapeHtml(r.descripcion || 'Sin nota')}</td>
+                <td><span class="badge ${Number(r.estado) === 1 ? 'text-bg-success' : 'text-bg-secondary'}">${Number(r.estado) === 1 ? 'Activo' : 'Desactivado'}</span></td>
                 <td class="text-end text-nowrap">
                     <button class="btn btn-sm btn-outline-primary me-1 btn-editar" data-id="${escapeHtml(r.id_categoria)}" title="Editar">
                         <i class="bi bi-pencil"></i>

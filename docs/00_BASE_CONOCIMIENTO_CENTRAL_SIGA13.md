@@ -148,3 +148,10 @@ Siguiendo la separación académica exigida por la UPTAEB, `SIGA13 v2.0` impleme
 
 1. **`siga13_seguridad` (BD 1 — `9` Tablas):** `rol`, `modulo`, `imagen` (Nextcloud `.webp` + `hash_sha256`), `permiso`, `usuario`, `sesion`, `notificacion`, `recuperacion_clave`, `bitacora` (con `codigo_transaccion` lógico).
 2. **`siga13_sistema` (BD 2 — `41` Tablas + `2` Vistas):** `secuencia_codigo`, catálogos (`tasa_bcv`, `metodo_pago` de 8 vías, `categoria_repuesto`, `puesto_taller` `B-01..ESP-02`, `catalogo_servicio`, `equipo_herramienta_taller`), `trabajador`, `cliente`, `vehiculo` (Gasolina + clínica), `imagen_vehiculo`, `cita_taller`, `plan_mantenimiento_vehiculo`, `orden_trabajo`, `ocupacion_puesto`, `presupuesto_orden` + `detalle_presupuesto`, `detalle_servicio_orden`, `libreta_repuesto_taller`, `evidencia_orden`, `orden_servicio_aliado`, `garantia_orden`, `repuesto` (`stock_disponible` virtual), `imagen_repuesto`, `movimiento_inventario` (Kardex), `ajuste_inventario`, `compra_proveedor` + `detalle_compra` + `pago_proveedor`, `venta_mostrador` + `detalle_venta` + `devolucion_venta`, `cuenta_por_cobrar_bcv` (`CHK` arco exclusivo), `pago_transaccion` (`CHK` arco exclusivo 3 vías), `operacion_cashea` + `cuota_cashea`, `gasto_operativo`, `cierre_caja_diario`, `liquidacion_nomina_taller`, más vistas `vw_historial_clinico_vehiculo` y `vw_mapa_galpon_activo`.
+
+---
+
+## 7. Reglas Permanentes de UX / UI y Fricción Cero (Sprint 1+)
+
+* **HTML semántico y lenguaje natural para no técnicos:** todas las pantallas (`Login`, `Dashboard`, `Auxiliares` y futuros formularios) evitan jerga técnica (*ID, SKU, BD, migración, bitácora*) en la vista del usuario final y usan textos claros que cualquier trabajador del taller entienda sin capacitación previa.
+* **Cero fricción y formularios por pasos:** procesos largos (recepción, presupuestos, liquidación) se dividen en asistentes paso a paso (*steppers*) con validación inmediata y valores por defecto inteligentes.

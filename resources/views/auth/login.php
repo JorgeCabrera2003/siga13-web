@@ -41,8 +41,8 @@
                     </div>
                     <div class="col-4">
                         <div class="s13-metric-pill">
-                            <div class="small text-white-50">Catálogo</div>
-                            <div class="fs-5 fw-bold">1.653+ SKUs</div>
+                            <div class="small text-white-50">Repuestos</div>
+                            <div class="fs-5 fw-bold">1.653+</div>
                         </div>
                     </div>
                     <div class="col-4">
@@ -67,13 +67,13 @@
             <div class="mb-4">
                 <div class="d-flex align-items-center gap-2 mb-2">
                     <span class="badge rounded-pill text-bg-dark px-3 py-2">SIGA13</span>
-                    <span class="small text-muted fw-semibold">Acceso Administrativo</span>
+                    <span class="small text-muted fw-semibold">Panel del Taller y Tienda</span>
                 </div>
-                <h2 class="h3 fw-bold mb-1">Bienvenido de nuevo</h2>
-                <p class="text-muted small mb-0">Ingresa tus credenciales oficiales para acceder al panel.</p>
+                <h2 class="h3 fw-bold mb-1">Iniciar sesión</h2>
+                <p class="text-muted small mb-0">Escribe tu usuario y contraseña para entrar al sistema.</p>
             </div>
 
-            <div id="loginAlert" class="alert d-none" role="alert"></div>
+            <div id="loginAlert" class="alert d-none" role="alert" aria-live="polite"></div>
 
             <form id="formLogin" novalidate autocomplete="off">
                 <div class="mb-3">
@@ -105,10 +105,10 @@
                 </button>
             </form>
 
-            <div class="mt-4 pt-3 border-top small text-muted d-flex justify-content-between">
-                <span><i class="bi bi-hdd-network me-1"></i>BD Seguridad + BD Sistema</span>
-                <span>v0.1 Sprint 1</span>
-            </div>
+            <footer class="mt-4 pt-3 border-top small text-muted d-flex justify-content-between">
+                <span><i class="bi bi-shield-check me-1"></i>Acceso seguro y privado</span>
+                <span>Auto 2013 C.A.</span>
+            </footer>
         </div>
     </main>
 </div>
