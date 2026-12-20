@@ -16,7 +16,7 @@ date_default_timezone_set('America/Caracas');
 iniciarSesionSegura();
 
 try {
-    require_once BASE_PATH . DS . 'app' . DS . 'Controllers' . DS . 'FrontController.php';
+    new \App\Controllers\FrontController();
 } catch (Throwable $e) {
     if (isAjaxRequest()) {
         jsonError('Error interno del servidor: ' . $e->getMessage(), 500);
