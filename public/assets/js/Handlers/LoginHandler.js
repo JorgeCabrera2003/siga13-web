@@ -19,6 +19,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnToggle?.addEventListener('click', () => {
         const isPass = inpPass.type === 'password';
         inpPass.type = isPass ? 'text' : 'password';
+        btnToggle.setAttribute('aria-pressed', isPass ? 'true' : 'false');
         btnToggle.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
     });
 
@@ -51,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
             alertBox.classList.remove('d-none');
         } finally {
             btnLogin.disabled = false;
-            btnText.textContent = 'Iniciar Sesión';
+            btnText.textContent = 'Entrar al Sistema';
             btnSpinner.classList.add('d-none');
         }
     });

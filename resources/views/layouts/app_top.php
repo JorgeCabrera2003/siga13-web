@@ -19,7 +19,7 @@ $currentPage = $activePage ?? 'Dashboard';
     <aside class="s13-sidebar p-3">
         <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom border-white border-opacity-10">
             <div class="s13-logo-frame">
-                <img src="<?= BASE_URL ?>assets/img/logo-auto2013.jpg" alt="Auto 2013" width="40" height="40">
+                <img src="<?= assetUrl('img/logo-auto2013.png') ?>" alt="Auto 2013" width="42" height="47">
             </div>
             <div>
                 <div class="fw-bold lh-1">SIGA13</div>
