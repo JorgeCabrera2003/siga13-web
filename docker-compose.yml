@@ -44,6 +44,24 @@ services:
     networks:
       - siga13-net
 
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: siga13-phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "${PMA_EXTERNAL_PORT:-8081}:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: ${DB_USER:-root}
+      PMA_PASSWORD: ${DB_PASS:-root}
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - siga13-net
+
 networks:
   siga13-net:
     name: siga13-net
