@@ -59,7 +59,7 @@ function obtenerPatronesValidacion(): array
     return [
         'id'            => '/^[A-Za-z0-9\-]{3,35}$/',
         'usuario'       => '/^[0-9a-zA-Z_@.]{3,80}$/',
-        'password'      => '/^.{6,100}$/',
+        'password'      => '/^.{4,100}$/',
         'nombre_objeto' => '/^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,()\/]{3,80}$/u',
         'descripcion'   => '/^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,():;\/]{0,180}$/u',
         'tipo_cat'      => '/^(repuesto|consumible)$/',

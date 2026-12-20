@@ -64,7 +64,7 @@
                             <i class="bi bi-eye"></i>
                         </button>
                     </div>
-                    <div class="invalid-feedback" id="errPassword">La contraseña debe tener al menos 6 caracteres.</div>
+                    <div class="invalid-feedback" id="errPassword">La contraseña debe tener al menos 4 caracteres.</div>
                 </div>
 
                 <div class="d-flex justify-content-end mb-4">

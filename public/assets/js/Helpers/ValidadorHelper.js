@@ -1,6 +1,6 @@
 export const REGEX = {
     usuario: /^[0-9a-zA-Z_@.]{3,80}$/,
-    password: /^.{6,100}$/,
+    password: /^.{4,100}$/,
     nombre_objeto: /^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,()\/]{3,80}$/,
     descripcion: /^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,():;\/]{0,180}$/,
     tipo_cat: /^(repuesto|consumible)$/,
