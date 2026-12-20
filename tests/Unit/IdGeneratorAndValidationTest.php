@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Traits\IdGeneratorTrait;
+use App\Traits\ValidationTrait;
+use InvalidArgumentException;
+use PHPUnit\Framework\TestCase;
+
+final class IdGeneratorAndValidationTest extends TestCase
+{
+    use IdGeneratorTrait;
+    use ValidationTrait;
+
+    public function testGenerarIdCumpleNomenclaturaYLongitud(): void
+    {
+        $id1 = self::generarId('CATR', null, 0);
+        $id2 = self::generarId('CATR', null, 1);
+
+        $this->assertStringStartsWith('CATR', $id1);
+        $this->assertLessThanOrEqual(35, strlen($id1));
+        $this->assertNotSame($id1, $id2);
+    }
+
+    public function testValidarPatronAceptaYRechazaCorrectamente(): void
+    {
+        $ok = $this->validarPatron('Filtros y Lubricantes', 'nombre_objeto', 'Nombre');
+        $this->assertSame('Filtros y Lubricantes', $ok);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->validarPatron('ab', 'nombre_objeto', 'Nombre');
+    }
+}
