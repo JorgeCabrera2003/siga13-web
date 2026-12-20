@@ -5,41 +5,23 @@ declare(strict_types=1);
 namespace App\Traits;
 
 /**
- * Trait para generación de identificadores con nomenclatura sin AUTO_INCREMENT.
+ * Trait para generación dinámica de identificadores con nomenclatura sin AUTO_INCREMENT.
  * Formato: PREFIJO + CLAVE + FECHA (YmdHis) + MILISEGUNDOS (4 dígitos).
  */
 trait IdGeneratorTrait
 {
-    public const PREFIJOS_ENTIDAD = [
-        'MIGR' => 'migraciones',
-        'ROL'  => 'rol',
-        'MOD'  => 'modulo',
-        'IMG'  => 'imagen',
-        'PERM' => 'permiso',
-        'USUA' => 'usuario',
-        'SESI' => 'sesion',
-        'NOTI' => 'notificacion',
-        'RECU' => 'recuperacion_clave',
-        'BITA' => 'bitacora',
-        'BCV'  => 'tasa_bcv',
-        'MPAG' => 'metodo_pago',
-        'CATR' => 'categoria_repuesto',
-        'PUES' => 'puesto_taller',
-        'SERV' => 'catalogo_servicio',
-        'CLIE' => 'cliente',
-        'TRAB' => 'trabajador',
-        'ALIE' => 'aliado_externo',
-        'PROV' => 'proveedor',
-        'EQUI' => 'equipo_herramienta_taller',
-        'VEHI' => 'vehiculo',
-        'ORDE' => 'orden_trabajo',
-        'REPU' => 'repuesto',
-        'VENT' => 'venta_mostrador',
-        'PAGO' => 'pago_transaccion',
-    ];
-
     public static function generarId(string $prefijo, ?string $clave = null, int $contador = 0): string
     {
         return generarIdNomenclatura($prefijo, $clave, $contador);
+    }
+
+    public static function obtenerPrefijoEntidad(string $entidad): string
+    {
+        return resolverPrefijoEntidad($entidad);
+    }
+
+    public static function generarIdPorEntidad(string $entidad, ?string $clave = null, int $contador = 0): string
+    {
+        return generarIdEntidad($entidad, $clave, $contador);
     }
 }

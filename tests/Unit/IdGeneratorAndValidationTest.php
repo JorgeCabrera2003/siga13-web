@@ -24,6 +24,16 @@ final class IdGeneratorAndValidationTest extends TestCase
         $this->assertNotSame($id1, $id2);
     }
 
+    public function testGenerarIdPorEntidadResuelveConfiguradoYDinamico(): void
+    {
+        $idMapeado = self::generarIdPorEntidad('orden_trabajo', null, 0);
+        $idDinamico = self::generarIdPorEntidad('garantia_taller', null, 1);
+
+        $this->assertStringStartsWith('ORDE', $idMapeado);
+        $this->assertStringStartsWith('GARA', $idDinamico);
+        $this->assertLessThanOrEqual(35, strlen($idDinamico));
+    }
+
     public function testValidarPatronAceptaYRechazaCorrectamente(): void
     {
         $ok = $this->validarPatron('Filtros y Lubricantes', 'nombre_objeto', 'Nombre');

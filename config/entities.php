@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * Mapa configurable de prefijos por entidad/tabla (sin AUTO_INCREMENT).
+ * Cualquier entidad nueva no listada aquí genera automáticamente un prefijo
+ * de 4 caracteres en mayúsculas mediante resolverPrefijoEntidad().
+ */
+return [
+    'migraciones'               => 'MIGR',
+    'rol'                       => 'ROL',
+    'modulo'                    => 'MOD',
+    'imagen'                    => 'IMG',
+    'permiso'                   => 'PERM',
+    'usuario'                   => 'USUA',
+    'sesion'                    => 'SESI',
+    'notificacion'              => 'NOTI',
+    'recuperacion_clave'        => 'RECU',
+    'bitacora'                  => 'BITA',
+    'tasa_bcv'                  => 'BCV',
+    'metodo_pago'               => 'MPAG',
+    'categoria_repuesto'        => 'CATR',
+    'puesto_taller'             => 'PUES',
+    'catalogo_servicio'         => 'SERV',
+    'cliente'                   => 'CLIE',
+    'trabajador'                => 'TRAB',
+    'aliado_externo'            => 'ALIE',
+    'proveedor'                 => 'PROV',
+    'equipo_herramienta_taller' => 'EQUI',
+    'vehiculo'                  => 'VEHI',
+    'orden_trabajo'             => 'ORDE',
+    'repuesto'                  => 'REPU',
+    'venta_mostrador'           => 'VENT',
+    'pago_transaccion'          => 'PAGO',
+];

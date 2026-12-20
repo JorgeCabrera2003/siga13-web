@@ -26,6 +26,29 @@ function generarIdNomenclatura(string $prefijo, ?string $clave = null, int $cont
     return $prefijo . $clave . date('YmdHis') . $msStr;
 }
 
+function resolverPrefijoEntidad(string $entidad): string
+{
+    static $mapa = null;
+    if ($mapa === null) {
+        $ruta = (defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__, 2)) . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'entities.php';
+        $mapa = file_exists($ruta) ? (array) require $ruta : [];
+    }
+
+    $clave = strtolower(trim($entidad));
+    if (isset($mapa[$clave])) {
+        return (string) $mapa[$clave];
+    }
+
+    $limpia = preg_replace('/[^A-Za-z0-9]/', '', $clave) ?? '';
+    $prefijo = strtoupper(substr($limpia, 0, 4));
+    return str_pad($prefijo !== '' ? $prefijo : 'ENT', 3, 'X');
+}
+
+function generarIdEntidad(string $entidad, ?string $clave = null, int $contador = 0): string
+{
+    return generarIdNomenclatura(resolverPrefijoEntidad($entidad), $clave, $contador);
+}
+
 /**
  * Catálogo único de expresiones regulares del sistema (Single Source of Truth).
  *
