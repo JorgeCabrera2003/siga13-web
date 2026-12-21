@@ -1,14 +1,40 @@
+# ==============================================================================
+# SIGA13 Web — Reglas de exclusión Git
+# Mantiene fuera del repositorio archivos personales de agentes IA, IDEs, secretos y cachés.
+# ==============================================================================
+
+# Asistentes de IA / Agentes personales y reglas locales
+.agents/
+.gemini/
+.claude/
+.cursor/
+.codex/
+.windsurf/
+.antigravity/
+DESIGN.md
+
+# Editores, IDEs y hooks locales opcionales
+.vscode/
+.idea/
+.husky/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
 # Multimedia pesada de levantamiento inicial y diagramas (respaldados en Google Drive)
 resources/levantamiento_inicial/
 diagrams/
 *.drawio
 
-# Variables de entorno y secretos
+# Variables de entorno, secretos y volcados locales
 .env
 .env.*
 !.env.example
+*.sql.bak
+*.dump
 
-# Dependencias PHP / JS / Python
+# Dependencias y entornos virtuales
 /vendor/
 /node_modules/
 /.venv/
@@ -16,14 +42,14 @@ diagrams/
 __pycache__/
 *.py[cod]
 
-# Logs, caches y archivos de sistema
+# Logs, cachés, cobertura y archivos del sistema operativo
 *.log
 *.tmp
+*.cache
+.phpunit.result.cache
+/tests/_output/
+/coverage/
+/storage/logs/*
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Evidencias locales y cobertura de pruebas
-/tests/_output/
-/coverage/
-.phpunit.result.cache
