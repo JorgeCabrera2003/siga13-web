@@ -83,6 +83,24 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                         <span class="s13-soft-pill"><i class="bi bi-lock me-1"></i>Fijo en sistema</span>
                     </div>
                     <div class="card-body d-flex flex-column gap-3">
+                        <div class="s13-locked-field d-flex flex-wrap align-items-center justify-content-between gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="s13-employee-photo" id="usuarioFotoResumenContainer">
+                                    <?php if ($fotoUsuarioUrl !== ''): ?>
+                                        <img src="<?= e($fotoUsuarioUrl) ?>" alt="Foto de cuenta de usuario">
+                                    <?php else: ?>
+                                        <span class="fw-bold small text-muted"><?= e($iniciales) ?></span>
+                                    <?php endif; ?>
+                                </div>
+                                <div>
+                                    <div class="small text-muted">Foto de cuenta de usuario</div>
+                                    <div class="fw-semibold small" id="usuarioFotoEstadoTxt"><?= $fotoUsuarioUrl !== '' ? 'Foto de perfil activa' : 'Usando iniciales' ?></div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-sm s13-btn-secondary s13-open-foto-modal" data-objetivo="usuario">
+                                <i class="bi bi-camera"></i><span>Foto de usuario</span>
+                            </button>
+                        </div>
                         <div class="s13-locked-field d-flex justify-content-between align-items-center">
                             <div>
                                 <div class="small text-muted">Usuario para entrar</div>
@@ -168,30 +186,28 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                 <small class="text-muted">Solo puedes cambiar tu nombre visible y correo. Datos oficiales como cédula y usuario permanecen bloqueados.</small>
             </div>
             <div class="card-body">
-                <form id="formPerfilDatos" novalidate style="max-width: 580px;">
+                <form id="formPerfilDatos" novalidate>
                     <div class="row g-3 mb-3">
-                        <div class="col-12 col-sm-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold small text-muted">Cédula (solo lectura)</label>
                             <input type="text" class="form-control" value="<?= e($perfil['cedula'] ?? '') ?>" disabled readonly>
                         </div>
-                        <div class="col-12 col-sm-6">
+                        <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold small text-muted">Usuario (solo lectura)</label>
                             <input type="text" class="form-control" value="@<?= e($perfil['username'] ?? '') ?>" disabled readonly>
                         </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="perfil_nombre" class="form-label fw-semibold small">Nombre completo *</label>
-                        <input type="text" class="form-control" id="perfil_nombre" name="nombre_completo"
-                               value="<?= e($perfil['nombre_completo'] ?? '') ?>" maxlength="80" required>
-                        <div class="invalid-feedback">Escribe un nombre válido (3 a 80 caracteres).</div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label for="perfil_correo" class="form-label fw-semibold small">Correo electrónico *</label>
-                        <input type="email" class="form-control" id="perfil_correo" name="correo"
-                               value="<?= e($perfil['correo'] ?? '') ?>" maxlength="120" required>
-                        <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+                        <div class="col-12 col-md-6">
+                            <label for="perfil_nombre" class="form-label fw-semibold small">Nombre completo *</label>
+                            <input type="text" class="form-control" id="perfil_nombre" name="nombre_completo"
+                                   value="<?= e($perfil['nombre_completo'] ?? '') ?>" maxlength="80" required>
+                            <div class="invalid-feedback">Escribe un nombre válido (3 a 80 caracteres).</div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <label for="perfil_correo" class="form-label fw-semibold small">Correo electrónico *</label>
+                            <input type="email" class="form-control" id="perfil_correo" name="correo"
+                                   value="<?= e($perfil['correo'] ?? '') ?>" maxlength="120" required>
+                            <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+                        </div>
                     </div>
 
                     <button type="submit" id="btnGuardarPerfilDatos" class="btn s13-btn-primary">
@@ -255,27 +271,40 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                 <small class="text-muted">Usa el botón del ojo para verificar lo que escribes antes de guardar tu nueva clave.</small>
             </div>
             <div class="card-body">
-                <form id="formPerfilPassword" novalidate style="max-width: 480px;">
-                    <div class="mb-3">
-                        <label for="pass_actual" class="form-label fw-semibold small">Contraseña actual *</label>
-                        <div class="input-group">
-                            <input type="password" class="form-control" id="pass_actual" name="password_actual" placeholder="Tu clave actual" maxlength="100" required>
-                            <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_actual" aria-label="Mostrar u ocultar contraseña actual">
-                                <i class="bi bi-eye"></i>
-                            </button>
+                <form id="formPerfilPassword" novalidate>
+                    <div class="row g-3 mb-4">
+                        <div class="col-12 col-lg-4">
+                            <label for="pass_actual" class="form-label fw-semibold small">Contraseña actual *</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="pass_actual" name="password_actual" placeholder="Tu clave actual" maxlength="100" required>
+                                <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_actual" aria-label="Mostrar u ocultar contraseña actual">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <div class="invalid-feedback">Ingresa tu contraseña actual (mínimo 4 caracteres).</div>
+                            </div>
                         </div>
-                        <div class="invalid-feedback">Ingresa tu contraseña actual (mínimo 4 caracteres).</div>
-                    </div>
 
-                    <div class="mb-4">
-                        <label for="pass_nueva" class="form-label fw-semibold small">Nueva contraseña *</label>
-                        <div class="input-group">
-                            <input type="password" class="form-control" id="pass_nueva" name="password_nueva" placeholder="Mínimo 4 caracteres" maxlength="100" required>
-                            <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_nueva" aria-label="Mostrar u ocultar nueva contraseña">
-                                <i class="bi bi-eye"></i>
-                            </button>
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <label for="pass_nueva" class="form-label fw-semibold small">Nueva contraseña *</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="pass_nueva" name="password_nueva" placeholder="Mínimo 4 caracteres" maxlength="100" required>
+                                <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_nueva" aria-label="Mostrar u ocultar nueva contraseña">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <div class="invalid-feedback">Debe tener entre 4 y 100 caracteres.</div>
+                            </div>
                         </div>
-                        <div class="invalid-feedback">La nueva contraseña debe tener entre 4 y 100 caracteres.</div>
+
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <label for="pass_confirmar" class="form-label fw-semibold small">Rectificar nueva contraseña *</label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="pass_confirmar" name="password_confirmar" placeholder="Repite la nueva clave" maxlength="100" required>
+                                <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_confirmar" aria-label="Mostrar u ocultar confirmación">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <div class="invalid-feedback">Las contraseñas nuevas no coinciden.</div>
+                            </div>
+                        </div>
                     </div>
 
                     <button type="submit" id="btnGuardarPassword" class="btn s13-btn-accent">
@@ -298,24 +327,33 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                 <div class="row g-3">
                     <div class="col-12 col-md-4">
                         <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="light">
-                            <div class="d-flex align-items-center gap-2 fw-bold mb-1">
-                                <i class="bi bi-sun text-warning"></i><span>Modo Claro</span>
+                            <div class="d-flex justify-content-between align-items-center w-100">
+                                <div class="d-flex align-items-center gap-2 fw-bold">
+                                    <i class="bi bi-sun text-warning"></i><span>Modo Claro</span>
+                                </div>
+                                <span class="s13-theme-status"></span>
                             </div>
                             <div class="small text-muted">Ideal para talleres con mucha iluminación natural durante el día.</div>
                         </button>
                     </div>
                     <div class="col-12 col-md-4">
                         <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="dark">
-                            <div class="d-flex align-items-center gap-2 fw-bold mb-1">
-                                <i class="bi bi-moon-stars text-primary"></i><span>Modo Oscuro</span>
+                            <div class="d-flex justify-content-between align-items-center w-100">
+                                <div class="d-flex align-items-center gap-2 fw-bold">
+                                    <i class="bi bi-moon-stars text-primary"></i><span>Modo Oscuro</span>
+                                </div>
+                                <span class="s13-theme-status"></span>
                             </div>
                             <div class="small text-muted">Descansa la vista con tonos oscuros neutros en jornadas largas.</div>
                         </button>
                     </div>
                     <div class="col-12 col-md-4">
                         <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="auto">
-                            <div class="d-flex align-items-center gap-2 fw-bold mb-1">
-                                <i class="bi bi-laptop text-success"></i><span>Automático (Sistema)</span>
+                            <div class="d-flex justify-content-between align-items-center w-100">
+                                <div class="d-flex align-items-center gap-2 fw-bold">
+                                    <i class="bi bi-laptop text-success"></i><span>Automático (Sistema)</span>
+                                </div>
+                                <span class="s13-theme-status"></span>
                             </div>
                             <div class="small text-muted">Cambia solo según la configuración de tu Windows o teléfono.</div>
                         </button>

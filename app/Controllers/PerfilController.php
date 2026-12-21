@@ -30,8 +30,13 @@ if (isPostRequest()) {
         }
 
         if ($peticion === 'cambiar_password') {
+            $nueva = inputPost('password_nueva');
+            $confirmar = inputPost('password_confirmar');
+            if ($confirmar !== '' && $nueva !== $confirmar) {
+                jsonError('La nueva contraseña y su confirmación no coinciden.', 400);
+            }
             $model->setPasswordActual(inputPost('password_actual'));
-            $model->setPasswordNueva(inputPost('password_nueva'));
+            $model->setPasswordNueva($nueva);
             $res = $model->Transaccion(['peticion' => 'cambiar_password']);
             if (!empty($res['ok'])) {
                 registrarBitacora('SEGU', 'MODIFICAR', 'usuario', $idUsuario, ['accion' => 'cambio_clave']);

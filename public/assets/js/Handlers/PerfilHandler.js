@@ -14,6 +14,7 @@ $(() => {
     const $inpCorreo = $('#perfil_correo');
     const $inpPassActual = $('#pass_actual');
     const $inpPassNueva = $('#pass_nueva');
+    const $inpPassConfirmar = $('#pass_confirmar');
 
     // Modal de fotografía de usuario/empleado
     const $modalFotoEl = $('#modalFotoPerfil');
@@ -25,10 +26,24 @@ $(() => {
     const $btnQuitarFoto = $('#btnQuitarFoto');
     const modalFoto = $modalFotoEl.length ? new bootstrap.Modal($modalFotoEl[0]) : null;
 
+    function validarConfirmacionClave() {
+        const nueva = String($inpPassNueva.val() ?? '');
+        const conf = String($inpPassConfirmar.val() ?? '');
+        $inpPassConfirmar.removeClass('is-valid is-invalid');
+        if (conf === '') return false;
+        const ok = nueva === conf && validarCampo($inpPassNueva, 'password', true);
+        $inpPassConfirmar.addClass(ok ? 'is-valid' : 'is-invalid');
+        return ok;
+    }
+
     $inpNombre.on('input', () => validarCampo($inpNombre, 'nombre_objeto', true));
     $inpCorreo.on('input', () => validarCampo($inpCorreo, 'correo', true));
     $inpPassActual.on('input', () => validarCampo($inpPassActual, 'password', true));
-    $inpPassNueva.on('input', () => validarCampo($inpPassNueva, 'password', true));
+    $inpPassNueva.on('input', () => {
+        validarCampo($inpPassNueva, 'password', true);
+        if (String($inpPassConfirmar.val() ?? '') !== '') validarConfirmacionClave();
+    });
+    $inpPassConfirmar.on('input', validarConfirmacionClave);
 
     $('.s13-toggle-pass').on('click', function () {
         const $target = $($(this).data('target'));
@@ -42,6 +57,8 @@ $(() => {
         if (objetivo === 'usuario' || objetivo === 'ambos') {
             $('#perfilAvatarContainer').html(`<img src="${safeUrl}" alt="Foto de perfil">`);
             $('#s13TopbarAvatar').html(`<img src="${safeUrl}" alt="Foto de usuario">`);
+            $('#usuarioFotoResumenContainer').html(`<img src="${safeUrl}" alt="Foto de cuenta de usuario">`);
+            $('#usuarioFotoEstadoTxt').text('Foto de perfil activa');
         }
         if (objetivo === 'empleado' || objetivo === 'ambos') {
             const $emp = $('#empleadoFotoContainer');
@@ -59,6 +76,8 @@ $(() => {
             const iniTopbar = String($('#s13TopbarAvatar').data('iniciales') || 'US');
             $('#perfilAvatarContainer').text(iniPerfil);
             $('#s13TopbarAvatar').text(iniTopbar);
+            $('#usuarioFotoResumenContainer').html(`<span class="fw-bold small text-muted">${escapeHtml(iniPerfil)}</span>`);
+            $('#usuarioFotoEstadoTxt').text('Usando iniciales');
         }
         if (objetivo === 'empleado' || objetivo === 'ambos') {
             const $emp = $('#empleadoFotoContainer');
@@ -175,13 +194,17 @@ $(() => {
 
     $formPass.on('submit', async (e) => {
         e.preventDefault();
-        if (!validarCampo($inpPassActual, 'password', true) || !validarCampo($inpPassNueva, 'password', true)) return;
+        const okActual = validarCampo($inpPassActual, 'password', true);
+        const okNueva = validarCampo($inpPassNueva, 'password', true);
+        const okConf = validarConfirmacionClave();
+        if (!okActual || !okNueva || !okConf) return;
 
         const $btn = $('#btnGuardarPassword').prop('disabled', true);
         try {
             const res = await cambiarPassword({
                 password_actual: String($inpPassActual.val()),
                 password_nueva: String($inpPassNueva.val()),
+                password_confirmar: String($inpPassConfirmar.val()),
             });
             mostrarToast(res.mensaje || (res.ok ? 'Contraseña cambiada.' : 'No se pudo cambiar.'), res.ok ? 'success' : 'error');
             if (res.ok) {

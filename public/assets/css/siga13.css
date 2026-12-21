@@ -902,16 +902,42 @@ div.dt-container .page-item.active .page-link {
 }
 
 .s13-theme-card {
-  border: 1px solid var(--s13-border);
+  border: 2px solid color-mix(in srgb, var(--s13-muted) 38%, var(--s13-border));
   background: var(--s13-card);
   border-radius: 12px;
-  padding: 1rem;
+  padding: 1.1rem 1.15rem;
   text-align: left;
   width: 100%;
-  transition: border-color 150ms ease, transform 150ms var(--s13-ease), background-color 150ms ease;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  transition: border-color 150ms ease, transform 150ms var(--s13-ease), background-color 150ms ease, box-shadow 150ms ease;
 }
-.s13-theme-card:hover { transform: translateY(-2px); background: var(--s13-subtle); }
+.s13-theme-card:hover {
+  transform: translateY(-2px);
+  background: var(--s13-subtle);
+  border-color: var(--s13-royal);
+}
 .s13-theme-card.active {
   border-color: var(--s13-royal);
   background: var(--s13-royal-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--s13-royal) 16%, transparent);
+}
+.s13-theme-card .s13-theme-status::after {
+  content: "Elegir";
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--s13-subtle);
+  border: 1px solid var(--s13-border);
+  color: var(--s13-muted);
+}
+.s13-theme-card.active .s13-theme-status::after {
+  content: "Activo";
+  background: var(--s13-royal);
+  border-color: var(--s13-royal);
+  color: #FFFFFF;
 }
