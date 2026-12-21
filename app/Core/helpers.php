@@ -161,6 +161,31 @@ function assetUrl(string $ruta): string
     return BASE_URL . 'assets/' . $limpia . $ver;
 }
 
+/**
+ * Genera un <script type="importmap"> con versionado filemtime para todos los módulos ES en public/assets/js/.
+ */
+function renderJsImportMap(): string
+{
+    $base = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__, 2);
+    $jsRoot = $base . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'js';
+    if (!is_dir($jsRoot)) {
+        return '';
+    }
+
+    $imports = [];
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($jsRoot, FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $file) {
+        if ($file->isFile() && strtolower($file->getExtension()) === 'js') {
+            $rel = str_replace('\\', '/', substr($file->getPathname(), strlen($jsRoot) + 1));
+            $plainUrl = BASE_URL . 'assets/js/' . $rel;
+            $imports[$plainUrl] = $plainUrl . '?v=' . $file->getMTime();
+        }
+    }
+
+    $json = json_encode(['imports' => $imports], JSON_UNESCAPED_SLASHES);
+    return '<script type="importmap">' . $json . '</script>';
+}
+
 function formatearFecha(?string $fecha, string $formato = 'd/m/Y H:i'): string
 {
     if ($fecha === null || trim($fecha) === '') {
