@@ -167,7 +167,34 @@ function verificarSesion(): void
 function tienePermiso(string $codigoModulo, string $accion = 'puede_ver'): bool
 {
     $user = usuarioActual();
-    return !empty($user['permisos'][$codigoModulo][$accion]);
+    if (!$user || empty($user['id_rol'])) {
+        return false;
+    }
+
+    if (!isset($user['permisos'][$codigoModulo])) {
+        try {
+            $pdo = Database::getConnection('security');
+            $stmt = $pdo->prepare(
+                'SELECT m.codigo_modulo, m.nombre_modulo, m.ruta, p.puede_ver, p.puede_crear, p.puede_editar, p.puede_eliminar
+                 FROM permiso p INNER JOIN modulo m ON m.id_modulo = p.id_modulo
+                 WHERE p.id_rol = :rol AND m.codigo_modulo = :cod AND m.estado = 1 LIMIT 1'
+            );
+            $stmt->execute([':rol' => $user['id_rol'], ':cod' => $codigoModulo]);
+            $p = $stmt->fetch();
+            $_SESSION['user']['permisos'][$codigoModulo] = $p ? [
+                'nombre'         => $p['nombre_modulo'],
+                'ruta'           => $p['ruta'],
+                'puede_ver'      => (int) $p['puede_ver'],
+                'puede_crear'    => (int) $p['puede_crear'],
+                'puede_editar'   => (int) $p['puede_editar'],
+                'puede_eliminar' => (int) $p['puede_eliminar'],
+            ] : ['puede_ver' => 0, 'puede_crear' => 0, 'puede_editar' => 0, 'puede_eliminar' => 0];
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    return !empty($_SESSION['user']['permisos'][$codigoModulo][$accion]);
 }
 
 function requerirPermiso(string $codigoModulo, string $accion = 'puede_ver', ?string $mensaje = null): void
