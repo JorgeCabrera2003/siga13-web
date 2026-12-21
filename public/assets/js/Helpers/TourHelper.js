@@ -1,8 +1,8 @@
-import { mostrarToast } from './MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion } from './MensajeriaHelper.js';
 
 /**
- * Motor de Tutoriales Interactivos con Driver.js (100% local).
- * Las simulaciones muestran cómo llenar formularios y alertas sin enviar ni guardar datos en el servidor.
+ * Motor Replicable de Tutoriales y Simulaciones CRUD con Driver.js + SweetAlert2 (100% local).
+ * Enseña con ejemplos vivos paso a paso y muestra las alertas esperadas sin tocar la base de datos.
  */
 function crearDriver(steps, onFinishCleanup = null) {
     const driverFn = window.driver?.js?.driver;
@@ -11,7 +11,7 @@ function crearDriver(steps, onFinishCleanup = null) {
         return null;
     }
 
-    const d = driverFn({
+    return driverFn({
         showProgress: true,
         animate: true,
         allowClose: true,
@@ -26,91 +26,248 @@ function crearDriver(steps, onFinishCleanup = null) {
             }
         },
     });
-    return d;
 }
 
-function simularCategoriaRegistrar() {
-    const $modalEl = $('#modalCategoria');
-    const $form = $('#formCategoria');
+/**
+ * Plantilla reutilizable para simular formularios modales (Registrar / Modificar) en cualquier módulo CRUD.
+ */
+function ejecutarSimulacionModal({
+    modalSelector,
+    formSelector,
+    buildSteps,
+    onCleanup,
+}) {
+    const $modalEl = $(modalSelector);
+    const $form = $(formSelector);
     if (!$modalEl.length || !$form.length) {
-        mostrarToast('Abre primero la pantalla Grupos de Repuestos para ver este tutorial.', 'error');
+        mostrarToast('Abre primero la pantalla del módulo para iniciar esta práctica.', 'error');
         return;
     }
 
     const modal = bootstrap.Modal.getOrCreateInstance($modalEl[0]);
-    const limpiarDemo = () => {
+    const limpiar = () => {
         modal.hide();
         $form[0].reset();
         $form.find('.is-valid, .is-invalid').removeClass('is-valid is-invalid');
-        $('#id_categoria').val('');
-        $('#wrapEstado').addClass('d-none');
+        onCleanup?.($modalEl, $form);
     };
 
-    const d = crearDriver([
-        {
-            element: '#btnNuevaCategoria',
-            popover: {
-                title: '1. Abrir formulario de registro',
-                description: 'Haz clic en "Agregar Nuevo Grupo" para abrir la ventana de registro.',
-                side: 'bottom',
-            },
-            onHighlightStarted: () => {
-                limpiarDemo();
-            },
+    const controller = { d: null };
+    const steps = buildSteps({
+        $modalEl,
+        $form,
+        modal,
+        limpiar,
+        refresh: () => controller.d?.refresh(),
+        openModalAndFill: (callback) => {
+            if ($modalEl.hasClass('show')) {
+                callback();
+                controller.d?.refresh();
+                return;
+            }
+            $modalEl.one('shown.bs.modal', () => {
+                callback();
+                controller.d?.refresh();
+            });
+            modal.show();
         },
-        {
-            element: '#nombre_categoria',
-            popover: {
-                title: '2. Escribir un nombre claro',
-                description: 'Simulación: escribimos "Bujías y Encendido". El borde verde indica que el texto es válido.',
-                side: 'bottom',
-            },
-            onHighlightStarted: () => {
-                $modalEl.one('shown.bs.modal', () => {
-                    $('#modalCategoriaTitulo').text('Agregar Grupo (Simulación)');
-                    $('#nombre_categoria').val('Bujías y Encendido').trigger('input');
-                    d.refresh();
-                });
-                modal.show();
-            },
-        },
-        {
-            element: '#tipo',
-            popover: {
-                title: '3. Elegir qué agrupa',
-                description: 'Selecciona "Repuesto" si es para vender/instalar, o "Material de uso en taller" si es consumible como silicón.',
-                side: 'bottom',
-            },
-            onHighlightStarted: () => {
-                $('#tipo').val('repuesto');
-            },
-        },
-        {
-            element: '#descripcion',
-            popover: {
-                title: '4. Nota corta (opcional)',
-                description: 'Simulación: agregamos una nota breve para identificar rápidamente qué piezas van aquí.',
-                side: 'top',
-            },
-            onHighlightStarted: () => {
-                $('#descripcion').val('Bujías de iridio, bobinas y cables de encendido').trigger('input');
-            },
-        },
-        {
-            element: '#btnGuardarCategoria',
-            popover: {
-                title: '5. Guardar (Fin de simulación)',
-                description: 'En el uso real, al pulsar Guardar se almacena en el sistema. En esta práctica NO enviamos nada al servidor.',
-                side: 'top',
-            },
-        },
-    ], () => {
-        limpiarDemo();
-        mostrarToast('Simulación completada: ningún dato fue enviado ni guardado.');
     });
 
-    d?.drive();
+    controller.d = crearDriver(steps, limpiar);
+    controller.d?.drive();
 }
+
+/**
+ * Registro replicable de simulaciones CRUD por módulo.
+ */
+const SIMULACIONES_MODULO = {
+    CategoriaRepuesto: {
+        registrar: () => {
+            ejecutarSimulacionModal({
+                modalSelector: '#modalCategoria',
+                formSelector: '#formCategoria',
+                onCleanup: () => {
+                    $('#id_categoria').val('');
+                    $('#wrapEstado').addClass('d-none');
+                    $('#modalCategoriaTitulo').text('Agregar Grupo');
+                },
+                buildSteps: ({ limpiar, openModalAndFill }) => [
+                    {
+                        element: '#btnNuevaCategoria',
+                        popover: {
+                            title: '1. Abrir ventana de registro',
+                            description: 'Haz clic en "Agregar Nuevo Grupo" para abrir el formulario.',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => limpiar(),
+                    },
+                    {
+                        element: '#nombre_categoria',
+                        popover: {
+                            title: '2. Escribir el nombre del grupo',
+                            description: 'Ejemplo: escribimos "Bujías y Encendido". El borde verde confirma que es válido.',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => {
+                            openModalAndFill(() => {
+                                $('#modalCategoriaTitulo').text('Agregar Grupo (Ejemplo)');
+                                $('#wrapEstado').addClass('d-none');
+                                $('#nombre_categoria').val('Bujías y Encendido').trigger('input');
+                            });
+                        },
+                    },
+                    {
+                        element: '#tipo',
+                        popover: {
+                            title: '3. Elegir qué agrupa',
+                            description: 'Selecciona "Repuesto" si se vende o instala, o "Material de uso en taller" si es consumible (ej. silicón).',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => {
+                            $('#tipo').val('repuesto');
+                        },
+                    },
+                    {
+                        element: '#descripcion',
+                        popover: {
+                            title: '4. Nota corta (opcional)',
+                            description: 'Ejemplo: escribimos una referencia rápida para ubicar piezas al instante.',
+                            side: 'top',
+                        },
+                        onHighlightStarted: () => {
+                            $('#descripcion').val('Bujías de iridio, bobinas y cables de encendido').trigger('input');
+                        },
+                    },
+                    {
+                        element: '#btnGuardarCategoria',
+                        popover: {
+                            title: '5. Guardar y alerta esperada',
+                            description: 'Mira arriba a la derecha: ese es el aviso que verás cuando registres un grupo real. (En esta práctica no guardamos nada).',
+                            side: 'top',
+                        },
+                        onHighlightStarted: () => {
+                            mostrarToast('Grupo registrado correctamente. (Ejemplo visual)', 'success');
+                        },
+                    },
+                ],
+            });
+        },
+
+        modificar: () => {
+            ejecutarSimulacionModal({
+                modalSelector: '#modalCategoria',
+                formSelector: '#formCategoria',
+                onCleanup: () => {
+                    $('#id_categoria').val('');
+                    $('#wrapEstado').addClass('d-none');
+                    $('#modalCategoriaTitulo').text('Agregar Grupo');
+                },
+                buildSteps: ({ limpiar, openModalAndFill }) => [
+                    {
+                        element: '.btn-editar',
+                        popover: {
+                            title: '1. Elegir el grupo a modificar',
+                            description: 'En la fila del grupo que quieras cambiar, pulsa el botón azul "Editar". Ahora abriremos el formulario con un ejemplo.',
+                            side: 'left',
+                        },
+                        onHighlightStarted: () => limpiar(),
+                    },
+                    {
+                        element: '#nombre_categoria',
+                        popover: {
+                            title: '2. Cambiar nombre o nota',
+                            description: 'El formulario carga los datos actuales. Por ejemplo, corregimos "Frenos y Pastillas" a "Frenos, Pastillas y Discos".',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => {
+                            openModalAndFill(() => {
+                                $('#modalCategoriaTitulo').text('Editar Grupo (Ejemplo)');
+                                $('#wrapEstado').removeClass('d-none');
+                                $('#nombre_categoria').val('Frenos, Pastillas y Discos').trigger('input');
+                                $('#tipo').val('repuesto');
+                                $('#descripcion').val('Pastillas, discos, bandas, bombas y ligas').trigger('input');
+                                $('#estado').val('1');
+                            });
+                        },
+                    },
+                    {
+                        element: '#wrapEstado',
+                        popover: {
+                            title: '3. Activar o desactivar sin borrar',
+                            description: 'Si un grupo deja de usarse temporalmente, aquí puedes cambiarlo a "No, desactivado" conservando su historial.',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => {
+                            $('#estado').val('0');
+                        },
+                    },
+                    {
+                        element: '#btnGuardarCategoria',
+                        popover: {
+                            title: '4. Guardar cambios y alerta esperada',
+                            description: 'Al pulsar Guardar verás este aviso de confirmación arriba a la derecha. (En esta práctica no modificamos datos reales).',
+                            side: 'top',
+                        },
+                        onHighlightStarted: () => {
+                            mostrarToast('Grupo actualizado correctamente. (Ejemplo visual)', 'success');
+                        },
+                    },
+                ],
+            });
+        },
+
+        eliminar: () => {
+            let finalizoConExito = false;
+            const limpiarFiltro = () => {
+                $('#filtroCategoria').val('').trigger('input');
+            };
+
+            const d = crearDriver([
+                {
+                    element: '#filtroCategoria',
+                    popover: {
+                        title: '1. Buscar por nombre en vivo',
+                        description: 'Ejemplo: escribimos "Frenos" y la tabla filtra al instante sin presionar Enter.',
+                        side: 'bottom',
+                    },
+                    onHighlightStarted: () => {
+                        $('#filtroCategoria').val('Frenos').trigger('input');
+                    },
+                },
+                {
+                    element: '.btn-eliminar',
+                    popover: {
+                        title: '2. Botón Eliminar y diálogo de seguridad',
+                        description: 'Al pulsar "Eliminar" nunca borra de golpe: primero abre una ventana de confirmación. Pulsa "Finalizar" para ver el ejemplo de esa alerta.',
+                        side: 'left',
+                    },
+                    onNextClick: async () => {
+                        finalizoConExito = true;
+                        d.destroy();
+                        const simOk = await confirmarAccion(
+                            '¿Eliminar el grupo "Frenos y Pastillas"?',
+                            'Ejemplo visual: esta alerta protege contra borrados accidentales. Pulsa cualquier botón para terminar sin borrar nada.',
+                            'Simular eliminación',
+                            'warning'
+                        );
+                        if (simOk) {
+                            mostrarToast('Grupo eliminado correctamente. (Ejemplo visual)', 'success');
+                        } else {
+                            mostrarToast('Eliminación cancelada. (Ejemplo visual)', 'info');
+                        }
+                        limpiarFiltro();
+                    },
+                },
+            ], () => {
+                if (!finalizoConExito) {
+                    limpiarFiltro();
+                }
+            });
+
+            d?.drive();
+        },
+    },
+};
 
 function getSteps(page, mode) {
     if (mode === 'menu') {
@@ -134,11 +291,11 @@ function getSteps(page, mode) {
         return [
             {
                 element: '#btnAbrirAyuda',
-                popover: { title: 'Botón de Ayuda', description: 'Disponible en todo el sistema para abrir este manual y tutoriales guiados.', side: 'bottom' },
+                popover: { title: 'Botón de Ayuda', description: 'Disponible en todo el sistema para abrir el manual y tutoriales de la pantalla actual.', side: 'bottom' },
             },
             {
                 element: '#s13NotifDropdownBtn',
-                popover: { title: 'Centro de avisos', description: 'Aquí aparecen alertas y avisos importantes del taller. El número rojo indica los pendientes por leer.', side: 'bottom' },
+                popover: { title: 'Centro de avisos', description: 'Aquí aparecen alertas importantes del taller. El número rojo indica los pendientes por leer.', side: 'bottom' },
             },
             {
                 element: '#s13UserDropdownBtn',
@@ -148,34 +305,10 @@ function getSteps(page, mode) {
     }
 
     if (page === 'CategoriaRepuesto') {
-        if (mode === 'modificar') {
-            return [
-                {
-                    element: '#tablaCategorias',
-                    popover: { title: '1. Ubica el grupo', description: 'Busca en la tabla el grupo que deseas corregir o actualizar.', side: 'top' },
-                },
-                {
-                    element: '.btn-editar',
-                    popover: { title: '2. Pulsa "Editar"', description: 'Se abrirá la ventana con los datos cargados y el campo "¿Sigue en uso?" por si deseas desactivarlo temporalmente.', side: 'left' },
-                },
-            ];
-        }
-        if (mode === 'eliminar') {
-            return [
-                {
-                    element: '#filtroCategoria',
-                    popover: { title: '1. Filtrado instantáneo', description: 'Solo escribe cualquier palabra (ej. "Frenos") y la tabla se filtra al instante sin presionar Enter ni elegir columnas.', side: 'bottom' },
-                },
-                {
-                    element: '.btn-eliminar',
-                    popover: { title: '2. Eliminar con confirmación', description: 'Al pulsar "Eliminar", el sistema siempre pide confirmación para evitar borrados por error.', side: 'left' },
-                },
-            ];
-        }
         return [
             {
                 element: '#filtroCategoria',
-                popover: { title: 'Buscador rápido', description: 'Escribe aquí para filtrar grupos en tiempo real por nombre, tipo o descripción.', side: 'bottom' },
+                popover: { title: 'Buscador rápido', description: 'Escribe aquí para filtrar grupos en tiempo real por nombre, tipo o nota.', side: 'bottom' },
             },
             {
                 element: '#btnNuevaCategoria',
@@ -183,7 +316,7 @@ function getSteps(page, mode) {
             },
             {
                 element: '#tablaCategorias',
-                popover: { title: 'Tabla con paginación', description: 'Visualiza los grupos ordenados, navega entre páginas y edita o elimina fácilmente desde la derecha.', side: 'top' },
+                popover: { title: 'Tabla con paginación y opciones', description: 'Visualiza los grupos ordenados, navega entre páginas y edita o elimina desde la derecha.', side: 'top' },
             },
         ];
     }
@@ -239,7 +372,6 @@ function getSteps(page, mode) {
         ];
     }
 
-    // Default: Dashboard vistazo rápido
     return [
         {
             element: 'section[aria-label="Indicadores principales"]',
@@ -252,6 +384,15 @@ function getSteps(page, mode) {
     ];
 }
 
+function ejecutarTutorial(page, mode) {
+    const simFn = SIMULACIONES_MODULO[page]?.[mode];
+    if (typeof simFn === 'function') {
+        simFn();
+        return;
+    }
+    crearDriver(getSteps(page, mode))?.drive();
+}
+
 export function initTourManager() {
     $(document).on('click', '.s13-tour-trigger', function () {
         const targetPage = String($(this).data('tourPage') || window.CURRENT_PAGE || 'Dashboard');
@@ -262,36 +403,20 @@ export function initTourManager() {
             bootstrap.Offcanvas.getOrCreateInstance(drawerEl).hide();
         }
 
-        // Si el usuario pide tutorial de un módulo distinto al actual (excepto menú/topbar), lo guiamos con claridad
         if (targetPage !== window.CURRENT_PAGE && !['menu', 'topbar'].includes(mode)) {
-            mostrarToast(`Abriendo "${targetPage}" para iniciar el tutorial...`);
+            mostrarToast(`Abriendo "${targetPage}" para iniciar la guía...`, 'info');
             setTimeout(() => {
                 window.location.href = `${window.BASE_URL}?page=${encodeURIComponent(targetPage)}&tour=${encodeURIComponent(mode)}`;
             }, 350);
             return;
         }
 
-        setTimeout(() => {
-            if (targetPage === 'CategoriaRepuesto' && mode === 'registrar') {
-                simularCategoriaRegistrar();
-                return;
-            }
-            const steps = getSteps(targetPage, mode);
-            const d = crearDriver(steps);
-            d?.drive();
-        }, 240);
+        setTimeout(() => ejecutarTutorial(targetPage, mode), 240);
     });
 
-    // Auto-lanzar tutorial si viene redirigido con ?tour=...
     const params = new URLSearchParams(window.location.search);
     const autoTour = params.get('tour');
     if (autoTour) {
-        setTimeout(() => {
-            if (window.CURRENT_PAGE === 'CategoriaRepuesto' && autoTour === 'registrar') {
-                simularCategoriaRegistrar();
-            } else {
-                crearDriver(getSteps(window.CURRENT_PAGE, autoTour))?.drive();
-            }
-        }, 450);
+        setTimeout(() => ejecutarTutorial(window.CURRENT_PAGE, autoTour), 450);
     }
 }
