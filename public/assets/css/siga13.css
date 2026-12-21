@@ -417,8 +417,26 @@ body {
 
 div.dt-container .dt-paging .pagination { margin-bottom: 0; }
 div.dt-container .row { align-items: center; }
-div.dt-container .dt-info,
+div.dt-container .dt-length {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
 div.dt-container .dt-length label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--s13-muted);
+  margin: 0;
+}
+div.dt-container .dt-length select {
+  width: auto !important;
+  min-width: 72px;
+  display: inline-block;
+  margin: 0 !important;
+}
+div.dt-container .dt-info {
   font-size: 0.84rem;
   color: var(--s13-muted);
 }
@@ -1074,6 +1092,57 @@ div.dt-container .page-item.active .page-link {
   border-radius: 999px;
   background: var(--s13-royal-soft);
   color: var(--s13-royal);
+}
+
+/* =========================================================
+   PANELES ESTÁNDAR Y CALCULADORA DE DIVISAS
+   ========================================================= */
+.s13-panel {
+  background: var(--s13-card);
+  border: 1px solid var(--s13-border);
+  border-radius: var(--s13-radius);
+  box-shadow: var(--s13-shadow);
+  overflow: hidden;
+}
+.s13-panel-head {
+  padding: 1.15rem 1.5rem;
+  border-bottom: 1px solid var(--s13-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.s13-calc-result {
+  background: var(--s13-subtle);
+  border: 1px solid var(--s13-border);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  transition: border-color 150ms ease;
+}
+.s13-calc-result.primary {
+  border-left: 4px solid var(--s13-royal);
+}
+.s13-calc-result.usdt {
+  border-left: 4px solid var(--s13-orange);
+}
+.s13-quick-chip {
+  padding: 0.32rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--s13-border);
+  background: var(--s13-subtle);
+  color: var(--s13-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.s13-quick-chip:hover {
+  border-color: var(--s13-royal);
+  background: var(--s13-royal-soft);
+  color: var(--s13-royal);
+}
+.s13-tabular {
+  font-variant-numeric: tabular-nums;
 }
 .s13-gallery-card {
   background: var(--s13-card);
