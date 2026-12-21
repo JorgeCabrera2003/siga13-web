@@ -26,7 +26,7 @@ $(() => {
     function inicializarTooltipsZona() {
         $tabla.find('[data-bs-toggle="tooltip"]').each(function () {
             if (!bootstrap.Tooltip.getInstance(this)) {
-                new bootstrap.Tooltip(this, { placement: 'top', trigger: 'hover focus' });
+                new bootstrap.Tooltip(this, { container: 'body', placement: 'top', trigger: 'hover focus' });
             }
         });
     }
@@ -42,7 +42,7 @@ $(() => {
             ? `<button type="button" class="btn btn-sm s13-btn-secondary js-pues-edit" data-id="${escapeHtml(r.id_puesto)}" title="Editar puesto"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm btn-outline-danger js-pues-del" data-id="${escapeHtml(r.id_puesto)}" data-cod="${escapeHtml(r.codigo_puesto)}" ${ocupado ? 'disabled title="Tiene un vehículo estacionado"' : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-pues-del" data-id="${escapeHtml(r.id_puesto)}" data-cod="${escapeHtml(r.codigo_puesto)}" ${ocupado ? 'disabled title="Tiene un vehículo estacionado"' : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `<tr>

@@ -78,7 +78,7 @@ $(() => {
             <button type="button" class="btn btn-sm s13-btn-secondary flex-fill js-gal-restaurar" data-id="${escapeHtml(r.id_imagen)}" title="Restaurar foto">
                 <i class="bi bi-arrow-counterclockwise"></i><span>Restaurar</span>
             </button>
-            <button type="button" class="btn btn-sm btn-outline-danger js-gal-borrar-def" data-id="${escapeHtml(r.id_imagen)}" title="Borrar para siempre">
+            <button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-gal-borrar-def" data-id="${escapeHtml(r.id_imagen)}" title="Borrar para siempre">
                 <i class="bi bi-trash3"></i><span>Borrar</span>
             </button>
         ` : `
@@ -90,7 +90,7 @@ $(() => {
                 <i class="bi bi-lock-fill text-warning"></i><span>Protegida</span>
             </button>
             ` : `
-            <button type="button" class="btn btn-sm btn-outline-danger flex-fill text-nowrap js-gal-eliminar" data-id="${escapeHtml(r.id_imagen)}" title="Mover a papelera" aria-label="Mover a papelera">
+            <button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft flex-fill text-nowrap js-gal-eliminar" data-id="${escapeHtml(r.id_imagen)}" title="Mover a papelera" aria-label="Mover a papelera">
                 <i class="bi bi-trash3"></i><span>Papelera</span>
             </button>
             `}

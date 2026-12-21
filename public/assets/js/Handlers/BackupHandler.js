@@ -10,17 +10,17 @@ import {
 import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
-const ALCANCE_BADGE = {
-    completo:  '<span class="badge bg-primary-subtle text-primary-emphasis">Base Completa</span>',
-    sistema:   '<span class="badge bg-info-subtle text-info-emphasis">Solo Taller</span>',
-    seguridad: '<span class="badge bg-secondary-subtle text-secondary-emphasis">Solo Seguridad</span>',
+const ALCANCE_META = {
+    completo:  { label: 'Base Completa', badge: 'bg-primary-subtle text-primary-emphasis', desc: 'Bases de Seguridad y Taller' },
+    sistema:   { label: 'Solo Taller', badge: 'bg-info-subtle text-info-emphasis', desc: 'Solo Base Operativa del Taller' },
+    seguridad: { label: 'Solo Seguridad', badge: 'bg-secondary-subtle text-secondary-emphasis', desc: 'Solo Usuarios, Roles y Bitácora' },
 };
 
-const ORIGEN_TEXTO = {
-    manual:           '',
-    automatico:       '<span class="badge bg-info-subtle text-info-emphasis ms-1">Automático</span>',
-    pre_restauracion: '<span class="badge bg-warning-subtle text-warning-emphasis ms-1">Punto Previo</span>',
-    subido:           '<span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">Subido</span>',
+const ORIGEN_LABEL = {
+    manual:           'Creado manualmente',
+    automatico:       'Respaldo automático programado',
+    pre_restauracion: 'Punto preventivo pre-restauración',
+    subido:           'Archivo externo verificado',
 };
 
 function formatearBytes(bytes) {
@@ -56,16 +56,25 @@ $(() => {
     const modalSubirEl = document.getElementById('modalSubirBackup');
     const modalSubir = modalSubirEl ? new bootstrap.Modal(modalSubirEl) : null;
 
+    function inicializarTooltips(scope = document) {
+        $(scope).find('[data-bs-toggle="tooltip"]').each(function () {
+            if (!bootstrap.Tooltip.getInstance(this)) {
+                new bootstrap.Tooltip(this, { container: 'body', placement: 'top', trigger: 'hover focus' });
+            }
+        });
+    }
+
     function renderFila(r) {
         const fh = formatearFechaHora(r.creado_en);
-        const alcanceBadge = ALCANCE_BADGE[r.alcance] || ALCANCE_BADGE.completo;
-        const mediaBadge = Number(r.incluye_media) === 1
-            ? '<span class="badge bg-success-subtle text-success-emphasis ms-1">Con Fotos</span>'
-            : '<span class="badge bg-secondary-subtle text-secondary-emphasis ms-1">Sin Fotos</span>';
-        const origenBadge = ORIGEN_TEXTO[r.origen] || '';
+        const alc = ALCANCE_META[r.alcance] || ALCANCE_META.completo;
+        const conFotos = Number(r.incluye_media) === 1;
+        const origenTxt = ORIGEN_LABEL[r.origen] || 'Manual';
+        const tipContenido = `${alc.desc} · ${conFotos ? 'Incluye fotos del taller y galería' : 'Sin archivos de fotos'} · ${origenTxt}`;
+        const notaTxt = r.nota || 'Copia de seguridad';
+        const shaCorto = r.sha256 ? String(r.sha256).slice(0, 12) : '—';
         const estadoHtml = r.integro
-            ? '<span class="badge s13-badge-success"><i class="bi bi-check-circle me-1"></i>Verificado</span>'
-            : '<span class="badge bg-danger-subtle text-danger-emphasis"><i class="bi bi-exclamation-triangle me-1"></i>Archivo ausente o alterado</span>';
+            ? `<span class="badge s13-badge-success" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="Integridad verificada · Huella ${escapeHtml(shaCorto)}"><i class="bi bi-check-circle me-1"></i>Verificado</span>`
+            : '<span class="badge bg-danger-subtle text-danger-emphasis" data-bs-toggle="tooltip" tabindex="0" title="El archivo no existe o fue modificado"><i class="bi bi-exclamation-triangle me-1"></i>Alterado</span>';
 
         const btnDescargar = r.archivo_existe
             ? `<a href="${escapeHtml(urlDescargaBackup(r.id_respaldo))}" class="btn btn-sm s13-btn-secondary" title="Descargar copia (.zip)"><i class="bi bi-download"></i><span>Descargar</span></a>`
@@ -76,21 +85,25 @@ $(() => {
             : '';
 
         const btnEliminar = canDelete
-            ? `<button type="button" class="btn btn-sm btn-outline-danger js-bk-eliminar" data-id="${escapeHtml(r.id_respaldo)}" data-fecha="${escapeHtml(fh)}" title="Eliminar respaldo del servidor"><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-bk-eliminar" data-id="${escapeHtml(r.id_respaldo)}" data-fecha="${escapeHtml(fh)}" title="Eliminar respaldo del servidor"><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `
             <tr>
                 <td>
-                    <div class="fw-bold s13-tabular">${escapeHtml(fh)} ${origenBadge}</div>
-                    <div class="small s13-muted">${escapeHtml(r.nota || 'Copia de seguridad')}</div>
+                    <div class="fw-bold small s13-tabular text-nowrap">${escapeHtml(fh)}</div>
+                    <div class="small s13-muted text-truncate" style="max-width: 150px;" data-bs-toggle="tooltip" title="${escapeHtml(`${notaTxt} · ${origenTxt}`)}">${escapeHtml(notaTxt)}</div>
                 </td>
-                <td>${alcanceBadge}${mediaBadge}</td>
                 <td>
-                    <div class="fw-semibold small s13-tabular mb-1">${escapeHtml(formatearBytes(r.tamano_bytes))}</div>
+                    <span class="badge ${alc.badge}" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="${escapeHtml(tipContenido)}">
+                        ${escapeHtml(alc.label)}${conFotos ? ' · Con fotos' : ''}
+                    </span>
+                </td>
+                <td class="text-nowrap">
+                    <div class="fw-semibold small s13-tabular">${escapeHtml(formatearBytes(r.tamano_bytes))}</div>
                     ${estadoHtml}
                 </td>
-                <td class="small s13-muted">@${escapeHtml(r.usuario_tag || 'sistema')}</td>
+                <td class="small s13-muted text-nowrap">@${escapeHtml(r.usuario_tag || 'sistema')}</td>
                 <td class="text-end text-nowrap">
                     <div class="d-inline-flex flex-nowrap justify-content-end gap-1">${btnDescargar}${btnRestaurar}${btnEliminar}</div>
                 </td>
@@ -110,10 +123,10 @@ $(() => {
         const sum = data.resumen || {};
         $('#kpiBkUltimo').text(sum.ultimo_creado_en ? formatearFechaHora(sum.ultimo_creado_en) : 'Sin respaldos aún');
         $('#kpiBkEstadoTxt').text(sum.ultimo_creado_en
-            ? (sum.ultimo_integro ? 'Copia más reciente íntegra y lista' : 'La copia más reciente necesita revisión')
-            : 'Recomendado crear una copia hoy');
+            ? (sum.ultimo_integro ? 'Íntegro y listo para restaurar' : 'Necesita revisión')
+            : 'Recomendado crear uno hoy');
         $('#kpiBkTotal').text(String(sum.total_copias ?? 0));
-        $('#kpiBkPesoTotal').text(`${formatearBytes(sum.tamano_total_bytes ?? 0)} ocupados en disco`);
+        $('#kpiBkPesoTotal').text(`· ${formatearBytes(sum.tamano_total_bytes ?? 0)} en disco`);
         $('#kpiBkIntegridad').text(`${sum.copias_integras ?? 0} de ${sum.total_copias ?? 0} íntegras`);
 
         const $bar = $('#barLimpiarBackups');
@@ -121,12 +134,14 @@ $(() => {
             $bar.toggleClass('d-none', !sum.puede_limpiar).toggleClass('d-flex', Boolean(sum.puede_limpiar));
         }
 
+        $tabla.off('draw.dt.bkTip').on('draw.dt.bkTip', () => inicializarTooltips($tabla));
         renderDataTable('#tablaBackups', data.items || [], renderFila, {
             externalSearchSelector: '#filtroBackup',
             order: [],
             emptyMessage: 'Todavía no hay copias de seguridad guardadas. Pulsa "Crear Respaldo" para generar la primera.',
             zeroMessage: 'Ningún respaldo coincide con tu búsqueda.',
         });
+        inicializarTooltips(document);
     }
 
     $('#btnCrearBackup').on('click', () => {

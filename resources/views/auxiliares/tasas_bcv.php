@@ -6,55 +6,47 @@ $canWrite = $canWrite ?? true;
 renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pageTitle]);
 ?>
 
-<section aria-label="Indicadores de tasa cambiaria" class="row g-3 mb-4 s13-stagger">
+<section aria-label="Indicadores de tasa cambiaria" class="row g-2 mb-3 s13-stagger">
     <article class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card royal h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Dólar Oficial (BCV)</div>
-                    <div class="h4 fw-bold mb-1 s13-tabular" id="kpiTasaBcv">Bs —</div>
-                    <div class="small s13-muted" id="kpiFechaBcv">Cargando vigencia...</div>
-                </div>
-                <span class="s13-kpi-icon royal"><i class="bi bi-bank"></i></span>
+        <div class="s13-kpi-mini h-100">
+            <span class="s13-kpi-icon royal"><i class="bi bi-bank"></i></span>
+            <div class="min-width-0">
+                <div class="s13-kpi-mini-label">Dólar Oficial (BCV)</div>
+                <div class="s13-kpi-mini-val s13-tabular" id="kpiTasaBcv">Bs —</div>
+                <div class="s13-kpi-mini-sub text-truncate" id="kpiFechaBcv">Cargando...</div>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card accent h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Dólar USDT (Binance P2P)</div>
-                    <div class="h4 fw-bold mb-1 s13-tabular" id="kpiTasaUsdt">Bs —</div>
-                    <div class="small s13-muted" id="kpiFuenteUsdt">Referencia mercado cripto</div>
-                </div>
-                <span class="s13-kpi-icon accent"><i class="bi bi-currency-dollar"></i></span>
+        <div class="s13-kpi-mini accent h-100">
+            <span class="s13-kpi-icon accent"><i class="bi bi-currency-dollar"></i></span>
+            <div class="min-width-0">
+                <div class="s13-kpi-mini-label">Dólar USDT (Binance)</div>
+                <div class="s13-kpi-mini-val s13-tabular" id="kpiTasaUsdt">Bs —</div>
+                <div class="s13-kpi-mini-sub text-truncate" id="kpiFuenteUsdt">Mercado cripto</div>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Brecha USDT vs BCV</div>
-                    <div class="h4 fw-bold mb-1 s13-tabular" id="kpiBrecha">—</div>
-                    <div class="small s13-muted" id="kpiBrechaBs">Diferencia cambiaria actual</div>
-                </div>
-                <span class="s13-kpi-icon neutral"><i class="bi bi-percent"></i></span>
+        <div class="s13-kpi-mini neutral h-100">
+            <span class="s13-kpi-icon neutral"><i class="bi bi-percent"></i></span>
+            <div class="min-width-0">
+                <div class="s13-kpi-mini-label">Brecha USDT vs BCV</div>
+                <div class="s13-kpi-mini-val s13-tabular" id="kpiBrecha">—</div>
+                <div class="s13-kpi-mini-sub text-truncate" id="kpiBrechaBs">Diferencia actual</div>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card success h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Sincronización Automática</div>
-                    <div class="h6 fw-bold mb-1">2 veces al día (VET)</div>
-                    <div class="small s13-muted">09:05 a.m. · 05:05 p.m.</div>
-                </div>
-                <span class="s13-kpi-icon success"><i class="bi bi-clock-history"></i></span>
+        <div class="s13-kpi-mini success h-100">
+            <span class="s13-kpi-icon success"><i class="bi bi-clock-history"></i></span>
+            <div class="min-width-0">
+                <div class="s13-kpi-mini-label">Sincronización (VET)</div>
+                <div class="s13-kpi-mini-val">2 veces al día</div>
+                <div class="s13-kpi-mini-sub">09:05 a.m. · 05:05 p.m.</div>
             </div>
         </div>
     </article>

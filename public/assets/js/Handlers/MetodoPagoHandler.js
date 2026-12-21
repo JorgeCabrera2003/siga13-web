@@ -26,7 +26,7 @@ $(() => {
             ? `<button type="button" class="btn btn-sm s13-btn-secondary js-mpag-edit" data-id="${escapeHtml(r.id_metodo_pago)}" title="Editar método"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm btn-outline-danger js-mpag-del" data-id="${escapeHtml(r.id_metodo_pago)}" data-nom="${escapeHtml(r.nombre)}" title="Enviar a papelera"><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-mpag-del" data-id="${escapeHtml(r.id_metodo_pago)}" data-nom="${escapeHtml(r.nombre)}" title="Enviar a papelera"><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `

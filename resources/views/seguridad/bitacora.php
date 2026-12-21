@@ -1,41 +1,35 @@
 <?php renderBlock('layouts/app_top', ['activePage' => 'Bitacora', 'pageTitle' => 'Bitácora y Auditoría']); ?>
 
-<section aria-label="Resumen de auditoría" class="row g-3 mb-4 s13-stagger">
+<section aria-label="Resumen de auditoría" class="row g-2 mb-3 s13-stagger">
     <article class="col-12 col-md-4">
-        <div class="card s13-kpi-card h-100">
-            <div class="card-body d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Movimientos Registrados</div>
-                    <div class="h4 fw-bold mb-1 s13-tabular" id="kpiBitaTotal">0</div>
-                    <div class="small s13-muted">Historial inmutable de acciones</div>
-                </div>
-                <span class="s13-kpi-icon royal"><i class="bi bi-journal-check"></i></span>
+        <div class="s13-kpi-mini h-100">
+            <span class="s13-kpi-icon royal"><i class="bi bi-journal-check"></i></span>
+            <div>
+                <div class="s13-kpi-mini-label">Movimientos Registrados</div>
+                <div class="s13-kpi-mini-val s13-tabular" id="kpiBitaTotal">0</div>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-md-4">
-        <div class="card s13-kpi-card h-100">
-            <div class="card-body d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Entradas al Sistema Hoy</div>
-                    <div class="h4 fw-bold mb-1 s13-tabular" id="kpiBitaAccesos">0</div>
-                    <div class="small text-success fw-medium"><span id="kpiBitaUsuarios">0</span> usuarios activos hoy</div>
+        <div class="s13-kpi-mini success h-100">
+            <span class="s13-kpi-icon success"><i class="bi bi-box-arrow-in-right"></i></span>
+            <div>
+                <div class="s13-kpi-mini-label">Entradas al Sistema Hoy</div>
+                <div class="s13-kpi-mini-val s13-tabular">
+                    <span id="kpiBitaAccesos">0</span>
+                    <span class="fw-normal s13-kpi-mini-sub">· <span id="kpiBitaUsuarios">0</span> activos</span>
                 </div>
-                <span class="s13-kpi-icon success"><i class="bi bi-box-arrow-in-right"></i></span>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-md-4">
-        <div class="card s13-kpi-card h-100">
-            <div class="card-body d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Cambios Realizados Hoy</div>
-                    <div class="h4 fw-bold mb-1 s13-tabular" id="kpiBitaCambios">0</div>
-                    <div class="small s13-muted">Registros, ediciones y traslados</div>
-                </div>
-                <span class="s13-kpi-icon orange"><i class="bi bi-pencil-square"></i></span>
+        <div class="s13-kpi-mini accent h-100">
+            <span class="s13-kpi-icon orange"><i class="bi bi-pencil-square"></i></span>
+            <div>
+                <div class="s13-kpi-mini-label">Cambios Realizados Hoy</div>
+                <div class="s13-kpi-mini-val s13-tabular" id="kpiBitaCambios">0</div>
             </div>
         </div>
     </article>
@@ -96,7 +90,6 @@
                         <th>Módulo</th>
                         <th>Acción</th>
                         <th>Resumen</th>
-                        <th>IP</th>
                         <th class="text-end">Opciones</th>
                     </tr>
                 </thead>

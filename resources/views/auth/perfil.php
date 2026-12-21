@@ -397,8 +397,8 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                 </div>
             </div>
             <div class="modal-footer justify-content-between gap-2">
-                <button type="button" id="btnQuitarFoto" class="btn btn-sm btn-outline-danger <?= ($fotoUsuarioUrl === '' && $fotoEmpleadoUrl === '') ? 'd-none' : '' ?>">
-                    <i class="bi bi-trash3 me-1"></i>Quitar foto
+                <button type="button" id="btnQuitarFoto" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft <?= ($fotoUsuarioUrl === '' && $fotoEmpleadoUrl === '') ? 'd-none' : '' ?>">
+                    <i class="bi bi-trash3"></i><span>Quitar foto</span>
                 </button>
                 <div class="d-flex gap-2 ms-auto">
                     <button type="button" class="btn s13-btn-secondary" data-bs-dismiss="modal">

@@ -8,55 +8,49 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 ?>
 
 <!-- Barra de resumen en vivo -->
-<section aria-label="Resumen de ocupación del taller" class="row g-3 mb-4 s13-stagger">
+<section aria-label="Resumen de ocupación del taller" class="row g-2 mb-3 s13-stagger">
     <article class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card success h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Libres en Galpón</div>
-                    <div class="h3 fw-bold mb-0 s13-tabular" id="kpiLibresGalpon">—</div>
-                    <div class="small s13-muted" id="kpiTotalGalpon">De 8 bahías</div>
+        <div class="s13-kpi-mini success h-100">
+            <span class="s13-kpi-icon success"><i class="bi bi-check-circle"></i></span>
+            <div>
+                <div class="s13-kpi-mini-label">Libres en Galpón</div>
+                <div class="s13-kpi-mini-val s13-tabular">
+                    <span id="kpiLibresGalpon">—</span>
+                    <span class="fw-normal s13-kpi-mini-sub" id="kpiTotalGalpon">De 8 bahías</span>
                 </div>
-                <span class="s13-kpi-icon success"><i class="bi bi-check-circle"></i></span>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card royal h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Carros en Galpón</div>
-                    <div class="h3 fw-bold mb-0 s13-tabular" id="kpiOcupadosGalpon">—</div>
-                    <div class="small s13-muted">En revisión o reparación</div>
-                </div>
-                <span class="s13-kpi-icon royal"><i class="bi bi-car-front-fill"></i></span>
+        <div class="s13-kpi-mini h-100">
+            <span class="s13-kpi-icon royal"><i class="bi bi-car-front-fill"></i></span>
+            <div>
+                <div class="s13-kpi-mini-label">Carros en Galpón</div>
+                <div class="s13-kpi-mini-val s13-tabular" id="kpiOcupadosGalpon">—</div>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card accent h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Espera al Frente</div>
-                    <div class="h3 fw-bold mb-0 s13-tabular" id="kpiOcupadosFrente">—</div>
-                    <div class="small s13-muted" id="kpiLibresFrente">— libres</div>
+        <div class="s13-kpi-mini accent h-100">
+            <span class="s13-kpi-icon accent"><i class="bi bi-hourglass-split"></i></span>
+            <div>
+                <div class="s13-kpi-mini-label">Espera al Frente</div>
+                <div class="s13-kpi-mini-val s13-tabular">
+                    <span id="kpiOcupadosFrente">—</span>
+                    <span class="fw-normal s13-kpi-mini-sub" id="kpiLibresFrente">— libres</span>
                 </div>
-                <span class="s13-kpi-icon accent"><i class="bi bi-hourglass-split"></i></span>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-sm-6 col-xl-3">
-        <div class="s13-kpi-card h-100">
-            <div class="d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">En Mantenimiento</div>
-                    <div class="h3 fw-bold mb-0 s13-tabular" id="kpiMantenimiento">—</div>
-                    <div class="small s13-muted">Bahías fuera de servicio</div>
-                </div>
-                <span class="s13-kpi-icon neutral"><i class="bi bi-cone-striped"></i></span>
+        <div class="s13-kpi-mini neutral h-100">
+            <span class="s13-kpi-icon neutral"><i class="bi bi-cone-striped"></i></span>
+            <div>
+                <div class="s13-kpi-mini-label">En Mantenimiento</div>
+                <div class="s13-kpi-mini-val s13-tabular" id="kpiMantenimiento">—</div>
             </div>
         </div>
     </article>
@@ -219,7 +213,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
             <button type="button" id="btnIniciarTraslado" class="btn s13-btn-secondary w-100" style="min-height: 48px;">
                 <i class="bi bi-arrows-move"></i><span>Mover de Puesto</span>
             </button>
-            <button type="button" id="btnLiberarBahia" class="btn btn-outline-danger w-100 fw-semibold d-flex align-items-center justify-content-center gap-2" style="min-height: 48px;">
+            <button type="button" id="btnLiberarBahia" class="btn s13-btn-secondary s13-btn-danger-soft w-100" style="min-height: 48px;">
                 <i class="bi bi-box-arrow-right"></i><span>Sacar Vehículo</span>
             </button>
         </div>

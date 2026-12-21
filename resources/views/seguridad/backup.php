@@ -1,41 +1,35 @@
 <?php renderBlock('layouts/app_top', ['activePage' => 'Backup', 'pageTitle' => 'Respaldos del Sistema']); ?>
 
-<section aria-label="Resumen de respaldos" class="row g-3 mb-4 s13-stagger">
+<section aria-label="Resumen de respaldos" class="row g-2 mb-3 s13-stagger">
     <article class="col-12 col-md-4">
-        <div class="card s13-kpi-card h-100">
-            <div class="card-body d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Último Respaldo</div>
-                    <div class="h5 fw-bold mb-1" id="kpiBkUltimo">Sin respaldos aún</div>
-                    <div class="small s13-muted" id="kpiBkEstadoTxt">Recomendado crear una copia hoy</div>
-                </div>
-                <span class="s13-kpi-icon royal"><i class="bi bi-cloud-check"></i></span>
+        <div class="s13-kpi-mini h-100" id="kpiBkUltimoCard" data-bs-toggle="tooltip" title="Copia más reciente verificada">
+            <span class="s13-kpi-icon royal"><i class="bi bi-cloud-check"></i></span>
+            <div class="min-width-0">
+                <div class="s13-kpi-mini-label">Último Respaldo</div>
+                <div class="s13-kpi-mini-val text-truncate" id="kpiBkUltimo">Sin respaldos aún</div>
+                <div class="s13-kpi-mini-sub text-truncate" id="kpiBkEstadoTxt">Recomendado crear uno hoy</div>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-md-4">
-        <div class="card s13-kpi-card h-100">
-            <div class="card-body d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Copias Guardadas</div>
-                    <div class="h4 fw-bold mb-1 s13-tabular" id="kpiBkTotal">0</div>
-                    <div class="small s13-muted s13-tabular" id="kpiBkPesoTotal">0 KB en disco</div>
+        <div class="s13-kpi-mini success h-100">
+            <span class="s13-kpi-icon success"><i class="bi bi-archive"></i></span>
+            <div class="min-width-0">
+                <div class="s13-kpi-mini-label">Copias Guardadas</div>
+                <div class="s13-kpi-mini-val s13-tabular">
+                    <span id="kpiBkTotal">0</span> <span class="fw-normal s13-kpi-mini-sub" id="kpiBkPesoTotal">· 0 KB en disco</span>
                 </div>
-                <span class="s13-kpi-icon success"><i class="bi bi-archive"></i></span>
             </div>
         </div>
     </article>
 
     <article class="col-12 col-md-4">
-        <div class="card s13-kpi-card h-100">
-            <div class="card-body d-flex justify-content-between align-items-start gap-2">
-                <div>
-                    <div class="small s13-muted fw-semibold mb-1">Cobertura Segura</div>
-                    <div class="h5 fw-bold mb-1" id="kpiBkIntegridad">0 verificadas</div>
-                    <div class="small s13-muted">Datos del taller, usuarios y fotos</div>
-                </div>
-                <span class="s13-kpi-icon orange"><i class="bi bi-shield-check"></i></span>
+        <div class="s13-kpi-mini accent h-100" data-bs-toggle="tooltip" title="Incluye datos del taller, usuarios y fotos subidas">
+            <span class="s13-kpi-icon orange"><i class="bi bi-shield-check"></i></span>
+            <div class="min-width-0">
+                <div class="s13-kpi-mini-label">Cobertura Segura</div>
+                <div class="s13-kpi-mini-val" id="kpiBkIntegridad">0 verificadas</div>
             </div>
         </div>
     </article>
@@ -84,8 +78,8 @@
                     <tr>
                         <th>Fecha y Nota</th>
                         <th>Contenido</th>
-                        <th>Tamaño y Estado</th>
-                        <th>Creado por</th>
+                        <th>Tamaño</th>
+                        <th>Autor</th>
                         <th class="text-end">Opciones</th>
                     </tr>
                 </thead>

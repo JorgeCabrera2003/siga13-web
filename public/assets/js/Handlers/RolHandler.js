@@ -73,7 +73,7 @@ $(() => {
             ? `<button type="button" class="btn btn-sm s13-btn-secondary js-rol-edit" data-id="${escapeHtml(r.id_rol)}" title="Editar rol y permisos"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm btn-outline-danger js-rol-del" data-id="${escapeHtml(r.id_rol)}" data-nom="${escapeHtml(r.nombre_rol)}" ${protegidoBorrar ? `disabled title="${motivoBloqueo}"` : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-rol-del" data-id="${escapeHtml(r.id_rol)}" data-nom="${escapeHtml(r.nombre_rol)}" ${protegidoBorrar ? `disabled title="${motivoBloqueo}"` : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `

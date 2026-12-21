@@ -83,7 +83,7 @@ $(() => {
             ? `<button type="button" class="btn btn-sm s13-btn-secondary js-usu-edit" data-id="${escapeHtml(r.id_usuario)}" title="Editar cuenta o cambiar clave"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm btn-outline-danger js-usu-del" data-id="${escapeHtml(r.id_usuario)}" data-nom="${escapeHtml(r.nombre_completo)}" ${protegido ? `disabled title="${esPropio ? 'Tu cuenta actual' : 'Usuario principal protegido'}"` : 'title="Enviar a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-usu-del" data-id="${escapeHtml(r.id_usuario)}" data-nom="${escapeHtml(r.nombre_completo)}" ${protegido ? `disabled title="${esPropio ? 'Tu cuenta actual' : 'Usuario principal protegido'}"` : 'title="Enviar a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `

@@ -30,7 +30,7 @@ $(() => {
                                 title="Restaurar elemento">
                             <i class="bi bi-arrow-counterclockwise text-success"></i><span>Restaurar</span>
                         </button>
-                        <button type="button" class="btn btn-sm btn-outline-danger btn-borrar-def"
+                        <button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft btn-borrar-def"
                                 data-key="${escapeHtml(key)}"
                                 data-entidad="${escapeHtml(r.entidad)}"
                                 data-id="${escapeHtml(r.id_registro)}"

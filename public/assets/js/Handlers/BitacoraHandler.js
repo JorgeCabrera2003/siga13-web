@@ -75,6 +75,14 @@ $(() => {
     const modal = modalEl ? new bootstrap.Modal(modalEl) : null;
     let filtrosInicializados = false;
 
+    function inicializarTooltips() {
+        $tabla.find('[data-bs-toggle="tooltip"]').each(function () {
+            if (!bootstrap.Tooltip.getInstance(this)) {
+                new bootstrap.Tooltip(this, { container: 'body', placement: 'top', trigger: 'hover focus' });
+            }
+        });
+    }
+
     function renderFila(r) {
         const meta = describirAccion(r.accion);
         const resumen = construirResumenLegible(r);
@@ -82,6 +90,7 @@ $(() => {
         const partesFh = fh.split(',');
         const fechaSolo = partesFh[0] ? partesFh[0].trim() : fh;
         const horaSolo = partesFh[1] ? partesFh[1].trim() : '';
+        const tipUsuario = `@${r.username || 'sistema'} · ${r.nombre_rol || 'Usuario'} · IP: ${r.ip_origen || '—'}`;
         return `
             <tr>
                 <td class="small s13-tabular text-nowrap">
@@ -89,13 +98,14 @@ $(() => {
                     ${horaSolo ? `<div class="s13-muted">${escapeHtml(horaSolo)}</div>` : ''}
                 </td>
                 <td>
-                    <div class="fw-semibold">${escapeHtml(r.nombre_completo || r.username)}</div>
-                    <div class="small s13-muted">@${escapeHtml(r.username)}</div>
+                    <div class="d-inline-block" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="${escapeHtml(tipUsuario)}">
+                        <div class="fw-semibold">${escapeHtml(r.nombre_completo || r.username)}</div>
+                        <div class="small s13-muted">@${escapeHtml(r.username)}</div>
+                    </div>
                 </td>
                 <td><span class="badge bg-primary-subtle text-primary-emphasis">${escapeHtml(r.nombre_modulo)}</span></td>
                 <td><span class="badge ${meta.badge}"><i class="bi ${meta.icon} me-1"></i>${escapeHtml(meta.label)}</span></td>
-                <td class="small s13-muted">${escapeHtml(resumen)}</td>
-                <td class="small s13-tabular s13-muted">${escapeHtml(r.ip_origen || '—')}</td>
+                <td class="small s13-muted text-truncate" style="max-width: 240px;" data-bs-toggle="tooltip" title="${escapeHtml(resumen)}">${escapeHtml(resumen)}</td>
                 <td class="text-end text-nowrap">
                     <button type="button" class="btn btn-sm s13-btn-secondary js-bita-ver" data-id="${escapeHtml(r.id_bitacora)}" title="Ver detalle del movimiento">
                         <i class="bi bi-eye"></i><span>Detalle</span>
@@ -121,7 +131,7 @@ $(() => {
     }
 
     async function cargarBitacora() {
-        showTableSkeleton($tabla, 7, 6);
+        showTableSkeleton($tabla, 6, 6);
         const res = await listarBitacora({
             codigo_modulo: $('#filtroBitaModulo').val() || '',
             accion: $('#filtroBitaAccion').val() || '',
@@ -143,12 +153,14 @@ $(() => {
 
         poblarSelects(data.modulos || [], data.acciones || []);
 
+        $tabla.off('draw.dt.bitaTip').on('draw.dt.bitaTip', inicializarTooltips);
         renderDataTable('#tablaBitacora', data.items || [], renderFila, {
             externalSearchSelector: '#filtroBitacoraTexto',
             order: [],
             emptyMessage: 'No hay movimientos registrados con los filtros seleccionados.',
             zeroMessage: 'Ningún evento coincide con tu búsqueda.',
         });
+        inicializarTooltips();
     }
 
     $('#filtroBitaModulo, #filtroBitaAccion, #filtroBitaDesde, #filtroBitaHasta').on('change', cargarBitacora);
