@@ -97,7 +97,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                             <span class="small s13-muted fw-semibold">Cobro a Tasa Oficial BCV</span>
                             <span class="badge bg-primary-subtle text-primary-emphasis">Oficial</span>
                         </div>
-                        <div class="h3 fw-bold mb-1 text-primary s13-tabular" id="calcResBcv">Bs 0,00</div>
+                        <div class="h3 fw-bold mb-1 s13-tabular" id="calcResBcv">Bs 0,00</div>
                         <div class="small s13-muted s13-tabular" id="calcSubBcv">Equivalente en USD: $30,00</div>
                     </div>
                     <div class="mt-3">

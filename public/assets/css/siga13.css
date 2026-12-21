@@ -1198,7 +1198,7 @@ div.dt-container .page-item.active .page-link {
   background: var(--s13-subtle);
 }
 .s13-gal-tab.active {
-  color: var(--s13-royal);
+  color: var(--s13-charcoal);
   border-bottom-color: var(--s13-royal);
 }
 .s13-tab-count {
@@ -1211,7 +1211,7 @@ div.dt-container .page-item.active .page-link {
 }
 .s13-gal-tab.active .s13-tab-count {
   background: var(--s13-royal-soft);
-  color: var(--s13-royal);
+  color: var(--s13-charcoal);
 }
 .s13-segmented {
   display: inline-flex;
@@ -1250,8 +1250,8 @@ div.dt-container .page-item.active .page-link {
   font-weight: 700;
   padding: 0.08rem 0.42rem;
   border-radius: 999px;
-  background: var(--s13-royal-soft);
-  color: var(--s13-royal);
+  background: var(--s13-subtle);
+  color: var(--s13-charcoal);
 }
 
 /* =========================================================
@@ -1299,7 +1299,7 @@ div.dt-container .page-item.active .page-link {
 .s13-quick-chip:hover {
   border-color: var(--s13-royal);
   background: var(--s13-royal-soft);
-  color: var(--s13-royal);
+  color: var(--s13-charcoal);
 }
 .s13-tabular {
   font-variant-numeric: tabular-nums;
@@ -1337,7 +1337,7 @@ div.dt-container .page-item.active .page-link {
 }
 .s13-zone-tag.galpon {
   background: var(--s13-royal-soft);
-  color: var(--s13-royal);
+  color: var(--s13-charcoal);
 }
 .s13-zone-tag.frente {
   background: rgba(234, 88, 12, 0.14);
@@ -1554,7 +1554,7 @@ div.dt-container .page-item.active .page-link {
   gap: 0.45rem;
   font-size: 0.76rem;
   font-weight: 800;
-  color: var(--s13-royal);
+  color: var(--s13-charcoal);
 }
 .s13-lane-line {
   flex: 1;

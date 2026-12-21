@@ -185,7 +185,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                 <div class="text-start p-3 rounded-3 border" style="border-color: var(--s13-border) !important; background: var(--s13-subtle);">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                         <span class="fw-bold" id="galVerNombre">—</span>
-                        <span class="badge rounded-pill" id="galVerCat" style="background: var(--s13-royal-soft); color: var(--s13-royal);">General</span>
+                        <span class="badge bg-primary-subtle text-primary-emphasis rounded-pill" id="galVerCat">General</span>
                     </div>
                     <p class="small s13-muted mb-3" id="galVerDesc">Sin descripción adicional.</p>
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">

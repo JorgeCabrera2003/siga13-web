@@ -96,7 +96,7 @@ $(() => {
 
         return `<tr>
             <td class="s13-tabular"><span class="fw-semibold">${escapeHtml(fmtHora12(r.hora_registro || r.fecha_vigencia))}</span></td>
-            <td class="text-end s13-tabular"><span class="fw-bold text-primary">${escapeHtml(fmtBs(r.tasa_bs_por_usd))}</span></td>
+            <td class="text-end s13-tabular"><span class="fw-bold">${escapeHtml(fmtBs(r.tasa_bs_por_usd))}</span></td>
             <td class="text-end s13-tabular"><span class="fw-semibold">${escapeHtml(fmtBs(r.tasa_usdt))}</span></td>
             <td class="text-end">${brecha}</td>
             <td>${VENTANA_BADGE[r.ventana_actualizacion] || VENTANA_BADGE.MANUAL}</td>

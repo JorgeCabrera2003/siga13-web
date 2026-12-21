@@ -16,7 +16,7 @@ $guiaGeneral = $helpConfig['general'] ?? [];
 <aside class="offcanvas offcanvas-end s13-help-drawer" tabindex="-1" id="s13HelpDrawer" aria-labelledby="s13HelpDrawerLabel">
     <div class="offcanvas-header border-bottom">
         <div>
-            <div class="small fw-semibold text-primary mb-1"><i class="bi bi-life-preserver me-1"></i>Manual Interactivo</div>
+            <div class="small fw-semibold s13-muted mb-1"><i class="bi bi-life-preserver me-1"></i>Manual Interactivo</div>
             <h2 class="offcanvas-title h5 fw-bold mb-0" id="s13HelpDrawerLabel">Ayuda de <?= e($moduloAyuda['titulo']) ?></h2>
         </div>
         <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Cerrar"></button>

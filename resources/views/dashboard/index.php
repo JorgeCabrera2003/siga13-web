@@ -98,8 +98,8 @@
                     </div>
                     <div class="small fw-semibold text-truncate mb-1"><?= e($puesto['nombre_puesto']) ?></div>
                     <?php if ($ocupado): ?>
-                        <div class="small fw-bold text-primary text-truncate">
-                            <i class="bi bi-car-front-fill me-1"></i><?= e($puesto['placa']) ?> · <?= e(trim($puesto['marca'] . ' ' . $puesto['modelo'])) ?>
+                        <div class="small fw-bold text-truncate">
+                            <i class="bi bi-car-front-fill me-1 s13-muted"></i><?= e($puesto['placa']) ?> · <?= e(trim($puesto['marca'] . ' ' . $puesto['modelo'])) ?>
                         </div>
                     <?php elseif ($esMant): ?>
                         <div class="small text-warning-emphasis"><i class="bi bi-cone-striped me-1"></i>Fuera de servicio</div>

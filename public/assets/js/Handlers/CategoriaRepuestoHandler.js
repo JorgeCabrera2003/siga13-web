@@ -57,7 +57,7 @@ $(() => {
         return `
             <tr data-row-id="${escapeHtml(r.id_categoria)}">
                 <td class="fw-semibold">${escapeHtml(r.nombre_categoria)}</td>
-                <td><span class="badge ${esConsumible ? 's13-badge-warning' : 'bg-primary-subtle text-primary'}">${esConsumible ? 'Material de taller' : 'Repuesto'}</span></td>
+                <td><span class="badge ${esConsumible ? 's13-badge-warning' : 'bg-primary-subtle text-primary-emphasis'}">${esConsumible ? 'Material de taller' : 'Repuesto'}</span></td>
                 <td class="small text-muted">${escapeHtml(r.descripcion || 'Sin nota')}</td>
                 <td><span class="badge ${esActivo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
                 <td class="text-end text-nowrap">

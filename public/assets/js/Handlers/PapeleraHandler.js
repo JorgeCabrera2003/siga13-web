@@ -15,7 +15,7 @@ $(() => {
         const key = `${r.entidad}::${r.id_registro}`;
         return `
             <tr data-row-id="${escapeHtml(key)}">
-                <td><span class="badge bg-primary-subtle text-primary">${escapeHtml(r.modulo_nombre)}</span></td>
+                <td><span class="badge bg-primary-subtle text-primary-emphasis">${escapeHtml(r.modulo_nombre)}</span></td>
                 <td class="fw-semibold">${escapeHtml(r.nombre_elemento)}</td>
                 <td class="small text-muted">${escapeHtml(r.detalle_elemento || '—')}</td>
                 <td class="small">${escapeHtml(r.eliminado_por || 'sistema')}</td>

@@ -33,7 +33,7 @@ $(() => {
                 <tr data-mod-id="${escapeHtml(m.id_modulo)}" data-mod-cod="${escapeHtml(m.codigo_modulo)}">
                     <td>
                         <div class="fw-semibold small">${escapeHtml(m.nombre_modulo)}</div>
-                        ${bloqueado ? '<span class="small text-primary">Protegido en Gerencia</span>' : ''}
+                        ${bloqueado ? '<span class="small s13-muted">Protegido en Gerencia</span>' : ''}
                     </td>
                     <td class="text-center"><input type="checkbox" class="form-check-input js-perm-chk" data-acc="ver" ${checked('puede_ver')} ${disAttr} aria-label="Ver ${escapeHtml(m.nombre_modulo)}"></td>
                     <td class="text-center"><input type="checkbox" class="form-check-input js-perm-chk" data-acc="crear" ${checked('puede_crear')} ${disAttr} aria-label="Registrar en ${escapeHtml(m.nombre_modulo)}"></td>
