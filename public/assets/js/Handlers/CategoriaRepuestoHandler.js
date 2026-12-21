@@ -7,137 +7,120 @@ import {
 } from '../Controllers/CategoriaRepuestoController.js';
 import { validarCampo, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { renderDataTable } from '../Helpers/DataTableHelper.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-    const tbody = document.getElementById('tbodyCategorias');
-    const filtro = document.getElementById('filtroCategoria');
-    const btnNueva = document.getElementById('btnNuevaCategoria');
-    const modalEl = document.getElementById('modalCategoria');
-    const form = document.getElementById('formCategoria');
-    const modalTitulo = document.getElementById('modalCategoriaTitulo');
-    const wrapEstado = document.getElementById('wrapEstado');
+$(() => {
+    const $tabla = $('#tablaCategorias');
+    const $tbody = $('#tbodyCategorias');
+    const $btnNueva = $('#btnNuevaCategoria');
+    const $modalEl = $('#modalCategoria');
+    const $form = $('#formCategoria');
+    const $modalTitulo = $('#modalCategoriaTitulo');
+    const $wrapEstado = $('#wrapEstado');
 
-    const inpId = document.getElementById('id_categoria');
-    const inpNombre = document.getElementById('nombre_categoria');
-    const inpTipo = document.getElementById('tipo');
-    const inpEstado = document.getElementById('estado');
-    const inpDesc = document.getElementById('descripcion');
+    const $inpId = $('#id_categoria');
+    const $inpNombre = $('#nombre_categoria');
+    const $inpTipo = $('#tipo');
+    const $inpEstado = $('#estado');
+    const $inpDesc = $('#descripcion');
 
-    if (!tbody || !modalEl) return;
-    const modal = new bootstrap.Modal(modalEl);
-    let cacheCategorias = [];
+    if (!$tabla.length || !$modalEl.length) return;
+    const modal = new bootstrap.Modal($modalEl[0]);
 
-    inpNombre.addEventListener('input', () => validarCampo(inpNombre, 'nombre_objeto', true));
-    inpDesc.addEventListener('input', () => validarCampo(inpDesc, 'descripcion', false));
+    $inpNombre.on('input', () => validarCampo($inpNombre, 'nombre_objeto', true));
+    $inpDesc.on('input', () => validarCampo($inpDesc, 'descripcion', false));
 
-    function renderTabla(rows) {
-        if (!rows.length) {
-            tbody.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No hay grupos registrados con ese nombre.</td></tr>';
-            return;
-        }
-        tbody.innerHTML = rows.map((r) => `
+    const mapFilaCategoria = (r) => {
+        const esConsumible = r.tipo === 'consumible';
+        const esActivo = Number(r.estado) === 1;
+        return `
             <tr>
                 <td class="fw-semibold">${escapeHtml(r.nombre_categoria)}</td>
-                <td><span class="badge ${r.tipo === 'consumible' ? 'text-bg-warning' : 'text-bg-primary'}">${r.tipo === 'consumible' ? 'Material de taller' : 'Repuesto'}</span></td>
+                <td><span class="badge ${esConsumible ? 'bg-warning-subtle text-warning' : 'bg-primary-subtle text-primary'}">${esConsumible ? 'Material de taller' : 'Repuesto'}</span></td>
                 <td class="small text-muted">${escapeHtml(r.descripcion || 'Sin nota')}</td>
-                <td><span class="badge ${Number(r.estado) === 1 ? 'text-bg-success' : 'text-bg-secondary'}">${Number(r.estado) === 1 ? 'Activo' : 'Desactivado'}</span></td>
+                <td><span class="badge ${esActivo ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-dark'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
                 <td class="text-end text-nowrap">
-                    <button class="btn btn-sm btn-outline-primary me-1 btn-editar" data-id="${escapeHtml(r.id_categoria)}" title="Editar">
-                        <i class="bi bi-pencil"></i>
+                    <button type="button" class="btn btn-sm btn-outline-primary me-1 btn-editar" data-id="${escapeHtml(r.id_categoria)}">
+                        <i class="bi bi-pencil me-1"></i>Editar
                     </button>
-                    <button class="btn btn-sm btn-outline-danger btn-eliminar" data-id="${escapeHtml(r.id_categoria)}" data-nombre="${escapeHtml(r.nombre_categoria)}" title="Eliminar">
-                        <i class="bi bi-trash"></i>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar" data-id="${escapeHtml(r.id_categoria)}" data-nombre="${escapeHtml(r.nombre_categoria)}">
+                        <i class="bi bi-trash me-1"></i>Eliminar
                     </button>
                 </td>
             </tr>
-        `).join('');
-    }
+        `;
+    };
 
     async function cargar() {
         const res = await listarCategorias();
-        if (res.ok) {
-            cacheCategorias = res.data || [];
-            aplicarFiltro();
-        } else {
-            mostrarToast(res.mensaje || 'Error al cargar categorías.', 'error');
-        }
-    }
-
-    function aplicarFiltro() {
-        const q = (filtro?.value || '').trim().toLowerCase();
-        if (!q) {
-            renderTabla(cacheCategorias);
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'Error al cargar los grupos.', 'error');
             return;
         }
-        renderTabla(cacheCategorias.filter((r) =>
-            r.nombre_categoria.toLowerCase().includes(q) ||
-            r.id_categoria.toLowerCase().includes(q) ||
-            r.tipo.toLowerCase().includes(q)
-        ));
+        renderDataTable('#tablaCategorias', res.data || [], mapFilaCategoria, {
+            externalSearchSelector: '#filtroCategoria',
+            emptyMessage: 'Todavía no hay grupos de repuestos registrados.',
+            zeroMessage: 'No se encontraron grupos que coincidan con tu búsqueda.',
+        });
     }
 
-    filtro?.addEventListener('input', aplicarFiltro);
-
-    btnNueva?.addEventListener('click', () => {
-        form.reset();
-        limpiarValidacion(form);
-        inpId.value = '';
-        modalTitulo.textContent = 'Nueva Categoría';
-        wrapEstado.classList.add('d-none');
+    $btnNueva.on('click', () => {
+        $form[0].reset();
+        limpiarValidacion($form);
+        $inpId.val('');
+        $modalTitulo.text('Agregar Grupo');
+        $wrapEstado.addClass('d-none');
         modal.show();
     });
 
-    tbody.addEventListener('click', async (e) => {
-        const btnEd = e.target.closest('.btn-editar');
-        if (btnEd) {
-            const res = await obtenerCategoria(btnEd.dataset.id);
-            if (!res.ok) {
-                mostrarToast(res.mensaje || 'No se pudo cargar la categoría.', 'error');
-                return;
-            }
-            const r = res.data;
-            form.reset();
-            limpiarValidacion(form);
-            inpId.value = r.id_categoria;
-            inpNombre.value = r.nombre_categoria;
-            inpTipo.value = r.tipo;
-            inpEstado.value = String(r.estado);
-            inpDesc.value = r.descripcion || '';
-            modalTitulo.textContent = 'Editar Categoría';
-            wrapEstado.classList.remove('d-none');
-            modal.show();
+    $tbody.on('click', '.btn-editar', async function () {
+        const id = $(this).data('id');
+        const res = await obtenerCategoria(id);
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo cargar el grupo.', 'error');
             return;
         }
-
-        const btnDel = e.target.closest('.btn-eliminar');
-        if (btnDel) {
-            if (!confirm(`¿Eliminar la categoría "${btnDel.dataset.nombre}"?`)) return;
-            const res = await eliminarCategoria(btnDel.dataset.id);
-            mostrarToast(res.mensaje || (res.ok ? 'Eliminada' : 'Error'), res.ok ? 'success' : 'error');
-            if (res.ok) await cargar();
-        }
+        const r = res.data;
+        $form[0].reset();
+        limpiarValidacion($form);
+        $inpId.val(r.id_categoria);
+        $inpNombre.val(r.nombre_categoria);
+        $inpTipo.val(r.tipo);
+        $inpEstado.val(String(r.estado));
+        $inpDesc.val(r.descripcion || '');
+        $modalTitulo.text('Editar Grupo');
+        $wrapEstado.removeClass('d-none');
+        modal.show();
     });
 
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const ok1 = validarCampo(inpNombre, 'nombre_objeto', true);
-        const ok2 = validarCampo(inpTipo, 'tipo_cat', true);
-        const ok3 = validarCampo(inpDesc, 'descripcion', false);
-        if (!ok1 || !ok2 || !ok3) return;
+    $tbody.on('click', '.btn-eliminar', async function () {
+        const id = $(this).data('id');
+        const nombre = $(this).data('nombre');
+        if (!confirm(`¿Seguro que deseas eliminar el grupo "${nombre}"?`)) return;
 
+        const res = await eliminarCategoria(id);
+        mostrarToast(res.mensaje || (res.ok ? 'Grupo eliminado.' : 'No se pudo eliminar.'), res.ok ? 'success' : 'error');
+        if (res.ok) await cargar();
+    });
+
+    $form.on('submit', async (e) => {
+        e.preventDefault();
+        const ok1 = validarCampo($inpNombre, 'nombre_objeto', true);
+        const ok2 = validarCampo($inpDesc, 'descripcion', false);
+        if (!ok1 || !ok2) return;
+
+        const id = String($inpId.val() ?? '').trim();
         const payload = {
-            id_categoria: inpId.value.trim(),
-            nombre_categoria: inpNombre.value.trim(),
-            tipo: inpTipo.value,
-            descripcion: inpDesc.value.trim(),
-            estado: inpEstado.value,
+            nombre_categoria: String($inpNombre.val() ?? '').trim(),
+            tipo: String($inpTipo.val() ?? 'repuesto'),
+            descripcion: String($inpDesc.val() ?? '').trim(),
         };
 
-        const res = payload.id_categoria
-            ? await modificarCategoria(payload)
+        const res = id
+            ? await modificarCategoria({ ...payload, id_categoria: id, estado: String($inpEstado.val() ?? '1') })
             : await registrarCategoria(payload);
 
-        mostrarToast(res.mensaje || (res.ok ? 'Guardado' : 'Error'), res.ok ? 'success' : 'error');
+        mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Error al guardar.'), res.ok ? 'success' : 'error');
         if (res.ok) {
             modal.hide();
             await cargar();

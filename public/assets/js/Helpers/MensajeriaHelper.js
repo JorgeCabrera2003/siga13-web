@@ -1,21 +1,22 @@
 export function mostrarToast(mensaje, tipo = 'success') {
-    const container = document.getElementById('s13ToastContainer');
-    if (!container || typeof bootstrap === 'undefined') {
+    const $container = $('#s13ToastContainer');
+    if (!$container.length || typeof bootstrap === 'undefined') {
         return;
     }
+
     const bgClass = tipo === 'error' ? 'text-bg-danger' : 'text-bg-dark';
-    const toastEl = document.createElement('div');
-    toastEl.className = `toast align-items-center ${bgClass} border-0`;
-    toastEl.setAttribute('role', 'alert');
-    toastEl.innerHTML = `
-        <div class="d-flex">
-            <div class="toast-body">${escapeHtml(mensaje)}</div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+    const $toastEl = $(`
+        <div class="toast align-items-center ${bgClass} border-0" role="alert" aria-live="polite">
+            <div class="d-flex">
+                <div class="toast-body">${escapeHtml(mensaje)}</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
+            </div>
         </div>
-    `;
-    container.appendChild(toastEl);
-    const toast = new bootstrap.Toast(toastEl, { delay: 3200 });
-    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+    `);
+
+    $container.append($toastEl);
+    const toast = new bootstrap.Toast($toastEl[0], { delay: 3200 });
+    $toastEl.on('hidden.bs.toast', () => $toastEl.remove());
     toast.show();
 }
 

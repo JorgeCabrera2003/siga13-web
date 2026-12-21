@@ -1,27 +1,32 @@
-export async function postForm(page, dataObj = {}) {
-    const body = new URLSearchParams();
-    Object.entries(dataObj).forEach(([k, v]) => {
+/**
+ * Helper centralizado de peticiones AJAX con jQuery (DRY / SOLID).
+ */
+export function postForm(page, dataObj = {}) {
+    const payload = {};
+    $.each(dataObj, (k, v) => {
         if (v !== undefined && v !== null) {
-            body.append(k, String(v));
+            payload[k] = v;
         }
     });
 
-    const resp = await fetch(`${window.BASE_URL}?page=${encodeURIComponent(page)}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: body.toString(),
+    return new Promise((resolve) => {
+        $.ajax({
+            url: `${window.BASE_URL}?page=${encodeURIComponent(page)}`,
+            type: 'POST',
+            dataType: 'json',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            data: payload,
+            success: (json) => resolve(json || { ok: true }),
+            error: (xhr) => {
+                const json = xhr.responseJSON || {
+                    ok: false,
+                    mensaje: 'No se pudo completar la operación. Verifica tu conexión.',
+                };
+                if (json.ok !== false) {
+                    json.ok = false;
+                }
+                resolve(json);
+            },
+        });
     });
-
-    const json = await resp.json().catch(() => ({
-        ok: false,
-        mensaje: 'Respuesta inesperada del servidor.',
-    }));
-
-    if (!resp.ok && json.ok !== false) {
-        json.ok = false;
-    }
-    return json;
 }

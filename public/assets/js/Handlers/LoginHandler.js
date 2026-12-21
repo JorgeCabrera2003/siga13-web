@@ -1,59 +1,62 @@
 import { autenticarUsuario } from '../Controllers/LoginController.js';
 import { validarCampo } from '../Helpers/ValidadorHelper.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-    const form = document.getElementById('formLogin');
-    const inpId = document.getElementById('identificador');
-    const inpPass = document.getElementById('password');
-    const btnToggle = document.getElementById('btnTogglePass');
-    const btnLogin = document.getElementById('btnLogin');
-    const btnText = document.getElementById('btnLoginText');
-    const btnSpinner = document.getElementById('btnLoginSpinner');
-    const alertBox = document.getElementById('loginAlert');
+$(() => {
+    const $form = $('#formLogin');
+    const $inpId = $('#identificador');
+    const $inpPass = $('#password');
+    const $btnToggle = $('#btnTogglePass');
+    const $btnLogin = $('#btnLogin');
+    const $btnText = $('#btnLoginText');
+    const $btnSpinner = $('#btnLoginSpinner');
+    const $alertBox = $('#loginAlert');
 
-    if (!form) return;
+    if (!$form.length) return;
 
-    inpId.addEventListener('input', () => validarCampo(inpId, 'usuario', true));
-    inpPass.addEventListener('input', () => validarCampo(inpPass, 'password', true));
+    $inpId.on('input', () => validarCampo($inpId, 'usuario', true));
+    $inpPass.on('input', () => validarCampo($inpPass, 'password', true));
 
-    btnToggle?.addEventListener('click', () => {
-        const isPass = inpPass.type === 'password';
-        inpPass.type = isPass ? 'text' : 'password';
-        btnToggle.setAttribute('aria-pressed', isPass ? 'true' : 'false');
-        btnToggle.innerHTML = isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>';
+    $btnToggle.on('click', () => {
+        const isPass = $inpPass.attr('type') === 'password';
+        $inpPass.attr('type', isPass ? 'text' : 'password');
+        $btnToggle
+            .attr('aria-pressed', isPass ? 'true' : 'false')
+            .html(isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>');
     });
 
-    form.addEventListener('submit', async (e) => {
+    $form.on('submit', async (e) => {
         e.preventDefault();
-        alertBox.classList.add('d-none');
+        $alertBox.addClass('d-none');
 
-        const ok1 = validarCampo(inpId, 'usuario', true);
-        const ok2 = validarCampo(inpPass, 'password', true);
+        const ok1 = validarCampo($inpId, 'usuario', true);
+        const ok2 = validarCampo($inpPass, 'password', true);
         if (!ok1 || !ok2) {
             return;
         }
 
-        btnLogin.disabled = true;
-        btnText.textContent = 'Verificando...';
-        btnSpinner.classList.remove('d-none');
+        $btnLogin.prop('disabled', true);
+        $btnText.text('Verificando...');
+        $btnSpinner.removeClass('d-none');
 
         try {
-            const res = await autenticarUsuario(inpId.value.trim(), inpPass.value);
+            const res = await autenticarUsuario(String($inpId.val()).trim(), String($inpPass.val()));
             if (res.ok) {
                 window.location.href = res.redirect || `${window.BASE_URL}?page=Dashboard`;
                 return;
             }
-            alertBox.className = 'alert alert-danger py-2 small';
-            alertBox.textContent = res.mensaje || 'Error al iniciar sesión.';
-            alertBox.classList.remove('d-none');
+            $alertBox
+                .attr('class', 'alert alert-danger py-2 small')
+                .text(res.mensaje || 'El usuario o la clave no coinciden. Verifica e intenta de nuevo.')
+                .removeClass('d-none');
         } catch {
-            alertBox.className = 'alert alert-danger py-2 small';
-            alertBox.textContent = 'No se pudo conectar con el servidor.';
-            alertBox.classList.remove('d-none');
+            $alertBox
+                .attr('class', 'alert alert-danger py-2 small')
+                .text('No se pudo conectar con el servidor.')
+                .removeClass('d-none');
         } finally {
-            btnLogin.disabled = false;
-            btnText.textContent = 'Entrar al Sistema';
-            btnSpinner.classList.add('d-none');
+            $btnLogin.prop('disabled', false);
+            $btnText.text('Entrar al Sistema');
+            $btnSpinner.addClass('d-none');
         }
     });
 });

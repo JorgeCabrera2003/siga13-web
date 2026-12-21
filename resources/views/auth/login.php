@@ -20,10 +20,34 @@
                 <i class="bi bi-wrench-adjustable-circle-fill"></i>
                 <span>Gestión Automotriz</span>
             </div>
-            <h1 class="s13-showcase-title mb-3">SIGA13</h1>
-            <p class="text-white-50 fs-6 lh-base mb-0" style="max-width: 380px;">
+            <h1 class="s13-showcase-title mb-2">SIGA13</h1>
+            <p class="text-white-50 fs-6 lh-base mb-0" style="max-width: 390px;">
                 Control operativo unificado para recepción de vehículos y diagnóstico técnico.
             </p>
+
+            <div class="s13-feature-list">
+                <div class="s13-feature-item">
+                    <span class="s13-feature-icon"><i class="bi bi-car-front-fill"></i></span>
+                    <div>
+                        <div class="fw-semibold small">Recepción y Diagnóstico</div>
+                        <div class="small text-white-50">Ingreso rápido de vehículos y seguimiento por bahía.</div>
+                    </div>
+                </div>
+                <div class="s13-feature-item">
+                    <span class="s13-feature-icon"><i class="bi bi-box-seam-fill"></i></span>
+                    <div>
+                        <div class="fw-semibold small">Repuestos y Materiales</div>
+                        <div class="small text-white-50">Control organizado de existencias y precios USD / Bs.</div>
+                    </div>
+                </div>
+                <div class="s13-feature-item">
+                    <span class="s13-feature-icon"><i class="bi bi-clipboard2-check-fill"></i></span>
+                    <div>
+                        <div class="fw-semibold small">Órdenes y Cobros Claros</div>
+                        <div class="small text-white-50">Presupuestos, mano de obra y entregas sin confusiones.</div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <div class="s13-showcase-inner d-flex flex-wrap justify-content-between align-items-center gap-2 small text-white-50 pt-3 border-top border-white border-opacity-10">
@@ -117,6 +141,7 @@
 </div>
 
 <script>window.BASE_URL = <?= json_encode(BASE_URL, JSON_UNESCAPED_SLASHES) ?>;</script>
+<script src="<?= assetUrl('vendor/jquery/jquery.min.js') ?>"></script>
 <script src="<?= assetUrl('vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
 <script type="module" src="<?= assetUrl('js/Handlers/LoginHandler.js') ?>"></script>
 </body>

@@ -11,9 +11,9 @@
         'btnNuevoTexto'     => 'Agregar Nuevo Grupo',
     ]); ?>
 
-    <div class="card-body p-0">
+    <div class="card-body p-3">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="tablaCategorias">
+            <table class="table table-hover align-middle mb-0 w-100" id="tablaCategorias">
                 <thead class="table-light">
                     <tr>
                         <th>Nombre del Grupo</th>

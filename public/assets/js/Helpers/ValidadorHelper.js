@@ -7,13 +7,15 @@ export const REGEX = {
 };
 
 export function validarCampo(inputEl, patronKey, requerido = true) {
-    if (!inputEl) return false;
-    const val = inputEl.value.trim();
-    inputEl.classList.remove('is-valid', 'is-invalid');
+    const $el = $(inputEl);
+    if (!$el.length) return false;
+
+    const val = String($el.val() ?? '').trim();
+    $el.removeClass('is-valid is-invalid');
 
     if (val === '') {
         if (requerido) {
-            inputEl.classList.add('is-invalid');
+            $el.addClass('is-invalid');
             return false;
         }
         return true;
@@ -21,13 +23,10 @@ export function validarCampo(inputEl, patronKey, requerido = true) {
 
     const rx = REGEX[patronKey];
     const ok = rx ? rx.test(val) : true;
-    inputEl.classList.add(ok ? 'is-valid' : 'is-invalid');
+    $el.addClass(ok ? 'is-valid' : 'is-invalid');
     return ok;
 }
 
 export function limpiarValidacion(formEl) {
-    if (!formEl) return;
-    formEl.querySelectorAll('.is-valid, .is-invalid').forEach((el) => {
-        el.classList.remove('is-valid', 'is-invalid');
-    });
+    $(formEl).find('.is-valid, .is-invalid').removeClass('is-valid is-invalid');
 }

@@ -13,5 +13,6 @@
     <link rel="apple-touch-icon" href="<?= assetUrl('img/logo-auto2013.png') ?>">
     <link rel="stylesheet" href="<?= assetUrl('vendor/bootstrap/css/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= assetUrl('vendor/bootstrap-icons/bootstrap-icons.css') ?>">
+    <link rel="stylesheet" href="<?= assetUrl('vendor/datatables/dataTables.bootstrap5.min.css') ?>">
     <link rel="stylesheet" href="<?= assetUrl('css/siga13.css') ?>">
 </head>

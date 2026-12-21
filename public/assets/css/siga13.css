@@ -131,6 +131,40 @@ body {
   line-height: 1.15;
 }
 
+.s13-feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 2rem;
+}
+
+.s13-feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.9rem 1rem;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+}
+
+.s13-feature-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--s13-orange) 22%, transparent);
+  color: #FFB07A;
+  font-size: 1.1rem;
+}
+
+/* DataTables ajuste limpio con Bootstrap 5 */
+div.dt-container .dt-paging .pagination { margin-bottom: 0; }
+div.dt-container .row { align-items: center; }
+
 .s13-login-form-pane {
   background:
     radial-gradient(circle at 90% 10%, var(--s13-royal-soft), transparent 45%),
