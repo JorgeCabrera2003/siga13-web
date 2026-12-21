@@ -1,6 +1,7 @@
 /**
  * Helper reutilizable para DataTables.net v2 + Bootstrap 5 + jQuery.
- * Incluye skeleton visual mientras carga, paginación y filtrado global instantáneo.
+ * Soporta skeleton inicial, paginación, filtrado instantáneo y mutaciones incrementales
+ * (agregar/actualizar/quitar filas sin recargar toda la tabla).
  */
 export function showTableSkeleton(tableSelector, colCount = 5, rowCount = 4) {
     const $table = $(tableSelector);
@@ -83,4 +84,45 @@ export function renderDataTable(tableSelector, rows, rowRenderer, options = {}) 
     }
 
     return dt;
+}
+
+/**
+ * Actualiza o inserta UNA sola fila en DataTables sin recargar ni destruir la tabla.
+ */
+export function upsertDataTableRow(tableSelector, rowId, rowObj, rowRenderer) {
+    const $table = $(tableSelector);
+    if (!$table.length || !$.fn.DataTable.isDataTable($table)) return false;
+
+    const dt = $table.DataTable();
+    const $newTr = $(rowRenderer(rowObj));
+    const $existingTr = $table.find(`tbody tr[data-row-id="${CSS.escape(String(rowId))}"]`);
+
+    if ($existingTr.length) {
+        const cellHtmls = $newTr.children('td').map((_, td) => $(td).html()).get();
+        dt.row($existingTr[0]).data(cellHtmls).draw(false);
+        $table.find(`tbody tr[data-row-id="${CSS.escape(String(rowId))}"]`).addClass('s13-row-highlight');
+    } else {
+        const addedNode = dt.row.add($newTr[0]).draw(false).node();
+        if (addedNode) {
+            $(addedNode).addClass('s13-row-highlight');
+        }
+    }
+    return true;
+}
+
+/**
+ * Elimina suavemente UNA sola fila en DataTables manteniendo página y búsqueda actuales.
+ */
+export function removeDataTableRow(tableSelector, rowId) {
+    const $table = $(tableSelector);
+    if (!$table.length || !$.fn.DataTable.isDataTable($table)) return false;
+
+    const dt = $table.DataTable();
+    const $tr = $table.find(`tbody tr[data-row-id="${CSS.escape(String(rowId))}"]`);
+    if (!$tr.length) return false;
+
+    $tr.fadeOut(180, () => {
+        dt.row($tr[0]).remove().draw(false);
+    });
+    return true;
 }

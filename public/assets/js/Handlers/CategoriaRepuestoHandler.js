@@ -7,7 +7,12 @@ import {
 } from '../Controllers/CategoriaRepuestoController.js';
 import { validarCampo, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
-import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
+import {
+    renderDataTable,
+    showTableSkeleton,
+    upsertDataTableRow,
+    removeDataTableRow,
+} from '../Helpers/DataTableHelper.js';
 
 $(() => {
     const $tabla = $('#tablaCategorias');
@@ -16,7 +21,9 @@ $(() => {
     const $modalEl = $('#modalCategoria');
     const $form = $('#formCategoria');
     const $modalTitulo = $('#modalCategoriaTitulo');
+    const $wrapTipo = $('#wrapTipo');
     const $wrapEstado = $('#wrapEstado');
+    const $btnGuardar = $('#btnGuardarCategoria');
 
     const $inpId = $('#id_categoria');
     const $inpNombre = $('#nombre_categoria');
@@ -30,28 +37,42 @@ $(() => {
     $inpNombre.on('input', () => validarCampo($inpNombre, 'nombre_objeto', true));
     $inpDesc.on('input', () => validarCampo($inpDesc, 'descripcion', false));
 
+    function ajustarDistribucionModal(esEdicion) {
+        $wrapTipo
+            .toggleClass('col-12', !esEdicion)
+            .toggleClass('col-12 col-sm-7', esEdicion);
+        $wrapEstado.toggleClass('d-none', !esEdicion);
+        $modalTitulo.text(esEdicion ? 'Editar Grupo' : 'Agregar Grupo');
+        $btnGuardar.find('.s13-btn-label').text(esEdicion ? 'Guardar Cambios' : 'Guardar Grupo');
+    }
+
+    function toggleBotonGuardando(cargando) {
+        $btnGuardar.prop('disabled', cargando);
+        $btnGuardar.find('.s13-btn-spinner').toggleClass('d-none', !cargando);
+    }
+
     const mapFilaCategoria = (r) => {
         const esConsumible = r.tipo === 'consumible';
         const esActivo = Number(r.estado) === 1;
         return `
-            <tr>
+            <tr data-row-id="${escapeHtml(r.id_categoria)}">
                 <td class="fw-semibold">${escapeHtml(r.nombre_categoria)}</td>
-                <td><span class="badge ${esConsumible ? 'bg-warning-subtle text-warning' : 'bg-primary-subtle text-primary'}">${esConsumible ? 'Material de taller' : 'Repuesto'}</span></td>
+                <td><span class="badge ${esConsumible ? 's13-badge-warning' : 'bg-primary-subtle text-primary'}">${esConsumible ? 'Material de taller' : 'Repuesto'}</span></td>
                 <td class="small text-muted">${escapeHtml(r.descripcion || 'Sin nota')}</td>
-                <td><span class="badge ${esActivo ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-dark'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
+                <td><span class="badge ${esActivo ? 's13-badge-success' : 'bg-secondary-subtle text-dark'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
                 <td class="text-end text-nowrap">
                     <button type="button" class="btn btn-sm btn-outline-primary me-1 btn-editar" data-id="${escapeHtml(r.id_categoria)}">
                         <i class="bi bi-pencil me-1"></i>Editar
                     </button>
                     <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar" data-id="${escapeHtml(r.id_categoria)}" data-nombre="${escapeHtml(r.nombre_categoria)}">
-                        <i class="bi bi-trash me-1"></i>Eliminar
+                        <i class="bi bi-trash3 me-1"></i>Eliminar
                     </button>
                 </td>
             </tr>
         `;
     };
 
-    async function cargar() {
+    async function cargarInicial() {
         showTableSkeleton('#tablaCategorias', 5, 4);
         const res = await listarCategorias();
         if (!res.ok) {
@@ -69,8 +90,7 @@ $(() => {
         $form[0].reset();
         limpiarValidacion($form);
         $inpId.val('');
-        $modalTitulo.text('Agregar Grupo');
-        $wrapEstado.addClass('d-none');
+        ajustarDistribucionModal(false);
         modal.show();
     });
 
@@ -89,25 +109,26 @@ $(() => {
         $inpTipo.val(r.tipo);
         $inpEstado.val(String(r.estado));
         $inpDesc.val(r.descripcion || '');
-        $modalTitulo.text('Editar Grupo');
-        $wrapEstado.removeClass('d-none');
+        ajustarDistribucionModal(true);
         modal.show();
     });
 
     $tbody.on('click', '.btn-eliminar', async function () {
-        const id = $(this).data('id');
-        const nombre = $(this).data('nombre');
+        const id = String($(this).data('id'));
+        const nombre = String($(this).data('nombre'));
         const confirmado = await confirmarAccion(
-            `¿Eliminar el grupo "${nombre}"?`,
-            'Esta acción quitará el grupo de la lista si no tiene repuestos asociados.',
-            'Sí, eliminar',
+            `¿Enviar "${nombre}" a la papelera?`,
+            'Dejará de aparecer en esta lista, pero podrás recuperarlo desde Papelera de Reciclaje.',
+            'Sí, enviar a papelera',
             'warning'
         );
         if (!confirmado) return;
 
         const res = await eliminarCategoria(id);
-        mostrarToast(res.mensaje || (res.ok ? 'Grupo eliminado.' : 'No se pudo eliminar.'), res.ok ? 'success' : 'error');
-        if (res.ok) await cargar();
+        mostrarToast(res.mensaje || (res.ok ? 'Enviado a papelera.' : 'No se pudo eliminar.'), res.ok ? 'success' : 'error');
+        if (res.ok) {
+            removeDataTableRow('#tablaCategorias', id);
+        }
     });
 
     $form.on('submit', async (e) => {
@@ -123,16 +144,21 @@ $(() => {
             descripcion: String($inpDesc.val() ?? '').trim(),
         };
 
-        const res = id
-            ? await modificarCategoria({ ...payload, id_categoria: id, estado: String($inpEstado.val() ?? '1') })
-            : await registrarCategoria(payload);
+        toggleBotonGuardando(true);
+        try {
+            const res = id
+                ? await modificarCategoria({ ...payload, id_categoria: id, estado: String($inpEstado.val() ?? '1') })
+                : await registrarCategoria(payload);
 
-        mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Error al guardar.'), res.ok ? 'success' : 'error');
-        if (res.ok) {
-            modal.hide();
-            await cargar();
+            mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Error al guardar.'), res.ok ? 'success' : 'error');
+            if (res.ok && res.data) {
+                modal.hide();
+                upsertDataTableRow('#tablaCategorias', res.data.id_categoria, res.data, mapFilaCategoria);
+            }
+        } finally {
+            toggleBotonGuardando(false);
         }
     });
 
-    cargar();
+    cargarInicial();
 });

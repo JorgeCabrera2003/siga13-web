@@ -293,6 +293,39 @@ body {
   color: #FFFFFF;
 }
 
+.s13-btn-secondary {
+  min-height: var(--s13-control-min-h);
+  padding: 0.65rem 1.15rem;
+  border-radius: 10px;
+  font-weight: 600;
+  background-color: var(--s13-subtle);
+  border: 1px solid var(--s13-border);
+  color: var(--s13-charcoal);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s13-space-xs);
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+}
+.s13-btn-secondary:hover {
+  background-color: var(--s13-border);
+  color: var(--s13-charcoal);
+}
+.s13-btn-secondary:active { transform: scale(0.98); }
+
+.form-select {
+  padding-right: 2.25rem;
+  text-overflow: ellipsis;
+}
+
+@keyframes s13RowFlash {
+  0% { background-color: var(--s13-royal-soft); }
+  100% { background-color: transparent; }
+}
+.s13-row-highlight > * {
+  animation: s13RowFlash 900ms var(--s13-ease) 1;
+}
+
 .form-control:not(.form-control-sm),
 .form-select:not(.form-select-sm) {
   min-height: var(--s13-control-min-h);

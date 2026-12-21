@@ -135,6 +135,24 @@ return [
                 ],
             ],
         ],
+        'Papelera' => [
+            'titulo'    => 'Papelera de Reciclaje',
+            'icono'     => 'bi-trash3',
+            'resumen'   => 'Recupera elementos que fueron eliminados por error o bórralos definitivamente si no tienen historial.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a la Papelera',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Busca por nombre o módulo y pulsa Restaurar para devolver cualquier registro a su lista original.',
+                    'tour_page'     => 'Papelera',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
     ],
 
     'general' => [

@@ -88,6 +88,7 @@ const SIMULACIONES_MODULO = {
                 formSelector: '#formCategoria',
                 onCleanup: () => {
                     $('#id_categoria').val('');
+                    $('#wrapTipo').removeClass('col-sm-7').addClass('col-12');
                     $('#wrapEstado').addClass('d-none');
                     $('#modalCategoriaTitulo').text('Agregar Grupo');
                 },
@@ -111,6 +112,7 @@ const SIMULACIONES_MODULO = {
                         onHighlightStarted: () => {
                             openModalAndFill(() => {
                                 $('#modalCategoriaTitulo').text('Agregar Grupo (Ejemplo)');
+                                $('#wrapTipo').removeClass('col-sm-7').addClass('col-12');
                                 $('#wrapEstado').addClass('d-none');
                                 $('#nombre_categoria').val('Bujías y Encendido').trigger('input');
                             });
@@ -159,6 +161,7 @@ const SIMULACIONES_MODULO = {
                 formSelector: '#formCategoria',
                 onCleanup: () => {
                     $('#id_categoria').val('');
+                    $('#wrapTipo').removeClass('col-sm-7').addClass('col-12');
                     $('#wrapEstado').addClass('d-none');
                     $('#modalCategoriaTitulo').text('Agregar Grupo');
                 },
@@ -182,6 +185,7 @@ const SIMULACIONES_MODULO = {
                         onHighlightStarted: () => {
                             openModalAndFill(() => {
                                 $('#modalCategoriaTitulo').text('Editar Grupo (Ejemplo)');
+                                $('#wrapTipo').removeClass('col-12').addClass('col-12 col-sm-7');
                                 $('#wrapEstado').removeClass('d-none');
                                 $('#nombre_categoria').val('Frenos, Pastillas y Discos').trigger('input');
                                 $('#tipo').val('repuesto');
@@ -359,6 +363,19 @@ function getSteps(page, mode) {
             {
                 element: '#notifPageList',
                 popover: { title: 'Lista de avisos', description: 'Las notificaciones nuevas aparecen resaltadas al inicio; puedes marcarlas una por una.', side: 'top' },
+            },
+        ];
+    }
+
+    if (page === 'Papelera') {
+        return [
+            {
+                element: '#filtroPapelera',
+                popover: { title: 'Buscar en papelera', description: 'Escribe el nombre o módulo del elemento eliminado que deseas encontrar.', side: 'bottom' },
+            },
+            {
+                element: '#tablaPapelera',
+                popover: { title: 'Restaurar o borrar definitivo', description: 'Pulsa Restaurar para devolver un elemento a su lista original o Borrar si deseas eliminarlo definitivamente.', side: 'top' },
             },
         ];
     }

@@ -80,6 +80,7 @@ return [
         'icono' => 'bi-shield-lock',
         'items' => [
             ['nombre' => 'Bitácora y Auditoría', 'ruta' => '#', 'icono' => 'bi-journal-check', 'permiso' => 'SEGU', 'activo' => false],
+            ['nombre' => 'Papelera de Reciclaje', 'ruta' => 'Papelera', 'icono' => 'bi-trash3', 'permiso' => 'PAPE', 'activo' => true],
             ['nombre' => 'Roles y Permisos', 'ruta' => '#', 'icono' => 'bi-person-lock', 'permiso' => 'SEGU', 'activo' => false],
             ['nombre' => 'Usuarios del Sistema', 'ruta' => '#', 'icono' => 'bi-person-gear', 'permiso' => 'SEGU', 'activo' => false],
         ],

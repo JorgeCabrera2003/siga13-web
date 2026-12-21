@@ -23,7 +23,7 @@ export function mostrarToast(mensaje, tipo = 'success') {
         toast: true,
         position: 'top-end',
         showConfirmButton: false,
-        timer: 3200,
+        timer: 2400,
         timerProgressBar: true,
         background: palette.background,
         color: palette.color,

@@ -1,11 +1,11 @@
 <?php renderBlock('layouts/app_top', ['activePage' => $activePage ?? 'CategoriaRepuesto', 'pageTitle' => $pageTitle ?? 'Grupos de Repuestos']); ?>
 
-<section aria-label="Categorías de repuestos y materiales" class="card border-0 shadow-sm">
+<section aria-label="Categorías de repuestos y materiales" class="card border-0 shadow-sm s13-fade-in">
     <?php renderBlock('partials/crud_card_header', [
         'titulo'            => 'Grupos de Repuestos y Materiales',
         'subtitulo'         => 'Organiza tus piezas y materiales para encontrarlos rápido en el mostrador y el taller.',
         'filtroId'          => 'filtroCategoria',
-        'filtroPlaceholder' => 'Buscar por nombre...',
+        'filtroPlaceholder' => 'Buscar por nombre, tipo o nota...',
         'puedeCrear'        => tienePermiso('CATR', 'puede_crear'),
         'btnNuevoId'        => 'btnNuevaCategoria',
         'btnNuevoTexto'     => 'Agregar Nuevo Grupo',
@@ -14,7 +14,7 @@
     <div class="card-body p-3">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="tablaCategorias">
-                <thead class="table-light">
+                <thead>
                     <tr>
                         <th>Nombre del Grupo</th>
                         <th>¿Qué es?</th>
@@ -31,9 +31,9 @@
     </div>
 </section>
 
-<!-- Modal sencillo y claro para crear o editar -->
+<!-- Modal adaptativo para agregar o editar grupo -->
 <div class="modal fade" id="modalCategoria" tabindex="-1" aria-labelledby="modalCategoriaTitulo" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 560px;">
         <form id="formCategoria" class="modal-content" novalidate>
             <?php renderBlock('partials/modal_header', [
                 'idTitulo' => 'modalCategoriaTitulo',
@@ -50,14 +50,14 @@
                 </div>
 
                 <div class="row g-3 mb-3">
-                    <div class="col-md-6">
+                    <div class="col-12" id="wrapTipo">
                         <label for="tipo" class="form-label fw-semibold small">¿Qué tipo de artículo agrupa? *</label>
                         <select class="form-select" id="tipo" name="tipo" required>
-                            <option value="repuesto">Repuesto (para vender o instalar)</option>
-                            <option value="consumible">Material de uso en taller (ej. silicón, grasa)</option>
+                            <option value="repuesto">Repuesto (para venta o instalación)</option>
+                            <option value="consumible">Material de taller (silicón, grasa, teipe)</option>
                         </select>
                     </div>
-                    <div class="col-md-6 d-none" id="wrapEstado">
+                    <div class="col-12 col-sm-5 d-none" id="wrapEstado">
                         <label for="estado" class="form-label fw-semibold small">¿Sigue en uso?</label>
                         <select class="form-select" id="estado" name="estado">
                             <option value="1">Sí, activo</option>
@@ -66,7 +66,7 @@
                     </div>
                 </div>
 
-                <div class="mb-2">
+                <div class="mb-1">
                     <label for="descripcion" class="form-label fw-semibold small">Nota corta (opcional)</label>
                     <textarea class="form-control" id="descripcion" name="descripcion" rows="2"
                               placeholder="Ej. Pastillas, discos, bombas y ligas de freno" maxlength="180"></textarea>
@@ -75,7 +75,7 @@
             </div>
             <?php renderBlock('partials/modal_footer', [
                 'btnGuardarId' => 'btnGuardarCategoria',
-                'textoGuardar' => 'Guardar',
+                'textoGuardar' => 'Guardar Grupo',
             ]); ?>
         </form>
     </div>
