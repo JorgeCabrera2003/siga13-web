@@ -32,10 +32,30 @@
   --s13-space-lg: 1.5rem;      /* 24px: padding interno de tarjetas y modales */
   --s13-space-xl: 2rem;        /* 32px: separación entre secciones */
   --s13-space-2xl: 2.75rem;    /* 44px: aire amplio en paneles principales */
-  --s13-control-min-h: 44px;   /* Altura mínima cómoda para clics y tacto */
+  --s13-control-min-h: 44px;   /* Altura mínima cómoda en escritorio */
+  --s13-touch-min-h: 48px;     /* Altura mínima táctil en taller/móvil (48x48px) */
   --s13-control-sm-h: 36px;    /* Altura para controles compactos de tabla */
   --s13-radius-md: 12px;
   --s13-radius-lg: 18px;
+}
+
+.s13-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  background: var(--s13-navy-deep);
+  color: #FFFFFF;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0 0 8px 0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.s13-skip-link:focus { left: 0; }
+
+@media (max-width: 991.98px), (pointer: coarse) {
+  :root { --s13-control-min-h: var(--s13-touch-min-h); }
 }
 
 body {

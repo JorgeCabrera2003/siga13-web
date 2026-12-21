@@ -8,6 +8,7 @@ $currentPage = $activePage ?? 'Dashboard';
 <html lang="es">
 <?php renderBlock('partials/head', ['pageTitle' => ($pageTitle ?? 'SIGA13') . ' — Auto 2013 C.A.']); ?>
 <body>
+<a href="#mainContent" class="s13-skip-link">Saltar al contenido principal</a>
 <div class="s13-app-wrapper">
     <aside class="s13-sidebar p-3">
         <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom border-white border-opacity-10">
@@ -80,4 +81,4 @@ $currentPage = $activePage ?? 'Dashboard';
             </div>
         </header>
 
-        <main class="p-4 flex-grow-1">
+        <main id="mainContent" class="p-4 flex-grow-1">
