@@ -66,11 +66,12 @@ function simularCategoriaRegistrar() {
                 side: 'bottom',
             },
             onHighlightStarted: () => {
-                modal.show();
-                setTimeout(() => {
+                $modalEl.one('shown.bs.modal', () => {
                     $('#modalCategoriaTitulo').text('Agregar Grupo (Simulación)');
                     $('#nombre_categoria').val('Bujías y Encendido').trigger('input');
-                }, 220);
+                    d.refresh();
+                });
+                modal.show();
             },
         },
         {

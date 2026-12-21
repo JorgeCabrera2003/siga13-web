@@ -110,6 +110,7 @@ function renderView(string $vista, array $data = [], int $status = 200): never
     }
 
     http_response_code($status);
+    $GLOBALS['__s13_view_context'] = $data;
     if ($data !== []) {
         extract($data, EXTR_SKIP);
     }
@@ -120,6 +121,7 @@ function renderView(string $vista, array $data = [], int $status = 200): never
 
 /**
  * Renderiza un bloque o parcial reutilizable de resources/views/ sin detener la ejecución.
+ * Hereda el contexto compartido de renderView() salvo que se sobrescriba en $data.
  * Ejemplo: renderBlock('partials/crud_card_header', ['titulo' => '...', 'puedeCrear' => true]);
  */
 function renderBlock(string $bloque, array $data = []): void
@@ -132,8 +134,10 @@ function renderBlock(string $bloque, array $data = []): void
         return;
     }
 
-    if ($data !== []) {
-        extract($data, EXTR_SKIP);
+    $shared = is_array($GLOBALS['__s13_view_context'] ?? null) ? $GLOBALS['__s13_view_context'] : [];
+    $merged = array_merge($shared, $data);
+    if ($merged !== []) {
+        extract($merged, EXTR_SKIP);
     }
 
     require $ruta;
