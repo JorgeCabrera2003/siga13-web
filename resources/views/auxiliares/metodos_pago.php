@@ -43,32 +43,44 @@
                 <div class="row g-3">
                     <div class="col-12">
                         <label for="mpag_nombre" class="form-label fw-semibold small">Nombre de la forma de cobro <span class="s13-req">*</span></label>
-                        <input type="text" id="mpag_nombre" name="nombre" class="form-control" maxlength="60"
-                               placeholder="Ej. Pago Móvil, Zelle, Binance, Cashea" required>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-credit-card" aria-hidden="true"></i></span>
+                            <input type="text" id="mpag_nombre" name="nombre" class="form-control" maxlength="60"
+                                   placeholder="Ej. Pago Móvil, Zelle, Binance, Cashea" required>
+                        </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
                         <label for="mpag_moneda" class="form-label fw-semibold small">Moneda principal <span class="s13-req">*</span></label>
-                        <select id="mpag_moneda" name="moneda_base" class="form-select" required>
-                            <option value="USD">Dólares / Divisas (USD)</option>
-                            <option value="BS">Bolívares (Bs)</option>
-                        </select>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+                            <select id="mpag_moneda" name="moneda_base" class="form-select" required>
+                                <option value="USD">Dólares / Divisas (USD)</option>
+                                <option value="BS">Bolívares (Bs)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
                         <label for="mpag_credito" class="form-label fw-semibold small">¿Es pago en cuotas?</label>
-                        <select id="mpag_credito" name="es_credito_cuotas" class="form-select">
-                            <option value="0">Pago de contado</option>
-                            <option value="1">Financiado en cuotas (ej. Cashea)</option>
-                        </select>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-calendar2-week" aria-hidden="true"></i></span>
+                            <select id="mpag_credito" name="es_credito_cuotas" class="form-select">
+                                <option value="0">Pago de contado</option>
+                                <option value="1">Financiado en cuotas (ej. Cashea)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="col-12 d-none" id="wrapMpagEstado">
                         <label for="mpag_estado" class="form-label fw-semibold small">¿Activo en caja?</label>
-                        <select id="mpag_estado" name="estado" class="form-select">
-                            <option value="1">Sí, disponible para cobrar</option>
-                            <option value="0">No, desactivado temporalmente</option>
-                        </select>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-toggle-on" aria-hidden="true"></i></span>
+                            <select id="mpag_estado" name="estado" class="form-select">
+                                <option value="1">Sí, disponible para cobrar</option>
+                                <option value="0">No, desactivado temporalmente</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -113,7 +113,10 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 
                         <div class="mt-2">
                             <label for="gal_foto" class="form-label fw-semibold small mb-1" id="lbl_gal_foto">Archivo de imagen <span class="s13-req">*</span></label>
-                            <input type="file" id="gal_foto" name="foto" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
+                            <div class="input-group input-group-sm has-validation">
+                                <span class="input-group-text"><i class="bi bi-image" aria-hidden="true"></i></span>
+                                <input type="file" id="gal_foto" name="foto" class="form-control" accept="image/jpeg,image/png,image/webp">
+                            </div>
                             <div class="form-text small">Máximo 5 MB. Se optimiza automáticamente al guardar.</div>
                         </div>
 
@@ -137,22 +140,31 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                         <div class="row g-3">
                             <div class="col-12">
                                 <label for="gal_titulo" class="form-label fw-semibold">Título descriptivo <span class="s13-req">*</span></label>
-                                <input type="text" id="gal_titulo" name="titulo" class="form-control" maxlength="100" required placeholder="Se completa automático al elegir la foto">
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text"><i class="bi bi-type" aria-hidden="true"></i></span>
+                                    <input type="text" id="gal_titulo" name="titulo" class="form-control" maxlength="100" required placeholder="Se completa automático al elegir la foto">
+                                </div>
                             </div>
                             <div class="col-12">
                                 <label for="gal_categoria" class="form-label fw-semibold">¿A qué carpeta pertenece? <span class="s13-req">*</span></label>
-                                <select id="gal_categoria" name="categoria_media" class="form-select" required>
-                                    <option value="general">General</option>
-                                    <option value="vehiculo">Carros (Recepción / Daños)</option>
-                                    <option value="repuesto">Repuestos (Catálogo)</option>
-                                    <option value="empleado">Empleados (Foto de ficha)</option>
-                                    <option value="usuario">Usuarios (Foto de acceso)</option>
-                                    <option value="branding">Marca / Logos del Taller</option>
-                                </select>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text"><i class="bi bi-folder2-open" aria-hidden="true"></i></span>
+                                    <select id="gal_categoria" name="categoria_media" class="form-select" required>
+                                        <option value="general">General</option>
+                                        <option value="vehiculo">Carros (Recepción / Daños)</option>
+                                        <option value="repuesto">Repuestos (Catálogo)</option>
+                                        <option value="empleado">Empleados (Foto de ficha)</option>
+                                        <option value="usuario">Usuarios (Foto de acceso)</option>
+                                        <option value="branding">Marca / Logos del Taller</option>
+                                    </select>
+                                </div>
                             </div>
                             <div class="col-12">
                                 <label for="gal_descripcion" class="form-label fw-semibold">Nota o detalle (automático si lo dejas vacío)</label>
-                                <textarea id="gal_descripcion" name="descripcion" class="form-control" rows="4" maxlength="200" placeholder="Se completa automático con las dimensiones y peso"></textarea>
+                                <div class="input-group s13-input-group-top">
+                                    <span class="input-group-text"><i class="bi bi-card-text" aria-hidden="true"></i></span>
+                                    <textarea id="gal_descripcion" name="descripcion" class="form-control" rows="4" maxlength="200" placeholder="Se completa automático con las dimensiones y peso"></textarea>
+                                </div>
                             </div>
                         </div>
                     </div>

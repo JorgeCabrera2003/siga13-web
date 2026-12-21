@@ -190,23 +190,35 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                     <div class="row g-3 mb-3">
                         <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold small text-muted">Cédula (solo lectura)</label>
-                            <input type="text" class="form-control" value="<?= e($perfil['cedula'] ?? '') ?>" disabled readonly>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                                <input type="text" class="form-control" value="<?= e($perfil['cedula'] ?? '') ?>" disabled readonly>
+                            </div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label class="form-label fw-semibold small text-muted">Usuario (solo lectura)</label>
-                            <input type="text" class="form-control" value="@<?= e($perfil['username'] ?? '') ?>" disabled readonly>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-at" aria-hidden="true"></i></span>
+                                <input type="text" class="form-control" value="@<?= e($perfil['username'] ?? '') ?>" disabled readonly>
+                            </div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="perfil_nombre" class="form-label fw-semibold small">Nombre completo <span class="s13-req">*</span></label>
-                            <input type="text" class="form-control" id="perfil_nombre" name="nombre_completo"
-                                   value="<?= e($perfil['nombre_completo'] ?? '') ?>" maxlength="80" required>
-                            <div class="invalid-feedback">Escribe un nombre válido (3 a 80 caracteres).</div>
+                            <div class="input-group has-validation">
+                                <span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span>
+                                <input type="text" class="form-control" id="perfil_nombre" name="nombre_completo"
+                                       value="<?= e($perfil['nombre_completo'] ?? '') ?>" maxlength="80" required>
+                                <div class="invalid-feedback">Escribe un nombre válido (3 a 80 caracteres).</div>
+                            </div>
                         </div>
                         <div class="col-12 col-md-6">
                             <label for="perfil_correo" class="form-label fw-semibold small">Correo electrónico <span class="s13-req">*</span></label>
-                            <input type="email" class="form-control" id="perfil_correo" name="correo"
-                                   value="<?= e($perfil['correo'] ?? '') ?>" maxlength="120" required>
-                            <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+                            <div class="input-group has-validation">
+                                <span class="input-group-text"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                                <input type="email" class="form-control" id="perfil_correo" name="correo"
+                                       value="<?= e($perfil['correo'] ?? '') ?>" maxlength="120" required>
+                                <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
+                            </div>
                         </div>
                     </div>
 
@@ -275,7 +287,8 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                     <div class="row g-3 mb-4">
                         <div class="col-12 col-lg-4">
                             <label for="pass_actual" class="form-label fw-semibold small">Contraseña actual <span class="s13-req">*</span></label>
-                            <div class="input-group">
+                            <div class="input-group has-validation">
+                                <span class="input-group-text"><i class="bi bi-key" aria-hidden="true"></i></span>
                                 <input type="password" class="form-control" id="pass_actual" name="password_actual" placeholder="Tu clave actual" maxlength="100" required>
                                 <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_actual" aria-label="Mostrar u ocultar contraseña actual">
                                     <i class="bi bi-eye"></i>
@@ -286,7 +299,8 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
 
                         <div class="col-12 col-md-6 col-lg-4">
                             <label for="pass_nueva" class="form-label fw-semibold small">Nueva contraseña <span class="s13-req">*</span></label>
-                            <div class="input-group">
+                            <div class="input-group has-validation">
+                                <span class="input-group-text"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
                                 <input type="password" class="form-control" id="pass_nueva" name="password_nueva" placeholder="Mínimo 4 caracteres" maxlength="100" required>
                                 <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_nueva" aria-label="Mostrar u ocultar nueva contraseña">
                                     <i class="bi bi-eye"></i>
@@ -297,7 +311,8 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
 
                         <div class="col-12 col-md-6 col-lg-4">
                             <label for="pass_confirmar" class="form-label fw-semibold small">Rectificar nueva contraseña <span class="s13-req">*</span></label>
-                            <div class="input-group">
+                            <div class="input-group has-validation">
+                                <span class="input-group-text"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
                                 <input type="password" class="form-control" id="pass_confirmar" name="password_confirmar" placeholder="Repite la nueva clave" maxlength="100" required>
                                 <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_confirmar" aria-label="Mostrar u ocultar confirmación">
                                     <i class="bi bi-eye"></i>
@@ -383,17 +398,23 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
 
                 <div class="text-start mb-3">
                     <label for="inpFotoArchivo" class="form-label fw-semibold small">Seleccionar fotografía <span class="s13-req">*</span></label>
-                    <input type="file" class="form-control" id="inpFotoArchivo" name="foto" accept="image/jpeg,image/png,image/webp" required>
+                    <div class="input-group has-validation">
+                        <span class="input-group-text"><i class="bi bi-image" aria-hidden="true"></i></span>
+                        <input type="file" class="form-control" id="inpFotoArchivo" name="foto" accept="image/jpeg,image/png,image/webp" required>
+                    </div>
                     <div class="form-text">Formatos JPG, PNG o WebP (máximo 2 MB). Sirve como registro visual en el sistema.</div>
                 </div>
 
                 <div class="text-start">
                     <label for="inpFotoObjetivo" class="form-label fw-semibold small">¿Dónde guardar esta foto?</label>
-                    <select class="form-select" id="inpFotoObjetivo" name="objetivo">
-                        <option value="ambos">Usuario y Ficha de Empleado (Recomendado)</option>
-                        <option value="usuario">Solo en mi cuenta de usuario</option>
-                        <option value="empleado">Solo en mi ficha de empleado</option>
-                    </select>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-person-bounding-box" aria-hidden="true"></i></span>
+                        <select class="form-select" id="inpFotoObjetivo" name="objetivo">
+                            <option value="ambos">Usuario y Ficha de Empleado (Recomendado)</option>
+                            <option value="usuario">Solo en mi cuenta de usuario</option>
+                            <option value="empleado">Solo en mi ficha de empleado</option>
+                        </select>
+                    </div>
                 </div>
             </div>
             <div class="modal-footer justify-content-between gap-2">

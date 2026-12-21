@@ -263,7 +263,10 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                         <div class="tab-pane fade show active" id="paneVehExistente" role="tabpanel">
                             <div class="mb-3">
                                 <label for="est_id_vehiculo" class="form-label fw-semibold">Vehículo <span class="s13-req">*</span></label>
-                                <select id="est_id_vehiculo" name="id_vehiculo" class="form-select"></select>
+                                <div class="input-group has-validation">
+                                    <span class="input-group-text"><i class="bi bi-car-front" aria-hidden="true"></i></span>
+                                    <select id="est_id_vehiculo" name="id_vehiculo" class="form-select"></select>
+                                </div>
                             </div>
                         </div>
 
@@ -272,41 +275,62 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                             <div class="row g-2 mb-3">
                                 <div class="col-12 col-sm-4">
                                     <label for="rap_cedula" class="form-label fw-semibold small">Cédula / RIF <span class="s13-req">*</span></label>
-                                    <input type="text" id="rap_cedula" class="form-control text-uppercase" placeholder="V-12345678" maxlength="20">
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                                        <input type="text" id="rap_cedula" class="form-control text-uppercase" placeholder="V-12345678" maxlength="20">
+                                    </div>
                                 </div>
                                 <div class="col-12 col-sm-5">
                                     <label for="rap_cliente" class="form-label fw-semibold small">Nombre del Cliente <span class="s13-req">*</span></label>
-                                    <input type="text" id="rap_cliente" class="form-control" placeholder="Ej. Carlos Pérez" maxlength="120">
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span>
+                                        <input type="text" id="rap_cliente" class="form-control" placeholder="Ej. Carlos Pérez" maxlength="120">
+                                    </div>
                                 </div>
                                 <div class="col-12 col-sm-3">
                                     <label for="rap_tel" class="form-label fw-semibold small">WhatsApp <span class="s13-muted fw-normal">(opc.)</span></label>
-                                    <input type="text" id="rap_tel" class="form-control" placeholder="0414-0000000" maxlength="25">
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+                                        <input type="text" id="rap_tel" class="form-control" placeholder="0414-0000000" maxlength="25">
+                                    </div>
                                 </div>
                                 <div class="col-6 col-sm-3">
                                     <label for="rap_placa" class="form-label fw-semibold small">Placa <span class="s13-req">*</span></label>
-                                    <input type="text" id="rap_placa" class="form-control text-uppercase" placeholder="AB123CD" maxlength="12">
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-123" aria-hidden="true"></i></span>
+                                        <input type="text" id="rap_placa" class="form-control text-uppercase" placeholder="AB123CD" maxlength="12">
+                                    </div>
                                 </div>
                                 <div class="col-6 col-sm-3">
                                     <label for="rap_marca" class="form-label fw-semibold small">Marca <span class="s13-req">*</span></label>
-                                    <input type="text" id="rap_marca" class="form-control" placeholder="Toyota" maxlength="50">
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-tag" aria-hidden="true"></i></span>
+                                        <input type="text" id="rap_marca" class="form-control" placeholder="Toyota" maxlength="50">
+                                    </div>
                                 </div>
                                 <div class="col-6 col-sm-3">
                                     <label for="rap_modelo" class="form-label fw-semibold small">Modelo <span class="s13-req">*</span></label>
-                                    <input type="text" id="rap_modelo" class="form-control" placeholder="Corolla" maxlength="60">
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                                        <input type="text" id="rap_modelo" class="form-control" placeholder="Corolla" maxlength="60">
+                                    </div>
                                 </div>
                                 <div class="col-6 col-sm-3">
                                     <label for="rap_color" class="form-label fw-semibold small">Color <span class="s13-req">*</span></label>
-                                    <select id="rap_color" class="form-select">
-                                        <option value="Blanco">Blanco</option>
-                                        <option value="Gris">Gris</option>
-                                        <option value="Plata">Plata</option>
-                                        <option value="Negro">Negro</option>
-                                        <option value="Azul">Azul</option>
-                                        <option value="Rojo">Rojo</option>
-                                        <option value="Verde">Verde</option>
-                                        <option value="Dorado">Dorado</option>
-                                        <option value="Vinotinto">Vinotinto</option>
-                                    </select>
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-palette" aria-hidden="true"></i></span>
+                                        <select id="rap_color" class="form-select">
+                                            <option value="Blanco">Blanco</option>
+                                            <option value="Gris">Gris</option>
+                                            <option value="Plata">Plata</option>
+                                            <option value="Negro">Negro</option>
+                                            <option value="Azul">Azul</option>
+                                            <option value="Rojo">Rojo</option>
+                                            <option value="Verde">Verde</option>
+                                            <option value="Dorado">Dorado</option>
+                                            <option value="Vinotinto">Vinotinto</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -315,19 +339,28 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                     <div class="row g-3">
                         <div class="col-12 col-sm-6">
                             <label for="est_mecanico" class="form-label fw-semibold">Mecánico <span class="s13-muted fw-normal">(opcional)</span></label>
-                            <select id="est_mecanico" name="id_trabajador_jefe" class="form-select"></select>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-wrench-adjustable" aria-hidden="true"></i></span>
+                                <select id="est_mecanico" name="id_trabajador_jefe" class="form-select"></select>
+                            </div>
                         </div>
                         <div class="col-12 col-sm-6">
                             <label for="est_estado_inicial" class="form-label fw-semibold">Estado inicial</label>
-                            <select id="est_estado_inicial" name="estado_orden" class="form-select">
-                                <option value="En_Diagnostico">En Diagnóstico</option>
-                                <option value="Recepcionada">En Espera</option>
-                                <option value="En_Reparacion">En Reparación</option>
-                            </select>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-flag" aria-hidden="true"></i></span>
+                                <select id="est_estado_inicial" name="estado_orden" class="form-select">
+                                    <option value="En_Diagnostico">En Diagnóstico</option>
+                                    <option value="Recepcionada">En Espera</option>
+                                    <option value="En_Reparacion">En Reparación</option>
+                                </select>
+                            </div>
                         </div>
                         <div class="col-12">
                             <label for="est_falla" class="form-label fw-semibold">Motivo o falla <span class="s13-req">*</span></label>
-                            <textarea id="est_falla" name="falla_reportada" class="form-control" rows="2" required maxlength="500" placeholder="Ej. Ruido al frenar y escaneo."></textarea>
+                            <div class="input-group has-validation s13-input-group-top">
+                                <span class="input-group-text"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+                                <textarea id="est_falla" name="falla_reportada" class="form-control" rows="2" required maxlength="500" placeholder="Ej. Ruido al frenar y escaneo."></textarea>
+                            </div>
                         </div>
                     </div>
 

@@ -137,7 +137,10 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
         </div>
 
         <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
-            <input type="search" id="filtroTasas" class="form-control" placeholder="Buscar fecha o fuente..." style="width: 220px; height: 44px; min-height: 44px;">
+            <div class="input-group s13-search-group s13-search-group-compact">
+                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input type="search" id="filtroTasas" class="form-control" placeholder="Buscar fecha o fuente..." aria-label="Buscar fecha o fuente" autocomplete="off">
+            </div>
             <?php if ($canWrite): ?>
             <button type="button" id="btnSyncTasas" class="btn s13-btn-primary s13-btn-compact text-nowrap">
                 <i class="bi bi-arrow-repeat"></i>
@@ -180,15 +183,24 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                 <div class="row g-3">
                     <div class="col-12">
                         <label for="man_fecha" class="form-label fw-semibold">Fecha de vigencia <span class="s13-req">*</span></label>
-                        <input type="date" id="man_fecha" name="fecha_vigencia" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-calendar-date" aria-hidden="true"></i></span>
+                            <input type="date" id="man_fecha" name="fecha_vigencia" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                        </div>
                     </div>
                     <div class="col-12 col-sm-6">
                         <label for="man_bcv" class="form-label fw-semibold">Dólar BCV (Bs) <span class="s13-req">*</span></label>
-                        <input type="number" step="0.0001" min="0.01" id="man_bcv" name="tasa_bs_por_usd" class="form-control" required placeholder="Ej. 947.40">
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-bank" aria-hidden="true"></i></span>
+                            <input type="number" step="0.0001" min="0.01" id="man_bcv" name="tasa_bs_por_usd" class="form-control" required placeholder="Ej. 947.40">
+                        </div>
                     </div>
                     <div class="col-12 col-sm-6">
                         <label for="man_usdt" class="form-label fw-semibold">Dólar USDT (Bs, opcional)</label>
-                        <input type="number" step="0.0001" min="0.01" id="man_usdt" name="tasa_usdt" class="form-control" placeholder="Ej. 1051.76">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-currency-exchange" aria-hidden="true"></i></span>
+                            <input type="number" step="0.0001" min="0.01" id="man_usdt" name="tasa_usdt" class="form-control" placeholder="Ej. 1051.76">
+                        </div>
                     </div>
                 </div>
             </div>

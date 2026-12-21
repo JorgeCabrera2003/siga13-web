@@ -43,35 +43,46 @@
         </div>
 
         <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
-            <input type="search" id="filtroBitacoraTexto" class="form-control"
-                   placeholder="Buscar usuario, módulo..." aria-label="Buscar en bitácora"
-                   style="width: 210px; height: 44px; min-height: 44px;">
-            <button type="button" id="btnBitacoraRefrescar" class="btn s13-btn-primary s13-btn-compact text-nowrap">
-                <i class="bi bi-arrow-repeat"></i><span>Actualizar</span>
-            </button>
+            <div class="input-group s13-search-group s13-search-group-compact">
+                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input type="search" id="filtroBitacoraTexto" class="form-control"
+                       placeholder="Buscar usuario, módulo..." aria-label="Buscar en bitácora" autocomplete="off">
+            </div>
         </div>
     </div>
 
     <div class="px-4 py-3 border-bottom d-flex flex-wrap align-items-end gap-3" style="border-color: var(--s13-border) !important;">
-        <div style="min-width: 190px;">
+        <div style="min-width: 215px;">
             <label for="filtroBitaModulo" class="form-label small fw-semibold mb-1">Área / Módulo</label>
-            <select id="filtroBitaModulo" class="form-select form-select-sm" aria-label="Filtrar por módulo">
-                <option value="">Todos los módulos</option>
-            </select>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-grid" aria-hidden="true"></i></span>
+                <select id="filtroBitaModulo" class="form-select" aria-label="Filtrar por módulo">
+                    <option value="">Todos los módulos</option>
+                </select>
+            </div>
         </div>
-        <div style="min-width: 170px;">
+        <div style="min-width: 195px;">
             <label for="filtroBitaAccion" class="form-label small fw-semibold mb-1">Tipo de acción</label>
-            <select id="filtroBitaAccion" class="form-select form-select-sm" aria-label="Filtrar por tipo de acción">
-                <option value="">Todas las acciones</option>
-            </select>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
+                <select id="filtroBitaAccion" class="form-select" aria-label="Filtrar por tipo de acción">
+                    <option value="">Todas las acciones</option>
+                </select>
+            </div>
         </div>
         <div>
             <label for="filtroBitaDesde" class="form-label small fw-semibold mb-1">Desde</label>
-            <input type="date" id="filtroBitaDesde" class="form-control form-control-sm" aria-label="Fecha inicial">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+                <input type="date" id="filtroBitaDesde" class="form-control" aria-label="Fecha inicial">
+            </div>
         </div>
         <div>
             <label for="filtroBitaHasta" class="form-label small fw-semibold mb-1">Hasta</label>
-            <input type="date" id="filtroBitaHasta" class="form-control form-control-sm" aria-label="Fecha final">
+            <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
+                <input type="date" id="filtroBitaHasta" class="form-control" aria-label="Fecha final">
+            </div>
         </div>
         <div>
             <button type="button" id="btnBitaLimpiar" class="btn btn-sm s13-btn-secondary">

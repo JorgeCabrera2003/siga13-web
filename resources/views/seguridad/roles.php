@@ -44,21 +44,30 @@
                 <div class="row g-3 mb-4">
                     <div class="col-12 col-md-7">
                         <label for="nombre_rol" class="form-label fw-semibold small">Nombre del rol <span class="s13-req">*</span></label>
-                        <input type="text" id="nombre_rol" name="nombre_rol" class="form-control" maxlength="80"
-                               placeholder="Ej. Cajero de Mostrador, Recepcionista" required>
-                        <div class="invalid-feedback">Escribe un nombre claro (3 a 80 caracteres).</div>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-person-badge" aria-hidden="true"></i></span>
+                            <input type="text" id="nombre_rol" name="nombre_rol" class="form-control" maxlength="80"
+                                   placeholder="Ej. Cajero de Mostrador, Recepcionista" required>
+                            <div class="invalid-feedback">Escribe un nombre claro (3 a 80 caracteres).</div>
+                        </div>
                     </div>
                     <div class="col-12 col-md-5 d-none" id="wrapRolEstado">
                         <label for="rol_estado" class="form-label fw-semibold small">¿Rol activo?</label>
-                        <select id="rol_estado" name="estado" class="form-select">
-                            <option value="1">Sí, activo</option>
-                            <option value="0">No, suspendido</option>
-                        </select>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-toggle-on" aria-hidden="true"></i></span>
+                            <select id="rol_estado" name="estado" class="form-select">
+                                <option value="1">Sí, activo</option>
+                                <option value="0">No, suspendido</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="col-12">
                         <label for="rol_descripcion" class="form-label fw-semibold small">Descripción corta (opcional)</label>
-                        <input type="text" id="rol_descripcion" name="descripcion" class="form-control" maxlength="180"
-                               placeholder="Ej. Puede recibir vehículos y emitir presupuestos en taller">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-card-text" aria-hidden="true"></i></span>
+                            <input type="text" id="rol_descripcion" name="descripcion" class="form-control" maxlength="180"
+                                   placeholder="Ej. Puede recibir vehículos y emitir presupuestos en taller">
+                        </div>
                     </div>
                 </div>
 

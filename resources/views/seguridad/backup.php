@@ -43,9 +43,11 @@
         </div>
 
         <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
-            <input type="search" id="filtroBackup" class="form-control"
-                   placeholder="Buscar fecha o nota..." aria-label="Buscar respaldo"
-                   style="width: 200px; height: 44px; min-height: 44px;">
+            <div class="input-group s13-search-group s13-search-group-compact">
+                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input type="search" id="filtroBackup" class="form-control"
+                       placeholder="Buscar fecha o nota..." aria-label="Buscar respaldo" autocomplete="off">
+            </div>
 
             <?php if (!empty($canCreate)): ?>
             <button type="button" id="btnSubirBackup" class="btn s13-btn-secondary s13-btn-compact text-nowrap">
@@ -98,11 +100,14 @@
                 <div class="row g-3">
                     <div class="col-12">
                         <label for="bk_alcance" class="form-label fw-semibold small">¿Qué deseas respaldar? <span class="s13-req">*</span></label>
-                        <select id="bk_alcance" name="alcance" class="form-select" required>
-                            <option value="completo">Respaldo Completo (Taller + Usuarios y Seguridad)</option>
-                            <option value="sistema">Solo Datos del Taller (Bahías, Tasas, Categorías y Órdenes)</option>
-                            <option value="seguridad">Solo Seguridad (Roles, Usuarios y Bitácora)</option>
-                        </select>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-layers" aria-hidden="true"></i></span>
+                            <select id="bk_alcance" name="alcance" class="form-select" required>
+                                <option value="completo">Respaldo Completo (Taller + Usuarios y Seguridad)</option>
+                                <option value="sistema">Solo Datos del Taller (Bahías, Tasas, Categorías y Órdenes)</option>
+                                <option value="seguridad">Solo Seguridad (Roles, Usuarios y Bitácora)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="col-12">
@@ -117,8 +122,11 @@
 
                     <div class="col-12">
                         <label for="bk_nota" class="form-label fw-semibold small">Nota o motivo breve (opcional)</label>
-                        <input type="text" id="bk_nota" name="nota" class="form-control" maxlength="180"
-                               placeholder="Ej. Cierre de semana o antes de cambiar tarifas">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-card-text" aria-hidden="true"></i></span>
+                            <input type="text" id="bk_nota" name="nota" class="form-control" maxlength="180"
+                                   placeholder="Ej. Cierre de semana o antes de cambiar tarifas">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -136,13 +144,19 @@
                 <div class="row g-3">
                     <div class="col-12">
                         <label for="bk_archivo_zip" class="form-label fw-semibold small">Archivo de respaldo SIGA13 (.zip) <span class="s13-req">*</span></label>
-                        <input type="file" id="bk_archivo_zip" name="archivo_zip" class="form-control" accept=".zip,application/zip" required>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-file-earmark-zip" aria-hidden="true"></i></span>
+                            <input type="file" id="bk_archivo_zip" name="archivo_zip" class="form-control" accept=".zip,application/zip" required>
+                        </div>
                         <div class="form-text small">Verificaremos su integridad automáticamente antes de incorporarlo a la lista.</div>
                     </div>
                     <div class="col-12">
                         <label for="bk_nota_subida" class="form-label fw-semibold small">Nota identificativa (opcional)</label>
-                        <input type="text" id="bk_nota_subida" name="nota" class="form-control" maxlength="180"
-                               placeholder="Ej. Respaldo traído de Drive">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-card-text" aria-hidden="true"></i></span>
+                            <input type="text" id="bk_nota_subida" name="nota" class="form-control" maxlength="180"
+                                   placeholder="Ej. Respaldo traído de Drive">
+                        </div>
                     </div>
                 </div>
             </div>

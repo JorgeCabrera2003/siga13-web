@@ -164,7 +164,6 @@ $(() => {
     }
 
     $('#filtroBitaModulo, #filtroBitaAccion, #filtroBitaDesde, #filtroBitaHasta').on('change', cargarBitacora);
-    $('#btnBitacoraRefrescar').on('click', cargarBitacora);
     $('#btnBitaLimpiar').on('click', () => {
         $('#filtroBitaModulo').val('');
         $('#filtroBitaAccion').val('');

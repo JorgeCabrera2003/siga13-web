@@ -15,12 +15,15 @@
 
     <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
         <?php if (!empty($filtroId)): ?>
-            <input type="search"
-                   id="<?= e($filtroId) ?>"
-                   class="form-control"
-                   placeholder="<?= e($filtroPlaceholder ?? 'Buscar...') ?>"
-                   aria-label="<?= e($filtroPlaceholder ?? 'Buscar') ?>"
-                   style="width: 200px; height: 44px; min-height: 44px;">
+            <div class="input-group s13-search-group s13-search-group-compact">
+                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <input type="search"
+                       id="<?= e($filtroId) ?>"
+                       class="form-control"
+                       placeholder="<?= e($filtroPlaceholder ?? 'Buscar...') ?>"
+                       aria-label="<?= e($filtroPlaceholder ?? 'Buscar') ?>"
+                       autocomplete="off">
+            </div>
         <?php endif; ?>
 
         <?php if (!empty($secondaryUrl) && !empty($secondaryTexto)): ?>

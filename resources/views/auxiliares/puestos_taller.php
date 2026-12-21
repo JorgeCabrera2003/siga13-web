@@ -55,38 +55,59 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                 <div class="row g-3">
                     <div class="col-12 col-sm-5">
                         <label for="codigo_puesto" class="form-label fw-semibold">Código <span class="s13-req">*</span></label>
-                        <input type="text" id="codigo_puesto" name="codigo_puesto" class="form-control text-uppercase" maxlength="15" required placeholder="Ej. B-09 o ESP-03">
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-upc-scan" aria-hidden="true"></i></span>
+                            <input type="text" id="codigo_puesto" name="codigo_puesto" class="form-control text-uppercase" maxlength="15" required placeholder="Ej. B-09 o ESP-03">
+                        </div>
                     </div>
                     <div class="col-12 col-sm-7">
                         <label for="zona" class="form-label fw-semibold">Zona del taller <span class="s13-req">*</span></label>
-                        <select id="zona" name="zona" class="form-select" required>
-                            <option value="Galpon">Galpón (Interno)</option>
-                            <option value="Espera_Frente">Espera al Frente (Exterior)</option>
-                        </select>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+                            <select id="zona" name="zona" class="form-select" required>
+                                <option value="Galpon">Galpón (Interno)</option>
+                                <option value="Espera_Frente">Espera al Frente (Exterior)</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="col-12">
                         <label for="nombre_puesto" class="form-label fw-semibold">Nombre descriptivo <span class="s13-req">*</span></label>
-                        <input type="text" id="nombre_puesto" name="nombre_puesto" class="form-control" maxlength="60" required placeholder="Ej. Bahía 9 (Alineación)">
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-p-square" aria-hidden="true"></i></span>
+                            <input type="text" id="nombre_puesto" name="nombre_puesto" class="form-control" maxlength="60" required placeholder="Ej. Bahía 9 (Alineación)">
+                        </div>
                     </div>
                     <div class="col-12 col-sm-6">
                         <label for="especialidad_sugerida" class="form-label fw-semibold">Especialidad sugerida</label>
-                        <input type="text" id="especialidad_sugerida" name="especialidad_sugerida" class="form-control" maxlength="80" placeholder="Ej. Frenos, Motor, Escáner">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-wrench" aria-hidden="true"></i></span>
+                            <input type="text" id="especialidad_sugerida" name="especialidad_sugerida" class="form-control" maxlength="80" placeholder="Ej. Frenos, Motor, Escáner">
+                        </div>
                     </div>
                     <div class="col-12 col-sm-6">
                         <label for="estado_fisico" class="form-label fw-semibold">Estado físico <span class="s13-req">*</span></label>
-                        <select id="estado_fisico" name="estado_fisico" class="form-select" required>
-                            <option value="Disponible">Disponible para vehículos</option>
-                            <option value="Mantenimiento">En Mantenimiento</option>
-                            <option value="Inactivo">Inactivo (oculto del mapa)</option>
-                        </select>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-cone-striped" aria-hidden="true"></i></span>
+                            <select id="estado_fisico" name="estado_fisico" class="form-select" required>
+                                <option value="Disponible">Disponible para vehículos</option>
+                                <option value="Mantenimiento">En Mantenimiento</option>
+                                <option value="Inactivo">Inactivo (oculto del mapa)</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="col-6">
                         <label for="pos_x" class="form-label fw-semibold">Columna en plano (X)</label>
-                        <input type="number" id="pos_x" name="pos_x" class="form-control" min="1" max="20" value="1">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-distribute-horizontal" aria-hidden="true"></i></span>
+                            <input type="number" id="pos_x" name="pos_x" class="form-control" min="1" max="20" value="1">
+                        </div>
                     </div>
                     <div class="col-6">
                         <label for="pos_y" class="form-label fw-semibold">Fila en plano (Y)</label>
-                        <input type="number" id="pos_y" name="pos_y" class="form-control" min="1" max="20" value="1">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-distribute-vertical" aria-hidden="true"></i></span>
+                            <input type="number" id="pos_y" name="pos_y" class="form-control" min="1" max="20" value="1">
+                        </div>
                     </div>
                 </div>
             </div>

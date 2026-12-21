@@ -45,9 +45,12 @@
                 <div class="row g-3">
                     <div class="col-12" id="wrapUsuTrabajador">
                         <label for="usu_trabajador" class="form-label fw-semibold small">Empleado del taller <span class="s13-req">*</span></label>
-                        <select id="usu_trabajador" name="id_trabajador" class="form-select" required>
-                            <option value="">Selecciona un empleado disponible...</option>
-                        </select>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                            <select id="usu_trabajador" name="id_trabajador" class="form-select" required>
+                                <option value="">Selecciona un empleado disponible...</option>
+                            </select>
+                        </div>
                         <div class="form-text small" id="usuTrabInfo">Solo aparecen empleados activos que aún no tienen cuenta de acceso.</div>
                     </div>
 
@@ -61,35 +64,48 @@
 
                     <div class="col-12 col-sm-6">
                         <label for="usu_nombre" class="form-label fw-semibold small">Nombre visible <span class="s13-req">*</span></label>
-                        <input type="text" id="usu_nombre" name="nombre_completo" class="form-control" maxlength="80"
-                               placeholder="Nombre completo en sistema" required>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span>
+                            <input type="text" id="usu_nombre" name="nombre_completo" class="form-control" maxlength="80"
+                                   placeholder="Nombre completo en sistema" required>
+                        </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
                         <label for="usu_rol" class="form-label fw-semibold small">Rol asignado <span class="s13-req">*</span></label>
-                        <select id="usu_rol" name="id_rol" class="form-select" required>
-                            <option value="">Selecciona un rol...</option>
-                        </select>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                            <select id="usu_rol" name="id_rol" class="form-select" required>
+                                <option value="">Selecciona un rol...</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
                         <label for="usu_username" class="form-label fw-semibold small">Usuario para entrar <span class="s13-req">*</span></label>
-                        <input type="text" id="usu_username" name="username" class="form-control" maxlength="50"
-                               placeholder="Ej. jperez o cajero1" required>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-at" aria-hidden="true"></i></span>
+                            <input type="text" id="usu_username" name="username" class="form-control" maxlength="50"
+                                   placeholder="Ej. jperez o cajero1" required>
+                        </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
                         <label for="usu_correo" class="form-label fw-semibold small">Correo electrónico <span class="s13-req">*</span></label>
-                        <input type="email" id="usu_correo" name="correo" class="form-control" maxlength="120"
-                               placeholder="nombre@auto2013.local" required>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-envelope" aria-hidden="true"></i></span>
+                            <input type="email" id="usu_correo" name="correo" class="form-control" maxlength="120"
+                                   placeholder="nombre@auto2013.local" required>
+                        </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
                         <label for="usu_password" class="form-label fw-semibold small" id="lblUsuPassword">Contraseña <span class="s13-req">*</span></label>
-                        <div class="input-group">
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-key" aria-hidden="true"></i></span>
                             <input type="password" id="usu_password" class="form-control" minlength="4" maxlength="100"
                                    placeholder="Mínimo 4 caracteres">
-                            <button type="button" class="btn btn-outline-secondary js-toggle-pass" data-target="#usu_password" aria-label="Mostrar u ocultar clave">
+                            <button type="button" class="btn s13-btn-secondary js-toggle-pass" data-target="#usu_password" aria-label="Mostrar u ocultar clave">
                                 <i class="bi bi-eye"></i>
                             </button>
                         </div>
@@ -97,10 +113,11 @@
 
                     <div class="col-12 col-sm-6">
                         <label for="usu_password_conf" class="form-label fw-semibold small" id="lblUsuPasswordConf">Confirmar contraseña <span class="s13-req">*</span></label>
-                        <div class="input-group">
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
                             <input type="password" id="usu_password_conf" class="form-control" minlength="4" maxlength="100"
                                    placeholder="Repite la contraseña">
-                            <button type="button" class="btn btn-outline-secondary js-toggle-pass" data-target="#usu_password_conf" aria-label="Mostrar u ocultar confirmación">
+                            <button type="button" class="btn s13-btn-secondary js-toggle-pass" data-target="#usu_password_conf" aria-label="Mostrar u ocultar confirmación">
                                 <i class="bi bi-eye"></i>
                             </button>
                         </div>
@@ -108,10 +125,13 @@
 
                     <div class="col-12 d-none" id="wrapUsuEstado">
                         <label for="usu_estado" class="form-label fw-semibold small">Estado de la cuenta</label>
-                        <select id="usu_estado" name="estado" class="form-select">
-                            <option value="1">Activa (puede entrar al sistema)</option>
-                            <option value="0">Suspendida (acceso bloqueado)</option>
-                        </select>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-toggle-on" aria-hidden="true"></i></span>
+                            <select id="usu_estado" name="estado" class="form-select">
+                                <option value="1">Activa (puede entrar al sistema)</option>
+                                <option value="0">Suspendida (acceso bloqueado)</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
             </div>
