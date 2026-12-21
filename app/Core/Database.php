@@ -18,6 +18,7 @@ abstract class Database
     private static array $instances = [];
     private static bool $envLoaded = false;
     protected ?PDO $pdo = null;
+    private ?string $currentDbType = null;
 
     public static function loadEnv(): void
     {
@@ -97,9 +98,11 @@ abstract class Database
     {
         if ($pdo !== null) {
             $this->pdo = $pdo;
+            $this->currentDbType = $nombreBD;
         }
-        if ($this->pdo === null) {
+        if ($this->pdo === null || $this->currentDbType !== $nombreBD) {
             $this->pdo = self::getConnection($nombreBD);
+            $this->currentDbType = $nombreBD;
         }
         return $this->pdo;
     }
@@ -108,6 +111,7 @@ abstract class Database
     {
         if ($cerrar) {
             $this->pdo = null;
+            $this->currentDbType = null;
         }
     }
 
