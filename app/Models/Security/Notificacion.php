@@ -61,6 +61,12 @@ final class Notificacion extends Database
     private function marcarLeida(): array
     {
         $pdo = $this->LlamarConexion('security');
+        $chk = $pdo->prepare('SELECT id_notificacion FROM notificacion WHERE id_notificacion = :id AND id_usuario = :usu LIMIT 1');
+        $chk->execute([':id' => $this->idNotificacion, ':usu' => $this->idUsuario]);
+        if (!$chk->fetch()) {
+            $this->DestruirConexion();
+            throw new \RuntimeException('La notificación solicitada no existe.');
+        }
         $pdo->prepare('UPDATE notificacion SET leida = 1 WHERE id_notificacion = :id AND id_usuario = :usu')
             ->execute([':id' => $this->idNotificacion, ':usu' => $this->idUsuario]);
         $this->DestruirConexion();

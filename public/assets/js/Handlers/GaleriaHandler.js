@@ -86,12 +86,12 @@ $(() => {
                 <i class="bi bi-pencil-square"></i><span>Editar</span>
             </button>
             ${esBloqueada ? `
-            <button type="button" class="btn btn-sm s13-btn-secondary" disabled title="${escapeHtml(r.motivo_bloqueo || 'Imagen protegida por el sistema')}" aria-label="Imagen protegida">
-                <i class="bi bi-lock-fill text-warning"></i>
+            <button type="button" class="btn btn-sm s13-btn-secondary flex-fill text-nowrap" disabled title="${escapeHtml(r.motivo_bloqueo || 'Imagen protegida por el sistema')}" aria-label="Imagen protegida">
+                <i class="bi bi-lock-fill text-warning"></i><span>Protegida</span>
             </button>
             ` : `
-            <button type="button" class="btn btn-sm btn-outline-danger js-gal-eliminar" data-id="${escapeHtml(r.id_imagen)}" title="Mover a papelera" aria-label="Mover a papelera">
-                <i class="bi bi-trash3"></i>
+            <button type="button" class="btn btn-sm btn-outline-danger flex-fill text-nowrap js-gal-eliminar" data-id="${escapeHtml(r.id_imagen)}" title="Mover a papelera" aria-label="Mover a papelera">
+                <i class="bi bi-trash3"></i><span>Papelera</span>
             </button>
             `}
         `);
@@ -121,7 +121,7 @@ $(() => {
                         <span><i class="bi bi-folder2 me-1"></i>${escapeHtml(catTxt)}</span>
                         <span>${escapeHtml(peso)}</span>
                     </div>
-                    <div class="d-flex gap-2 mt-auto">
+                    <div class="d-flex flex-wrap gap-2 mt-auto">
                         ${accionesHtml}
                     </div>
                 </div>

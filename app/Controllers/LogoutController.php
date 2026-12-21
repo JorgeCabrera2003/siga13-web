@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\Security\Usuario;
 
+exigirMetodoApiPost();
 $user = usuarioActual();
 
 if (!empty($user['id_usuario'])) {

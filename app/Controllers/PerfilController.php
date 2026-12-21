@@ -33,7 +33,7 @@ if (isPostRequest()) {
             $nueva = inputPost('password_nueva');
             $confirmar = inputPost('password_confirmar');
             if ($confirmar !== '' && $nueva !== $confirmar) {
-                jsonError('La nueva contraseña y su confirmación no coinciden.', 400);
+                jsonError('La nueva contraseña y su confirmación no coinciden.', 422);
             }
             $model->setPasswordActual(inputPost('password_actual'));
             $model->setPasswordNueva($nueva);
@@ -83,7 +83,7 @@ if (isPostRequest()) {
 
         jsonError('Petición no válida.', 400);
     } catch (Throwable $e) {
-        jsonError(mensajeErrorSeguro($e), 400);
+        jsonError(mensajeErrorSeguro($e), resolverCodigoHttpError($e));
     }
 }
 

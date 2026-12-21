@@ -34,8 +34,8 @@
         <div class="s13-kpi-card h-100">
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
-                    <div class="small text-muted fw-semibold mb-1">Puestos del Taller</div>
-                    <div class="h4 fw-bold mb-1"><?= (int) $resumen['puestos_galpon'] ?> + 2 Frente</div>
+                    <div class="small s13-muted fw-semibold mb-1">Puestos del Taller</div>
+                    <div class="h4 fw-bold mb-1"><?= (int) ($resumen['puestos_ocupados'] ?? 0) ?> ocupados · <?= (int) ($resumen['puestos_libres'] ?? 0) ?> libres</div>
                     <a href="<?= pageUrl('ControlBahias') ?>" class="small text-decoration-none fw-semibold s13-inline-link">Abrir mapa en vivo →</a>
                 </div>
                 <span class="s13-kpi-icon neutral"><i class="bi bi-grid-3x3-gap-fill"></i></span>
@@ -61,26 +61,51 @@
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h2 class="h6 fw-bold mb-0"><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Puestos en el Galpón y Frente</h2>
-            <small class="text-muted">Distribución de bahías internas de trabajo y zona de espera frontal.</small>
+            <small class="s13-muted">
+                <?= (int) ($resumen['puestos_libres'] ?? 0) ?> disponibles ·
+                <?= (int) ($resumen['puestos_ocupados'] ?? 0) ?> ocupados ·
+                <?= (int) ($resumen['puestos_mantenimiento'] ?? 0) ?> en mantenimiento
+            </small>
         </div>
-        <span class="s13-soft-pill"><?= count($resumen['puestos']) ?> espacios registrados</span>
+        <a href="<?= pageUrl('ControlBahias') ?>" class="btn btn-sm s13-btn-primary">
+            <i class="bi bi-map"></i><span>Ir a Control de Bahías</span>
+        </a>
     </div>
     <div class="card-body">
         <div class="row g-3 s13-stagger">
             <?php foreach ($resumen['puestos'] as $puesto):
                 $esEspera = $puesto['zona'] === 'Espera_Frente';
-                $esDisp = $puesto['estado_fisico'] === 'Disponible';
+                $esMant = $puesto['estado_fisico'] === 'Mantenimiento';
+                $ocupado = !empty($puesto['placa']);
+                if ($esMant) {
+                    $badgeCls = 'bg-secondary-subtle text-secondary-emphasis';
+                    $badgeTxt = 'Mantenimiento';
+                } elseif ($ocupado) {
+                    $badgeCls = $esEspera ? 's13-badge-warning' : 'bg-primary-subtle text-primary-emphasis';
+                    $badgeTxt = 'Ocupado';
+                } else {
+                    $badgeCls = 's13-badge-success';
+                    $badgeTxt = 'Disponible';
+                }
             ?>
             <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
                 <div class="s13-bay-tile <?= $esEspera ? 'espera' : '' ?> h-100">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <span class="fw-bold"><?= e($puesto['codigo_puesto']) ?></span>
-                        <span class="badge <?= $esDisp ? 's13-badge-success' : 's13-badge-warning' ?>">
-                            <?= e($puesto['estado_fisico']) ?>
+                        <span class="badge <?= $badgeCls ?>">
+                            <?= e($badgeTxt) ?>
                         </span>
                     </div>
                     <div class="small fw-semibold text-truncate mb-1"><?= e($puesto['nombre_puesto']) ?></div>
-                    <div class="small text-muted"><?= $esEspera ? 'Zona frontal de espera' : 'Área interna de trabajo' ?></div>
+                    <?php if ($ocupado): ?>
+                        <div class="small fw-bold text-primary text-truncate">
+                            <i class="bi bi-car-front-fill me-1"></i><?= e($puesto['placa']) ?> · <?= e(trim($puesto['marca'] . ' ' . $puesto['modelo'])) ?>
+                        </div>
+                    <?php elseif ($esMant): ?>
+                        <div class="small text-warning-emphasis"><i class="bi bi-cone-striped me-1"></i>Fuera de servicio</div>
+                    <?php else: ?>
+                        <div class="small s13-muted"><?= $esEspera ? 'Zona frontal de espera' : 'Área interna libre' ?></div>
+                    <?php endif; ?>
                 </div>
             </div>
             <?php endforeach; ?>

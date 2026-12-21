@@ -33,7 +33,7 @@ $(() => {
             ? `<button type="button" class="btn btn-sm s13-btn-secondary js-pues-edit" data-id="${escapeHtml(r.id_puesto)}" title="Editar puesto"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm btn-outline-danger js-pues-del" data-id="${escapeHtml(r.id_puesto)}" data-cod="${escapeHtml(r.codigo_puesto)}" ${ocupado ? 'disabled title="Tiene un vehículo estacionado"' : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i></button>`
+            ? `<button type="button" class="btn btn-sm btn-outline-danger js-pues-del" data-id="${escapeHtml(r.id_puesto)}" data-cod="${escapeHtml(r.codigo_puesto)}" ${ocupado ? 'disabled title="Tiene un vehículo estacionado"' : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `<tr>
@@ -42,7 +42,7 @@ $(() => {
             <td>${zonaTxt} <span class="small s13-muted ms-1 s13-tabular">(${Number(r.pos_x)},${Number(r.pos_y)})</span></td>
             <td><span class="small s13-muted">${escapeHtml(r.especialidad_sugerida || 'General')}</span></td>
             <td>${BADGE_ESTADO[r.estado_fisico] || BADGE_ESTADO.Disponible}</td>
-            <td class="text-end"><div class="d-inline-flex gap-1">${btnEdit}${btnDel}</div></td>
+            <td class="text-end"><div class="d-inline-flex flex-wrap justify-content-end gap-1">${btnEdit}${btnDel}</div></td>
         </tr>`;
     }
 

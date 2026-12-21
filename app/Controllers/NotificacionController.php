@@ -22,7 +22,7 @@ if (isPostRequest()) {
 
         ejecutarTransaccion($model, $peticion);
     } catch (Throwable $e) {
-        jsonError(mensajeErrorSeguro($e), 400);
+        jsonError(mensajeErrorSeguro($e), resolverCodigoHttpError($e));
     }
 }
 

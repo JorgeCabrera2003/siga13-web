@@ -59,7 +59,7 @@ $(() => {
                 <td class="fw-semibold">${escapeHtml(r.nombre_categoria)}</td>
                 <td><span class="badge ${esConsumible ? 's13-badge-warning' : 'bg-primary-subtle text-primary'}">${esConsumible ? 'Material de taller' : 'Repuesto'}</span></td>
                 <td class="small text-muted">${escapeHtml(r.descripcion || 'Sin nota')}</td>
-                <td><span class="badge ${esActivo ? 's13-badge-success' : 'bg-secondary-subtle text-dark'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
+                <td><span class="badge ${esActivo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
                 <td class="text-end text-nowrap">
                     <button type="button" class="btn btn-sm btn-outline-primary me-1 btn-editar" data-id="${escapeHtml(r.id_categoria)}">
                         <i class="bi bi-pencil me-1"></i>Editar

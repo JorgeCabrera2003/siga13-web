@@ -57,6 +57,22 @@ function isPostRequest(): bool
     return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
 }
 
+/**
+ * Valida que las peticiones operativas (?peticion=...) o verbos no estándar usen POST (405 Method Not Allowed).
+ */
+function exigirMetodoApiPost(): void
+{
+    $metodo = strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+    if (!in_array($metodo, ['GET', 'POST', 'HEAD'], true)) {
+        header('Allow: GET, POST');
+        jsonError("Método HTTP {$metodo} no permitido en este módulo. Usa POST.", 405);
+    }
+    if ($metodo === 'GET' && isset($_GET['peticion'])) {
+        header('Allow: POST');
+        jsonError('Las operaciones sobre datos requieren el método POST.', 405);
+    }
+}
+
 function inputPost(string $key, string $default = ''): string
 {
     return trim((string) ($_POST[$key] ?? $default));
@@ -155,11 +171,12 @@ function abortError(int $status = 404, string $mensaje = 'Recurso no encontrado.
 
 function verificarSesion(): void
 {
+    exigirMetodoApiPost();
     if (estaAutenticado()) {
         return;
     }
-    if (isAjaxRequest()) {
-        jsonError('Sesión expirada. Inicia sesión nuevamente.', 401);
+    if (isAjaxRequest() || isPostRequest()) {
+        jsonError('Sesión expirada o no autenticada. Inicia sesión nuevamente.', 401);
     }
     redirectTo('Login');
 }
@@ -266,9 +283,55 @@ function mensajeErrorSeguro(Throwable $e): string
 {
     if ($e instanceof PDOException || str_contains($e->getMessage(), 'SQLSTATE[')) {
         error_log('[SIGA13 SQL] ' . $e->getMessage());
-        return 'No pudimos completar la operación porque alguno de los datos seleccionados no existe o ya no está disponible.';
+        return 'Error interno al procesar los datos. Intenta nuevamente o contacta al administrador.';
     }
     return $e->getMessage();
+}
+
+/**
+ * Resuelve el código de estado HTTP semántico (400/401/403/404/409/422/500) según la excepción.
+ */
+function resolverCodigoHttpError(Throwable $e, int $fallback = 422): int
+{
+    if ($e instanceof PDOException || str_contains($e->getMessage(), 'SQLSTATE[')) {
+        return 500;
+    }
+
+    $msg = mb_strtolower($e->getMessage());
+
+    if (str_contains($msg, 'credenciales') || str_contains($msg, 'no autenticad') || str_contains($msg, 'sesión expirada')) {
+        return 401;
+    }
+    if (str_contains($msg, 'inactiva') || str_contains($msg, 'permiso')) {
+        return 403;
+    }
+    if (
+        str_contains($msg, 'no encontrado')
+        || str_contains($msg, 'no encontrada')
+        || str_contains($msg, 'no existe')
+        || str_contains($msg, 'no se encontró')
+    ) {
+        return 404;
+    }
+    if (
+        str_contains($msg, 'ya existe')
+        || str_contains($msg, 'ya pertenece')
+        || str_contains($msg, 'ya está ocupado')
+        || str_contains($msg, 'ya se encuentra')
+        || str_contains($msg, 'ya fue cerrada')
+        || str_contains($msg, 'ya fue liberada')
+        || str_contains($msg, 'mientras tenga')
+        || str_contains($msg, 'protegida')
+        || str_contains($msg, 'vinculada')
+        || str_contains($msg, 'saca primero')
+        || str_contains($msg, 'no puede recibir vehículos')
+    ) {
+        return 409;
+    }
+    if ($e instanceof InvalidArgumentException) {
+        return 422;
+    }
+    return $fallback;
 }
 
 /**
@@ -299,6 +362,6 @@ function ejecutarTransaccion(object $model, string $peticion, ?array $bitacora =
 
         jsonResponse($res, (int) ($res['resultado'] ?? 200));
     } catch (Throwable $e) {
-        jsonError(mensajeErrorSeguro($e), 400);
+        jsonError(mensajeErrorSeguro($e), resolverCodigoHttpError($e));
     }
 }

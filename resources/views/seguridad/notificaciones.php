@@ -23,7 +23,7 @@
                      data-id="<?= e($n['id_notificacion']) ?>">
                     <div>
                         <div class="d-flex align-items-center gap-2 mb-1">
-                            <span class="badge <?= $leida ? 'bg-secondary-subtle text-dark' : 'bg-primary text-white' ?>">
+                            <span class="badge <?= $leida ? 'bg-secondary-subtle text-secondary-emphasis' : 'bg-primary text-white' ?>">
                                 <?= $leida ? 'Leída' : 'Nueva' ?>
                             </span>
                             <strong class="small"><?= e($n['titulo']) ?></strong>

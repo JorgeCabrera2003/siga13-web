@@ -30,7 +30,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
         </div>
     </div>
 
-    <div class="p-4">
+    <div class="p-3">
         <div class="table-responsive">
             <table id="tablaPuestos" class="table table-hover align-middle w-100"
                    data-can-edit="<?= $canEdit ? '1' : '0' ?>"

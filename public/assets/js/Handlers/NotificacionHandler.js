@@ -10,7 +10,7 @@ $(() => {
         if (res.ok) {
             const $item = $btn.closest('.s13-notif-item');
             $item.removeClass('unread');
-            $item.find('.badge').removeClass('bg-primary text-white').addClass('bg-secondary-subtle text-dark').text('Leída');
+            $item.find('.badge').removeClass('bg-primary text-white').addClass('bg-secondary-subtle text-secondary-emphasis').text('Leída');
             $btn.remove();
             const remaining = Math.max(0, Number($('#notifPageUnread').text()) - 1);
             $('#notifPageUnread').text(String(remaining));
@@ -22,7 +22,7 @@ $(() => {
         const res = await marcarTodasLeidas();
         if (res.ok) {
             $('#notifPageList .s13-notif-item').removeClass('unread');
-            $('#notifPageList .badge').removeClass('bg-primary text-white').addClass('bg-secondary-subtle text-dark').text('Leída');
+            $('#notifPageList .badge').removeClass('bg-primary text-white').addClass('bg-secondary-subtle text-secondary-emphasis').text('Leída');
             $('#notifPageList .btn-marcar-leida').remove();
             $('#notifPageUnread').text('0');
             mostrarToast('Todas las notificaciones marcadas como leídas.');

@@ -5,8 +5,13 @@ declare(strict_types=1);
 use App\Models\Security\Usuario;
 
 iniciarSesionSegura();
+exigirMetodoApiPost();
 
-if (isPostRequest() && inputPost('peticion') === 'autenticar') {
+if (isPostRequest()) {
+    if (inputPost('peticion') !== 'autenticar') {
+        jsonError('Petición de inicio de sesión no válida.', 400);
+    }
+
     try {
         $usuario = new Usuario();
         $usuario->setIdentificador(inputPost('identificador'));
@@ -27,7 +32,7 @@ if (isPostRequest() && inputPost('peticion') === 'autenticar') {
             'redirect'  => pageUrl('Dashboard'),
         ]);
     } catch (Throwable $e) {
-        jsonError($e->getMessage(), 401);
+        jsonError(mensajeErrorSeguro($e), resolverCodigoHttpError($e, 401));
     }
 }
 
