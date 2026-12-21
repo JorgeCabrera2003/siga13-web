@@ -1,0 +1,596 @@
+import {
+    obtenerMapaBahias,
+    ingresarVehiculoBahia,
+    ingresarVehiculoRapido,
+    trasladarVehiculoBahia,
+    actualizarOrdenBahia,
+    liberarBahia,
+    cambiarEstadoPuestoMapa,
+} from '../Controllers/ControlBahiasController.js';
+import {
+    mostrarToast,
+    confirmarAccion,
+    escapeHtml,
+} from '../Helpers/MensajeriaHelper.js';
+
+const COLOR_MAP = {
+    blanco: '#F8FAFC',
+    perla: '#F1F5F9',
+    plata: '#CBD5E1',
+    gris: '#64748B',
+    plomo: '#475569',
+    negro: '#1E293B',
+    rojo: '#DC2626',
+    vinotinto: '#7F1D1D',
+    azul: '#2563EB',
+    marino: '#1E3A8A',
+    verde: '#16A34A',
+    amarillo: '#EAB308',
+    naranja: '#EA580C',
+    dorado: '#CA8A04',
+    beige: '#D6C7A9',
+    marron: '#78350F',
+};
+
+const ESTADO_ORDEN_META = {
+    Recepcionada: { label: 'En Espera', cls: 'bg-warning-subtle text-warning-emphasis' },
+    En_Diagnostico: { label: 'Diagnóstico', cls: 'bg-info-subtle text-info-emphasis' },
+    Presupuestada: { label: 'Presupuesto', cls: 'bg-primary-subtle text-primary-emphasis' },
+    En_Reparacion: { label: 'En Reparación', cls: 'bg-primary-subtle text-primary-emphasis' },
+    Listo_Entrega: { label: 'Listo Entrega', cls: 'bg-success-subtle text-success-emphasis' },
+};
+
+function resolverColorHex(nombreColor) {
+    const k = String(nombreColor || '').trim().toLowerCase();
+    for (const [nombre, hex] of Object.entries(COLOR_MAP)) {
+        if (k.includes(nombre)) return hex;
+    }
+    return '#3B82F6';
+}
+
+function autoSvg(colorNombre, idOrden) {
+    const hex = resolverColorHex(colorNombre);
+    const esClaro = ['#F8FAFC', '#F1F5F9', '#CBD5E1', '#EAB308', '#D6C7A9'].includes(hex);
+    const borde = esClaro ? '#64748B' : '#0F172A';
+    return `
+    <div class="s13-car-sprite" data-flip-id="car-${escapeHtml(idOrden)}">
+        <svg viewBox="0 0 68 118" width="54" height="94" aria-hidden="true" class="s13-car-svg">
+            <!-- Sombra en el piso -->
+            <ellipse cx="34" cy="61" rx="25" ry="52" fill="rgba(0,0,0,0.22)" />
+            <!-- Cauchos -->
+            <rect x="6" y="18" width="6" height="19" rx="2" fill="#0F172A" />
+            <rect x="56" y="18" width="6" height="19" rx="2" fill="#0F172A" />
+            <rect x="6" y="79" width="6" height="19" rx="2" fill="#0F172A" />
+            <rect x="56" y="79" width="6" height="19" rx="2" fill="#0F172A" />
+            <!-- Carrocería -->
+            <rect x="10" y="7" width="48" height="104" rx="15" fill="${hex}" stroke="${borde}" stroke-width="2" />
+            <!-- Faros delanteros -->
+            <ellipse cx="18" cy="12" rx="5" ry="2.6" fill="#FEF08A" class="s13-headlight" />
+            <ellipse cx="50" cy="12" rx="5" ry="2.6" fill="#FEF08A" class="s13-headlight" />
+            <!-- Luces traseras -->
+            <rect x="14" y="105" width="11" height="3" rx="1.5" fill="#EF4444" />
+            <rect x="43" y="105" width="11" height="3" rx="1.5" fill="#EF4444" />
+            <!-- Parabrisas y cabina -->
+            <path d="M16 32 Q34 24 52 32 L49 48 Q34 44 19 48 Z" fill="#0F172A" opacity="0.82" />
+            <rect x="18" y="48" width="32" height="29" rx="5" fill="${hex}" stroke="${borde}" stroke-width="1.2" opacity="0.95" />
+            <path d="M19 78 Q34 81 49 78 L51 92 Q34 97 17 92 Z" fill="#0F172A" opacity="0.78" />
+            <!-- Espejos -->
+            <rect x="5" y="34" width="6" height="5" rx="2" fill="${hex}" stroke="${borde}" stroke-width="1" />
+            <rect x="57" y="34" width="6" height="5" rx="2" fill="${hex}" stroke="${borde}" stroke-width="1" />
+        </svg>
+    </div>`;
+}
+
+function fmtHora12(ts) {
+    if (!ts) return '—';
+    const d = new Date(String(ts).replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return String(ts);
+    return d.toLocaleString('es-VE', {
+        day: '2-digit',
+        month: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+    });
+}
+
+$(() => {
+    const $floor = $('#workshopFloor');
+    if (!$floor.length) return;
+
+    const gsapApi = window.gsap || null;
+    const flipPlugin = window.Flip || null;
+    if (gsapApi && flipPlugin) {
+        gsapApi.registerPlugin(flipPlugin);
+    }
+
+    const canCreate = String($floor.data('canCreate')) === '1';
+    const canEdit = String($floor.data('canEdit')) === '1';
+    const modalEstEl = document.getElementById('modalEstacionar');
+    const modalEst = modalEstEl ? new bootstrap.Modal(modalEstEl) : null;
+    const drawerEl = document.getElementById('offcanvasBahia');
+    const drawer = drawerEl ? new bootstrap.Offcanvas(drawerEl) : null;
+
+    let mapaData = { puestos: [], vehiculos_disponibles: [], mecanicos: [], movimientos: [], resumen: {} };
+    let filtroEstado = 'todos';
+    let trasladoActivo = null; // { id_orden, id_puesto_origen, codigo_origen, placa }
+    let puestoAnimarEntrada = null;
+
+    function activarModoTraslado(orden) {
+        trasladoActivo = {
+            id_orden: orden.id_orden,
+            id_puesto_origen: orden.id_puesto,
+            codigo_origen: orden.codigo_puesto,
+            placa: orden.placa,
+        };
+        $('#txtModoTraslado').html(
+            `Moviendo <strong>${escapeHtml(orden.placa)}</strong> desde <strong>${escapeHtml(orden.codigo_puesto)}</strong>. Toca cualquier puesto libre (verde) para estacionarlo allí.`
+        );
+        $('#bannerModoTraslado').removeClass('d-none');
+        drawer?.hide();
+        renderPuestos();
+    }
+
+    function cancelarModoTraslado() {
+        trasladoActivo = null;
+        $('#bannerModoTraslado').addClass('d-none');
+        renderPuestos();
+    }
+
+    function renderBayTile(p) {
+        const ocupado = Boolean(p.id_orden);
+        const esMant = p.estado_fisico === 'Mantenimiento';
+        const esEspera = p.zona === 'Espera_Frente';
+        const libre = !ocupado && !esMant;
+        const esTargetTraslado = Boolean(trasladoActivo && libre);
+
+        let stateClass = 'is-free';
+        if (esMant) stateClass = 'is-maint';
+        else if (ocupado && esEspera) stateClass = 'is-wait-occupied';
+        else if (ocupado) stateClass = 'is-occupied';
+        else if (esEspera) stateClass = 'is-wait-free';
+
+        if (esTargetTraslado) stateClass += ' is-transfer-target';
+
+        const estMeta = ESTADO_ORDEN_META[p.estado_orden] || { label: p.estado_orden, cls: 'bg-secondary-subtle text-secondary-emphasis' };
+
+        let bodyHtml = '';
+        if (esMant) {
+            bodyHtml = `
+                <div class="s13-bay-empty-icon text-warning"><i class="bi bi-cone-striped"></i></div>
+                <div class="small fw-semibold">En Mantenimiento</div>
+                ${canEdit ? '<div class="small s13-muted">Toca para habilitar</div>' : ''}`;
+        } else if (ocupado) {
+            bodyHtml = `
+                <div class="s13-bay-car-wrap" ${canEdit ? `draggable="true" data-drag-orden="${escapeHtml(p.id_orden)}" data-drag-origen="${escapeHtml(p.id_puesto)}" data-drag-placa="${escapeHtml(p.placa)}"` : ''}>
+                    ${autoSvg(p.color, p.id_orden)}
+                </div>
+                <div class="mt-2 w-100 text-center">
+                    <div class="s13-plate-tag mx-auto mb-1">${escapeHtml(p.placa)}</div>
+                    <div class="small fw-bold text-truncate" title="${escapeHtml(`${p.marca} ${p.modelo}`)}">${escapeHtml(`${p.marca} ${p.modelo}`)}</div>
+                    <div class="small s13-muted text-truncate">${escapeHtml(p.cliente_nombre || '')}</div>
+                    <div class="mt-1 d-flex justify-content-center align-items-center gap-1 flex-wrap">
+                        <span class="badge ${estMeta.cls}">${escapeHtml(estMeta.label)}</span>
+                        ${p.mecanico_nombre ? `<span class="badge bg-secondary-subtle text-secondary-emphasis text-truncate" style="max-width: 110px;">${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
+                    </div>
+                </div>`;
+        } else {
+            bodyHtml = `
+                <div class="s13-bay-empty-icon ${esTargetTraslado ? 'text-primary' : ''}"><i class="bi ${esTargetTraslado ? 'bi-arrow-down-circle-fill' : 'bi-plus-circle'}"></i></div>
+                <div class="small fw-semibold">${esTargetTraslado ? 'Mover aquí' : 'Disponible'}</div>
+                <div class="small s13-muted text-truncate w-100 text-center">${escapeHtml(p.especialidad_sugerida || (esEspera ? 'Espera rápida' : 'Multiuso'))}</div>`;
+        }
+
+        return `
+        <button type="button"
+                class="s13-parking-stall ${stateClass}"
+                data-id-puesto="${escapeHtml(p.id_puesto)}"
+                data-ocupado="${ocupado ? '1' : '0'}"
+                data-mant="${esMant ? '1' : '0'}"
+                aria-label="Puesto ${escapeHtml(p.codigo_puesto)} ${ocupado ? `ocupado por ${escapeHtml(p.placa)}` : (esMant ? 'en mantenimiento' : 'disponible')}">
+            <div class="s13-stall-head">
+                <span class="s13-stall-code">${escapeHtml(p.codigo_puesto)}</span>
+                <span class="s13-stall-zone">${esEspera ? 'Frente' : 'Galpón'}</span>
+            </div>
+            <div class="s13-stall-body">
+                ${bodyHtml}
+            </div>
+        </button>`;
+    }
+
+    function renderPuestos() {
+        const term = String($('#filtroBahias').val() || '').trim().toLowerCase();
+        const puestos = Array.isArray(mapaData.puestos) ? mapaData.puestos : [];
+
+        const filtrados = puestos.filter((p) => {
+            const ocupado = Boolean(p.id_orden);
+            if (filtroEstado === 'libres' && (ocupado || p.estado_fisico !== 'Disponible')) return false;
+            if (filtroEstado === 'ocupados' && !ocupado) return false;
+            if (!term) return true;
+            const hay = `${p.codigo_puesto} ${p.nombre_puesto} ${p.placa || ''} ${p.marca || ''} ${p.modelo || ''} ${p.cliente_nombre || ''} ${p.mecanico_nombre || ''}`.toLowerCase();
+            return hay.includes(term);
+        });
+
+        const galpon = filtrados.filter((p) => p.zona !== 'Espera_Frente');
+        const frente = filtrados.filter((p) => p.zona === 'Espera_Frente');
+
+        $('#galponGrid').html(
+            galpon.length ? galpon.map(renderBayTile).join('') : '<div class="text-center s13-muted py-4 w-100">No hay bahías que coincidan con el filtro.</div>'
+        );
+        $('#frenteGrid').html(
+            frente.length ? frente.map(renderBayTile).join('') : '<div class="text-center s13-muted py-3 w-100">Sin espacios frontales con este filtro.</div>'
+        );
+
+        if (puestoAnimarEntrada && gsapApi) {
+            const $car = $(`.s13-parking-stall[data-id-puesto="${puestoAnimarEntrada}"] .s13-car-sprite`);
+            if ($car.length) {
+                gsapApi.fromTo(
+                    $car[0],
+                    { y: 55, opacity: 0, scale: 0.9 },
+                    { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: 'power3.out' }
+                );
+                gsapApi.fromTo(
+                    $car.find('.s13-headlight').toArray(),
+                    { opacity: 0.3 },
+                    { opacity: 1, repeat: 3, yoyo: true, duration: 0.14 }
+                );
+            }
+            puestoAnimarEntrada = null;
+        }
+    }
+
+    function renderResumenYMovimientos() {
+        const r = mapaData.resumen || {};
+        $('#kpiLibresGalpon').text(r.libres_galpon ?? 0);
+        $('#kpiTotalGalpon').text(`De ${r.total_galpon ?? 8} bahías`);
+        $('#kpiOcupadosGalpon').text(r.ocupados_galpon ?? 0);
+        $('#kpiOcupadosFrente').text(r.ocupados_frente ?? 0);
+        $('#kpiLibresFrente').text(`${r.libres_frente ?? 0} libres de ${r.total_frente ?? 2}`);
+        $('#kpiMantenimiento').text(r.mantenimiento ?? 0);
+
+        const movs = Array.isArray(mapaData.movimientos) ? mapaData.movimientos : [];
+        if (!movs.length) {
+            $('#movimientosTimeline').html('<div class="col-12 text-center s13-muted small py-3">Aún no se registran movimientos de bahías hoy.</div>');
+            return;
+        }
+
+        const iconMap = {
+            INGRESO: { ico: 'bi-box-arrow-in-right text-success', lbl: 'Ingreso' },
+            TRASLADO: { ico: 'bi-arrows-move text-primary', lbl: 'Traslado' },
+            SALIDA: { ico: 'bi-box-arrow-right text-warning', lbl: 'Salida' },
+        };
+
+        $('#movimientosTimeline').html(movs.map((m) => {
+            const meta = iconMap[m.tipo_movimiento] || iconMap.INGRESO;
+            const ruta = m.tipo_movimiento === 'TRASLADO'
+                ? `${m.puesto_origen || '—'} → ${m.puesto_destino || '—'}`
+                : (m.puesto_destino || m.puesto_origen || 'Taller');
+            return `
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="p-2 px-3 rounded-3 border d-flex align-items-center justify-content-between gap-2" style="border-color: var(--s13-border) !important; background: var(--s13-subtle);">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <i class="bi ${meta.ico} fs-5 flex-shrink-0"></i>
+                        <div class="min-w-0">
+                            <div class="small fw-bold text-truncate">${escapeHtml(m.placa)} · ${escapeHtml(`${m.marca} ${m.modelo}`)}</div>
+                            <div class="small s13-muted text-truncate">${escapeHtml(meta.lbl)}: ${escapeHtml(ruta)}</div>
+                        </div>
+                    </div>
+                    <span class="small s13-muted text-nowrap s13-tabular">${escapeHtml(fmtHora12(m.fecha_movimiento))}</span>
+                </div>
+            </div>`;
+        }).join(''));
+    }
+
+    function poblarSelectores() {
+        const vehs = Array.isArray(mapaData.vehiculos_disponibles) ? mapaData.vehiculos_disponibles : [];
+        const mecs = Array.isArray(mapaData.mecanicos) ? mapaData.mecanicos : [];
+
+        const optsVeh = vehs.length
+            ? vehs.map((v) => `<option value="${escapeHtml(v.id_vehiculo)}">${escapeHtml(`${v.placa} — ${v.marca} ${v.modelo} (${v.color}) · ${v.cliente_nombre}`)}</option>`).join('')
+            : '<option value="">No hay carros registrados libres (usa "Cliente y Vehículo Nuevo")</option>';
+        $('#est_id_vehiculo').html(optsVeh);
+
+        const optsMec = '<option value="">Sin asignar todavía</option>' + mecs.map((m) =>
+            `<option value="${escapeHtml(m.id_trabajador)}">${escapeHtml(`${m.nombre_completo} (${m.rol_oficial})`)}</option>`
+        ).join('');
+        $('#est_mecanico').html(optsMec);
+        $('#adv_mecanico').html(optsMec);
+    }
+
+    async function cargarMapa(preserveFlip = false) {
+        let state = null;
+        if (preserveFlip && flipPlugin) {
+            state = flipPlugin.getState('.s13-car-sprite');
+        }
+
+        const res = await obtenerMapaBahias();
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo cargar el mapa de bahías.', 'error');
+            return;
+        }
+        mapaData = res.data;
+        poblarSelectores();
+        renderResumenYMovimientos();
+        renderPuestos();
+
+        if (state && flipPlugin) {
+            flipPlugin.from(state, {
+                duration: 0.65,
+                ease: 'power2.inOut',
+                scale: true,
+                absolute: false,
+            });
+        }
+    }
+
+    async function ejecutarTraslado(idOrden, idOrigen, idDestino) {
+        const res = await trasladarVehiculoBahia({
+            id_orden: idOrden,
+            id_puesto_origen: idOrigen,
+            id_puesto_destino: idDestino,
+        });
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo trasladar el vehículo.', 'error');
+            return;
+        }
+        cancelarModoTraslado();
+        mostrarToast(res.mensaje || 'Vehículo trasladado correctamente.', 'success');
+        await cargarMapa(true);
+    }
+
+    function abrirDrawerOcupado(p) {
+        const estMeta = ESTADO_ORDEN_META[p.estado_orden] || { label: p.estado_orden };
+        $('#drawerCodigoPuesto').text(p.codigo_puesto);
+        $('#drawerNombrePuesto').text(`${p.nombre_puesto} (${estMeta.label})`);
+        $('#drawerPlaca').text(p.placa || '—');
+        $('#drawerVehiculo').text(`${p.marca || ''} ${p.modelo || ''} ${p.anio || ''}`.trim());
+        $('#drawerColorKm').text(`Color: ${p.color || '—'} · ${Number(p.kilometraje_actual || 0).toLocaleString('es-VE')} km`);
+        $('#drawerCodigoOrden').text(p.codigo_orden || '');
+        $('#drawerCliente').text(p.cliente_nombre || '—');
+        $('#drawerTelefono').text(p.cliente_telefono || '—');
+        $('#drawerIngreso').text(fmtHora12(p.fecha_ingreso));
+        $('#drawerFalla').text(p.falla_reportada || 'Sin detalle.');
+
+        $('#adv_id_orden').val(p.id_orden);
+        $('#adv_id_puesto').val(p.id_puesto);
+        $('#adv_estado_orden').val(p.estado_orden || 'En_Diagnostico');
+        $('#adv_mecanico').val(p.id_trabajador_jefe || '');
+        $('#adv_diagnostico').val(p.diagnostico_tecnico || '');
+
+        drawer?.show();
+    }
+
+    function abrirModalEstacionar(p) {
+        $('#formEstacionar')[0].reset();
+        $('#est_id_puesto').val(p.id_puesto);
+        $('#estBadgePuesto').text(p.codigo_puesto);
+        $('#estNombrePuesto').text(p.nombre_puesto);
+        $('#est_estado_inicial').val(p.zona === 'Espera_Frente' ? 'Recepcionada' : 'En_Diagnostico');
+        $('#est_modo_rapido').val('0');
+
+        const tabEx = document.getElementById('tabBtnVehExistente');
+        if (tabEx) bootstrap.Tab.getOrCreateInstance(tabEx).show();
+        modalEst?.show();
+    }
+
+    // Eventos de pestañas en Modal Estacionar
+    $('#tabBtnVehExistente').on('shown.bs.tab', () => $('#est_modo_rapido').val('0'));
+    $('#tabBtnVehNuevo').on('shown.bs.tab', () => $('#est_modo_rapido').val('1'));
+
+    // Click en cualquier puesto del plano
+    $(document).on('click', '.s13-parking-stall', async function () {
+        const idPuesto = String($(this).data('idPuesto') || '');
+        const p = (mapaData.puestos || []).find((x) => x.id_puesto === idPuesto);
+        if (!p) return;
+
+        // Si estamos eligiendo destino de traslado:
+        if (trasladoActivo) {
+            if (p.id_orden || p.estado_fisico !== 'Disponible') {
+                mostrarToast('Elige un puesto disponible (borde verde) para trasladar el vehículo.', 'warning');
+                return;
+            }
+            await ejecutarTraslado(trasladoActivo.id_orden, trasladoActivo.id_puesto_origen, p.id_puesto);
+            return;
+        }
+
+        if (p.estado_fisico === 'Mantenimiento') {
+            if (!canEdit) return;
+            const ok = await confirmarAccion(
+                `¿Habilitar puesto ${p.codigo_puesto}?`,
+                'Volverá a estar disponible para recibir vehículos en el plano.',
+                'Sí, habilitar',
+                'question'
+            );
+            if (!ok) return;
+            const res = await cambiarEstadoPuestoMapa(p.id_puesto, 'Disponible');
+            mostrarToast(res.mensaje || 'Puesto habilitado.', res.ok ? 'success' : 'error');
+            if (res.ok) await cargarMapa(false);
+            return;
+        }
+
+        if (p.id_orden) {
+            abrirDrawerOcupado(p);
+            return;
+        }
+
+        if (!canCreate) {
+            mostrarToast('No tienes permiso para ingresar vehículos a bahías.', 'warning');
+            return;
+        }
+        abrirModalEstacionar(p);
+    });
+
+    // Drag & Drop entre bahías en escritorio
+    $(document).on('dragstart', '.s13-bay-car-wrap', function (e) {
+        const dt = e.originalEvent?.dataTransfer;
+        if (!dt) return;
+        dt.setData('text/plain', JSON.stringify({
+            id_orden: $(this).data('dragOrden'),
+            id_puesto_origen: $(this).data('dragOrigen'),
+        }));
+    });
+
+    $(document).on('dragover', '.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free', function (e) {
+        e.preventDefault();
+        $(this).addClass('is-drag-over');
+    });
+
+    $(document).on('dragleave', '.s13-parking-stall', function () {
+        $(this).removeClass('is-drag-over');
+    });
+
+    $(document).on('drop', '.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free', async function (e) {
+        e.preventDefault();
+        $(this).removeClass('is-drag-over');
+        const raw = e.originalEvent?.dataTransfer?.getData('text/plain');
+        if (!raw) return;
+        try {
+            const drag = JSON.parse(raw);
+            const idDest = String($(this).data('idPuesto') || '');
+            if (drag.id_orden && drag.id_puesto_origen && idDest && drag.id_puesto_origen !== idDest) {
+                await ejecutarTraslado(drag.id_orden, drag.id_puesto_origen, idDest);
+            }
+        } catch {
+            // Ignorar payload ajeno
+        }
+    });
+
+    $('#btnIniciarTraslado').on('click', () => {
+        const idOrden = String($('#adv_id_orden').val() || '');
+        const p = (mapaData.puestos || []).find((x) => x.id_orden === idOrden);
+        if (p) activarModoTraslado(p);
+    });
+
+    $('#btnCancelarTraslado').on('click', cancelarModoTraslado);
+
+    $('#btnMarcarMantenimiento').on('click', async () => {
+        const idPuesto = String($('#est_id_puesto').val() || '');
+        const cod = $('#estBadgePuesto').text();
+        const ok = await confirmarAccion(
+            `¿Poner ${cod} en Mantenimiento?`,
+            'La bahía quedará bloqueada en gris y no recibirá carros hasta volver a habilitarla.',
+            'Sí, poner en mantenimiento',
+            'warning'
+        );
+        if (!ok) return;
+        const res = await cambiarEstadoPuestoMapa(idPuesto, 'Mantenimiento');
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo cambiar el estado.', 'error');
+            return;
+        }
+        modalEst?.hide();
+        mostrarToast(res.mensaje || 'Bahía marcada en mantenimiento.', 'success');
+        await cargarMapa(false);
+    });
+
+    $('#formEstacionar').on('submit', async function (e) {
+        e.preventDefault();
+        const esRapido = $('#est_modo_rapido').val() === '1';
+        const idPuesto = String($('#est_id_puesto').val() || '');
+        const falla = String($('#est_falla').val() || '').trim();
+
+        if (falla.length < 3) {
+            mostrarToast('Describe brevemente el motivo o falla de ingreso.', 'warning');
+            $('#est_falla').trigger('focus');
+            return;
+        }
+
+        let res;
+        if (esRapido) {
+            res = await ingresarVehiculoRapido({
+                id_puesto: idPuesto,
+                cedula_rif: $('#rap_cedula').val(),
+                nombre_cliente: $('#rap_cliente').val(),
+                telefono_whatsapp: $('#rap_tel').val(),
+                placa: $('#rap_placa').val(),
+                marca: $('#rap_marca').val(),
+                modelo: $('#rap_modelo').val(),
+                color: $('#rap_color').val(),
+                id_trabajador_jefe: $('#est_mecanico').val(),
+                estado_orden: $('#est_estado_inicial').val(),
+                falla_reportada: falla,
+            });
+        } else {
+            const idVeh = String($('#est_id_vehiculo').val() || '');
+            if (!idVeh) {
+                mostrarToast('Selecciona un vehículo o registra uno nuevo en la pestaña "Cliente y Vehículo Nuevo".', 'warning');
+                return;
+            }
+            res = await ingresarVehiculoBahia({
+                id_puesto: idPuesto,
+                id_vehiculo: idVeh,
+                id_trabajador_jefe: $('#est_mecanico').val(),
+                estado_orden: $('#est_estado_inicial').val(),
+                falla_reportada: falla,
+            });
+        }
+
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo ingresar el vehículo.', 'error');
+            return;
+        }
+
+        puestoAnimarEntrada = idPuesto;
+        modalEst?.hide();
+        mostrarToast(res.mensaje || 'Vehículo ingresado correctamente.', 'success');
+        await cargarMapa(false);
+    });
+
+    $('#formAvanceBahia').on('submit', async function (e) {
+        e.preventDefault();
+        const res = await actualizarOrdenBahia({
+            id_orden: $('#adv_id_orden').val(),
+            estado_orden: $('#adv_estado_orden').val(),
+            id_trabajador_jefe: $('#adv_mecanico').val(),
+            diagnostico_tecnico: $('#adv_diagnostico').val(),
+        });
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo guardar el avance.', 'error');
+            return;
+        }
+        drawer?.hide();
+        mostrarToast(res.mensaje || 'Avance actualizado.', 'success');
+        await cargarMapa(false);
+    });
+
+    $('#btnLiberarBahia').on('click', async () => {
+        const idOrden = String($('#adv_id_orden').val() || '');
+        const idPuesto = String($('#adv_id_puesto').val() || '');
+        const placa = $('#drawerPlaca').text();
+        const ok = await confirmarAccion(
+            `¿Sacar vehículo ${placa}?`,
+            'El vehículo saldrá de la bahía, la orden quedará cerrada como entregada y el puesto volverá a estar libre.',
+            'Sí, sacar vehículo',
+            'question'
+        );
+        if (!ok) return;
+
+        drawer?.hide();
+
+        const $car = $(`.s13-parking-stall[data-id-puesto="${idPuesto}"] .s13-car-sprite`);
+        if ($car.length && gsapApi) {
+            await new Promise((resolve) => {
+                gsapApi.to($car[0], { y: 65, opacity: 0, duration: 0.42, ease: 'power2.in', onComplete: resolve });
+            });
+        }
+
+        const res = await liberarBahia({ id_orden: idOrden, estado_salida: 'Entregada' });
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo liberar la bahía.', 'error');
+            return;
+        }
+        mostrarToast(res.mensaje || 'Puesto liberado.', 'success');
+        await cargarMapa(false);
+    });
+
+    $('#filtroBahias').on('input', renderPuestos);
+    $(document).on('click', '.js-bay-filter', function () {
+        $('.js-bay-filter').removeClass('active');
+        $(this).addClass('active');
+        filtroEstado = String($(this).data('filter') || 'todos');
+        renderPuestos();
+    });
+    $('#btnRefrescarMapa').on('click', () => cargarMapa(false));
+
+    cargarMapa(false);
+});

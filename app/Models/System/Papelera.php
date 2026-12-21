@@ -33,6 +33,14 @@ final class Papelera extends Database
             'detalle'  => 'categoria_media',
             'tiene_estado' => false,
         ],
+        'puesto_taller' => [
+            'db'       => 'system',
+            'etiqueta' => 'Puestos del Galpón',
+            'pk'       => 'id_puesto',
+            'nombre'   => "CONCAT(codigo_puesto, ' — ', nombre_puesto)",
+            'detalle'  => 'zona',
+            'tiene_estado' => false,
+        ],
     ];
 
     private string $entidad = '';

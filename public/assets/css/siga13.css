@@ -1144,6 +1144,221 @@ div.dt-container .page-item.active .page-link {
 .s13-tabular {
   font-variant-numeric: tabular-nums;
 }
+
+/* =========================================================
+   CONTROL DE BAHÍAS (PLANO ESTACIONAMIENTO INTERACTIVO)
+   ========================================================= */
+.s13-workshop-floor {
+  background: var(--s13-subtle);
+  border: 1px solid var(--s13-border);
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+.s13-zone-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+.s13-zone-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.75rem;
+  border-radius: 8px;
+}
+.s13-zone-tag.galpon {
+  background: var(--s13-royal-soft);
+  color: var(--s13-royal);
+}
+.s13-zone-tag.frente {
+  background: rgba(234, 88, 12, 0.14);
+  color: var(--s13-orange);
+}
+.s13-legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.s13-legend-dot.libre { background: #16A34A; }
+.s13-legend-dot.ocupado { background: var(--s13-royal); }
+.s13-legend-dot.espera { background: var(--s13-orange); }
+.s13-legend-dot.mant { background: #64748B; }
+
+.s13-parking-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+.s13-frente-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 620px;
+}
+@media (max-width: 1199.98px) {
+  .s13-parking-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 575.98px) {
+  .s13-parking-grid,
+  .s13-frente-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.s13-parking-stall {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 220px;
+  padding: 0.75rem;
+  border-radius: 14px;
+  border: 2px dashed var(--s13-border);
+  background: var(--s13-card);
+  color: var(--s13-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--s13-ease), border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.s13-parking-stall:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--s13-shadow);
+}
+.s13-parking-stall.is-free {
+  border-color: rgba(22, 163, 74, 0.48);
+}
+.s13-parking-stall.is-free:hover {
+  border-color: #16A34A;
+  background: rgba(22, 163, 74, 0.05);
+}
+.s13-parking-stall.is-wait-free {
+  border-color: rgba(234, 88, 12, 0.45);
+}
+.s13-parking-stall.is-occupied {
+  border-style: solid;
+  border-color: var(--s13-royal);
+  background: color-mix(in srgb, var(--s13-royal) 6%, var(--s13-card));
+}
+.s13-parking-stall.is-wait-occupied {
+  border-style: solid;
+  border-color: var(--s13-orange);
+  background: color-mix(in srgb, var(--s13-orange) 8%, var(--s13-card));
+}
+.s13-parking-stall.is-maint {
+  border-style: dashed;
+  border-color: #64748B;
+  opacity: 0.78;
+  background-image: repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(100, 116, 139, 0.08) 10px, rgba(100, 116, 139, 0.08) 20px);
+}
+.s13-parking-stall.is-transfer-target,
+.s13-parking-stall.is-drag-over {
+  border-style: solid !important;
+  border-color: #16A34A !important;
+  box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.22);
+  transform: scale(1.015);
+}
+
+.s13-stall-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 0.5rem;
+}
+.s13-stall-code {
+  font-size: 0.85rem;
+  font-weight: 800;
+  padding: 0.15rem 0.55rem;
+  border-radius: 6px;
+  background: var(--s13-subtle);
+  border: 1px solid var(--s13-border);
+}
+.s13-stall-zone {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--s13-muted);
+}
+.s13-stall-body {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.s13-bay-empty-icon {
+  font-size: 1.85rem;
+  color: #16A34A;
+  margin-bottom: 0.35rem;
+}
+.s13-bay-car-wrap {
+  cursor: grab;
+  display: flex;
+  justify-content: center;
+}
+.s13-bay-car-wrap:active {
+  cursor: grabbing;
+}
+.s13-car-svg {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+}
+.s13-plate-tag {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 5px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: #FDE047;
+  color: #0F172A;
+  border: 1.5px solid #0F172A;
+}
+
+.s13-drive-lane {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  background: var(--s13-card);
+  border: 1px dashed var(--s13-border);
+}
+.s13-gate-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--s13-royal);
+}
+.s13-lane-line {
+  flex: 1;
+  height: 2px;
+  background-image: linear-gradient(to right, var(--s13-border) 55%, transparent 45%);
+  background-size: 18px 2px;
+}
+.s13-lane-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--s13-muted);
+}
+.s13-bahia-drawer {
+  width: 420px !important;
+  max-width: 100vw;
+  background: var(--s13-card);
+  color: var(--s13-ink);
+}
 .s13-gallery-card {
   background: var(--s13-card);
   border: 1px solid var(--s13-border);

@@ -32,7 +32,7 @@ return [
         'icono' => 'bi-wrench-adjustable',
         'items' => [
             ['nombre' => 'Aliados Externos (CUN-10)', 'ruta' => '#', 'icono' => 'bi-truck', 'permiso' => 'OALI', 'activo' => false],
-            ['nombre' => 'Control de Bahías (Galpón)', 'ruta' => '#', 'icono' => 'bi-grid-3x3-gap', 'permiso' => 'OCUP', 'activo' => false],
+            ['nombre' => 'Control de Bahías (Galpón)', 'ruta' => 'ControlBahias', 'icono' => 'bi-grid-3x3-gap', 'permiso' => 'OCUP', 'activo' => true],
             ['nombre' => 'Diagnóstico Técnico (CUN-06)', 'ruta' => '#', 'icono' => 'bi-cpu', 'permiso' => 'DIAG', 'activo' => false],
             ['nombre' => 'Ejecutar Reparación (CUN-08)', 'ruta' => '#', 'icono' => 'bi-tools', 'permiso' => 'ORDE', 'activo' => false],
             ['nombre' => 'Garantías Post-Servicio (CUN-13)', 'ruta' => '#', 'icono' => 'bi-shield-check', 'permiso' => 'GARA', 'activo' => false],
@@ -71,7 +71,7 @@ return [
             ['nombre' => 'Categorías de Repuestos', 'ruta' => 'CategoriaRepuesto', 'icono' => 'bi-tags', 'permiso' => 'CATR', 'activo' => true],
             ['nombre' => 'Galería Multimedia', 'ruta' => 'Galeria', 'icono' => 'bi-images', 'permiso' => 'GALE', 'activo' => true],
             ['nombre' => 'Métodos de Pago', 'ruta' => '#', 'icono' => 'bi-currency-exchange', 'permiso' => 'MPAG', 'activo' => false],
-            ['nombre' => 'Puestos del Galpón', 'ruta' => '#', 'icono' => 'bi-geo-alt', 'permiso' => 'PUES', 'activo' => false],
+            ['nombre' => 'Puestos del Galpón', 'ruta' => 'PuestoTaller', 'icono' => 'bi-geo-alt', 'permiso' => 'PUES', 'activo' => true],
             ['nombre' => 'Tasa BCV', 'ruta' => 'TasaBcv', 'icono' => 'bi-graph-up-arrow', 'permiso' => 'BCV', 'activo' => true],
         ],
     ],

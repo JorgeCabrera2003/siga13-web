@@ -36,7 +36,7 @@
                 <div>
                     <div class="small text-muted fw-semibold mb-1">Puestos del Taller</div>
                     <div class="h4 fw-bold mb-1"><?= (int) $resumen['puestos_galpon'] ?> + 2 Frente</div>
-                    <div class="small text-muted">Espacios listos para vehículos</div>
+                    <a href="<?= pageUrl('ControlBahias') ?>" class="small text-decoration-none fw-semibold s13-inline-link">Abrir mapa en vivo →</a>
                 </div>
                 <span class="s13-kpi-icon neutral"><i class="bi bi-grid-3x3-gap-fill"></i></span>
             </div>

@@ -22,6 +22,7 @@ return [
     'metodo_pago'                => 'MPAG',
     'categoria_repuesto'         => 'CATR',
     'puesto_taller'              => 'PUES',
+    'movimiento_puesto'          => 'MOVP',
     'catalogo_servicio'          => 'SERV',
     'cliente'                    => 'CLIE',
     'trabajador'                 => 'TRAB',

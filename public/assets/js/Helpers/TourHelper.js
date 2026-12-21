@@ -427,6 +427,19 @@ function getSteps(page, mode) {
         ];
     }
 
+    if (page === 'ControlBahias') {
+        return [
+            {
+                element: '#galponGrid',
+                popover: { title: 'Bahías internas del Galpón', description: 'Toca un puesto verde para ingresar un vehículo, o toca un carro estacionado para actualizar su avance, moverlo o darle salida.', side: 'top' },
+            },
+            {
+                element: '#frenteGrid',
+                popover: { title: 'Espera temporal al frente', description: 'Cuando el galpón esté lleno, ubica temporalmente el vehículo al frente y luego muévelo adentro.', side: 'top' },
+            },
+        ];
+    }
+
     if (mode === 'puestos') {
         return [
             {

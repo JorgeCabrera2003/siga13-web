@@ -106,6 +106,30 @@ return [
                 ],
             ],
         ],
+        'ControlBahias' => [
+            'titulo'    => 'Control de Bahías (Galpón)',
+            'icono'     => 'bi-grid-3x3-gap',
+            'resumen'   => 'Mapa en vivo tipo estacionamiento para ingresar vehículos, moverlos entre el frente y el galpón, y liberar puestos al salir.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Recorrido por el Plano en Vivo',
+                    'icono'         => 'bi-map',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Ubica las bahías libres, carros estacionados, zona de espera frontal y panel lateral.',
+                    'tour_page'     => 'ControlBahias',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
+        'PuestoTaller' => [
+            'titulo'    => 'Puestos del Galpón',
+            'icono'     => 'bi-geo-alt',
+            'resumen'   => 'Configura las bahías físicas del taller, espacios de espera al frente y su disponibilidad de mantenimiento.',
+            'secciones' => [],
+        ],
         'Perfil' => [
             'titulo'    => 'Mi Perfil de Usuario',
             'icono'     => 'bi-person-badge',
