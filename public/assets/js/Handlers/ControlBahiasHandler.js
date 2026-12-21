@@ -113,6 +113,7 @@ $(() => {
 
     let mapaData = { puestos: [], vehiculos_disponibles: [], mecanicos: [], movimientos: [], resumen: {} };
     let filtroEstado = 'todos';
+    let mostrarTodosMovs = false;
     let trasladoActivo = null; // { id_orden, id_puesto_origen, codigo_origen, placa }
     let dragActivo = null;
     let puestoAnimarEntrada = null;
@@ -256,34 +257,48 @@ $(() => {
         $('#kpiMantenimiento').text(r.mantenimiento ?? 0);
 
         const movs = Array.isArray(mapaData.movimientos) ? mapaData.movimientos : [];
+        const $btnToggle = $('#btnToggleMovimientos');
         if (!movs.length) {
+            $btnToggle.addClass('d-none');
             $('#movimientosTimeline').html('<div class="col-12 text-center s13-muted small py-3">Aún no se registran movimientos de bahías hoy.</div>');
             return;
         }
 
+        if (movs.length > 6) {
+            $btnToggle.removeClass('d-none').text(mostrarTodosMovs ? 'Ver solo 6 recientes' : `Ver todos (${movs.length})`);
+        } else {
+            $btnToggle.addClass('d-none');
+        }
+
+        const visibles = mostrarTodosMovs ? movs : movs.slice(0, 6);
         const iconMap = {
-            INGRESO: { ico: 'bi-box-arrow-in-right text-success', lbl: 'Ingreso' },
-            TRASLADO: { ico: 'bi-arrows-move text-primary', lbl: 'Traslado' },
-            SALIDA: { ico: 'bi-box-arrow-right text-warning', lbl: 'Salida' },
+            INGRESO: { ico: 'bi-box-arrow-in-right', badge: 'bg-success-subtle text-success-emphasis', lbl: 'Ingreso' },
+            TRASLADO: { ico: 'bi-arrows-move', badge: 'bg-primary-subtle text-primary-emphasis', lbl: 'Traslado' },
+            SALIDA: { ico: 'bi-box-arrow-right', badge: 'bg-warning-subtle text-warning-emphasis', lbl: 'Salida' },
         };
 
-        $('#movimientosTimeline').html(movs.map((m) => {
+        $('#movimientosTimeline').html(visibles.map((m) => {
             const meta = iconMap[m.tipo_movimiento] || iconMap.INGRESO;
             const ruta = m.tipo_movimiento === 'TRASLADO'
                 ? `${m.puesto_origen || '—'} → ${m.puesto_destino || '—'}`
                 : (m.puesto_destino || m.puesto_origen || 'Taller');
             return `
-            <div class="col-12 col-md-6 col-xl-4">
-                <div class="p-2 px-3 rounded-3 border d-flex align-items-center justify-content-between gap-2" style="border-color: var(--s13-border) !important; background: var(--s13-subtle);">
-                    <div class="d-flex align-items-center gap-2 min-w-0">
-                        <i class="bi ${meta.ico} fs-5 flex-shrink-0"></i>
-                        <div class="min-w-0">
-                            <div class="small fw-bold text-truncate">${escapeHtml(m.placa)} · ${escapeHtml(`${m.marca} ${m.modelo}`)}</div>
-                            <div class="small s13-muted text-truncate">${escapeHtml(meta.lbl)}: ${escapeHtml(ruta)}</div>
+            <div class="col-12 col-lg-6">
+                <article class="s13-mov-card">
+                    <div class="s13-mov-top">
+                        <div class="s13-mov-car">
+                            <span class="s13-plate-mini">${escapeHtml(m.placa)}</span>
+                            <span class="fw-bold small text-truncate">${escapeHtml(`${m.marca} ${m.modelo}`)}</span>
                         </div>
+                        <time class="s13-mov-time s13-tabular">${escapeHtml(fmtHora12(m.fecha_movimiento))}</time>
                     </div>
-                    <span class="small s13-muted text-nowrap s13-tabular">${escapeHtml(fmtHora12(m.fecha_movimiento))}</span>
-                </div>
+                    <div class="s13-mov-bottom">
+                        <span class="badge ${meta.badge} d-inline-flex align-items-center gap-1">
+                            <i class="bi ${meta.ico}"></i><span>${escapeHtml(meta.lbl)}</span>
+                        </span>
+                        <span class="small fw-semibold text-truncate">${escapeHtml(ruta)}</span>
+                    </div>
+                </article>
             </div>`;
         }).join(''));
     }
@@ -622,6 +637,10 @@ $(() => {
         renderPuestos();
     });
     $('#btnRefrescarMapa').on('click', () => cargarMapa(false));
+    $('#btnToggleMovimientos').on('click', () => {
+        mostrarTodosMovs = !mostrarTodosMovs;
+        renderResumenYMovimientos();
+    });
 
     cargarMapa(false);
 });

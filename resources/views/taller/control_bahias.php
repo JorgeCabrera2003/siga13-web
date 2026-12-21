@@ -9,7 +9,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 
 <!-- Barra de resumen en vivo -->
 <section aria-label="Resumen de ocupación del taller" class="row g-3 mb-4 s13-stagger">
-    <article class="col-6 col-xl-3">
+    <article class="col-12 col-sm-6 col-xl-3">
         <div class="s13-kpi-card success h-100">
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
@@ -22,7 +22,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
         </div>
     </article>
 
-    <article class="col-6 col-xl-3">
+    <article class="col-12 col-sm-6 col-xl-3">
         <div class="s13-kpi-card royal h-100">
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
@@ -35,7 +35,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
         </div>
     </article>
 
-    <article class="col-6 col-xl-3">
+    <article class="col-12 col-sm-6 col-xl-3">
         <div class="s13-kpi-card accent h-100">
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
@@ -48,7 +48,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
         </div>
     </article>
 
-    <article class="col-6 col-xl-3">
+    <article class="col-12 col-sm-6 col-xl-3">
         <div class="s13-kpi-card h-100">
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
@@ -80,25 +80,27 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
             <h2 class="h5 fw-bold mb-0"><i class="bi bi-map me-2 text-primary"></i>Plano del Taller</h2>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
-            <div class="input-group s13-search-group" style="width: 240px;">
+        <div class="s13-bahias-controls d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
+            <div class="input-group s13-search-group s13-bahias-search">
                 <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
                 <input type="search" id="filtroBahias" class="form-control" placeholder="Buscar placa o cliente..." autocomplete="off">
             </div>
 
-            <div class="s13-segmented" role="group" aria-label="Filtrar bahías">
+            <div class="s13-segmented s13-bahias-seg" role="group" aria-label="Filtrar bahías">
                 <button type="button" class="s13-seg-btn active js-bay-filter" data-filter="todos">Todos</button>
                 <button type="button" class="s13-seg-btn js-bay-filter" data-filter="libres">Libres</button>
                 <button type="button" class="s13-seg-btn js-bay-filter" data-filter="ocupados">Ocupados</button>
             </div>
 
-            <button type="button" id="btnRefrescarMapa" class="btn s13-btn-secondary s13-btn-compact" title="Actualizar">
-                <i class="bi bi-arrow-clockwise"></i><span>Actualizar</span>
-            </button>
+            <div class="d-flex align-items-center gap-2 s13-bahias-btns">
+                <button type="button" id="btnRefrescarMapa" class="btn s13-btn-secondary s13-btn-compact flex-fill" title="Actualizar">
+                    <i class="bi bi-arrow-clockwise"></i><span>Actualizar</span>
+                </button>
 
-            <a href="<?= pageUrl('PuestoTaller') ?>" class="btn s13-btn-secondary s13-btn-compact" title="Puestos">
-                <i class="bi bi-sliders"></i><span>Puestos</span>
-            </a>
+                <a href="<?= pageUrl('PuestoTaller') ?>" class="btn s13-btn-secondary s13-btn-compact flex-fill" title="Puestos">
+                    <i class="bi bi-sliders"></i><span>Puestos</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -140,11 +142,12 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 
 <!-- Historial reciente -->
 <section class="s13-panel" aria-label="Últimos Movimientos">
-    <div class="s13-panel-head">
+    <div class="s13-panel-head flex-wrap gap-2">
         <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Últimos Movimientos</h2>
+        <button type="button" id="btnToggleMovimientos" class="btn btn-sm s13-btn-secondary d-none"></button>
     </div>
     <div class="p-3 p-md-4">
-        <div id="movimientosTimeline" class="row g-2"></div>
+        <div id="movimientosTimeline" class="row g-3"></div>
     </div>
 </section>
 

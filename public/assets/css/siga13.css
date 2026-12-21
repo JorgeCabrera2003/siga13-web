@@ -1380,6 +1380,76 @@ div.dt-container .page-item.active .page-link {
   background: var(--s13-card);
   color: var(--s13-ink);
 }
+.s13-bahias-search {
+  width: 240px;
+}
+@media (max-width: 991.98px) {
+  .s13-bahias-controls {
+    width: 100%;
+  }
+  .s13-bahias-search {
+    flex: 1 1 220px;
+    width: auto;
+  }
+}
+@media (max-width: 575.98px) {
+  .s13-bahias-search,
+  .s13-bahias-seg,
+  .s13-bahias-btns {
+    width: 100%;
+  }
+  .s13-bahias-seg .s13-seg-btn {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+}
+.s13-mov-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--s13-border);
+  background: var(--s13-subtle);
+  overflow: hidden;
+}
+.s13-mov-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.s13-mov-car {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.s13-mov-time {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  color: var(--s13-muted);
+  white-space: nowrap;
+}
+.s13-mov-bottom {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.s13-plate-mini {
+  flex-shrink: 0;
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  background: #FDE047;
+  color: #0F172A;
+  border: 1px solid #0F172A;
+}
 .s13-gallery-card {
   background: var(--s13-card);
   border: 1px solid var(--s13-border);
