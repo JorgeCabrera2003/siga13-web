@@ -112,7 +112,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                         </div>
 
                         <div class="mt-2">
-                            <label for="gal_foto" class="form-label fw-semibold small mb-1" id="lbl_gal_foto">Archivo de imagen *</label>
+                            <label for="gal_foto" class="form-label fw-semibold small mb-1" id="lbl_gal_foto">Archivo de imagen <span class="s13-req">*</span></label>
                             <input type="file" id="gal_foto" name="foto" class="form-control form-control-sm" accept="image/jpeg,image/png,image/webp">
                             <div class="form-text small">Máximo 5 MB. Se optimiza automáticamente al guardar.</div>
                         </div>
@@ -136,11 +136,11 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                     <div class="col-12 col-md-7">
                         <div class="row g-3">
                             <div class="col-12">
-                                <label for="gal_titulo" class="form-label fw-semibold">Título descriptivo *</label>
+                                <label for="gal_titulo" class="form-label fw-semibold">Título descriptivo <span class="s13-req">*</span></label>
                                 <input type="text" id="gal_titulo" name="titulo" class="form-control" maxlength="100" required placeholder="Se completa automático al elegir la foto">
                             </div>
                             <div class="col-12">
-                                <label for="gal_categoria" class="form-label fw-semibold">¿A qué carpeta pertenece? *</label>
+                                <label for="gal_categoria" class="form-label fw-semibold">¿A qué carpeta pertenece? <span class="s13-req">*</span></label>
                                 <select id="gal_categoria" name="categoria_media" class="form-select" required>
                                     <option value="general">General</option>
                                     <option value="vehiculo">Carros (Recepción / Daños)</option>

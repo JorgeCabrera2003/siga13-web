@@ -62,18 +62,18 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 
                 <div class="row g-3">
                     <div class="col-12 col-sm-5">
-                        <label for="codigo_puesto" class="form-label fw-semibold">Código *</label>
+                        <label for="codigo_puesto" class="form-label fw-semibold">Código <span class="s13-req">*</span></label>
                         <input type="text" id="codigo_puesto" name="codigo_puesto" class="form-control text-uppercase" maxlength="15" required placeholder="Ej. B-09 o ESP-03">
                     </div>
                     <div class="col-12 col-sm-7">
-                        <label for="zona" class="form-label fw-semibold">Zona del taller *</label>
+                        <label for="zona" class="form-label fw-semibold">Zona del taller <span class="s13-req">*</span></label>
                         <select id="zona" name="zona" class="form-select" required>
                             <option value="Galpon">Galpón (Interno)</option>
                             <option value="Espera_Frente">Espera al Frente (Exterior)</option>
                         </select>
                     </div>
                     <div class="col-12">
-                        <label for="nombre_puesto" class="form-label fw-semibold">Nombre descriptivo *</label>
+                        <label for="nombre_puesto" class="form-label fw-semibold">Nombre descriptivo <span class="s13-req">*</span></label>
                         <input type="text" id="nombre_puesto" name="nombre_puesto" class="form-control" maxlength="60" required placeholder="Ej. Bahía 9 (Alineación)">
                     </div>
                     <div class="col-12 col-sm-6">
@@ -81,7 +81,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                         <input type="text" id="especialidad_sugerida" name="especialidad_sugerida" class="form-control" maxlength="80" placeholder="Ej. Frenos, Motor, Escáner">
                     </div>
                     <div class="col-12 col-sm-6">
-                        <label for="estado_fisico" class="form-label fw-semibold">Estado físico *</label>
+                        <label for="estado_fisico" class="form-label fw-semibold">Estado físico <span class="s13-req">*</span></label>
                         <select id="estado_fisico" name="estado_fisico" class="form-select" required>
                             <option value="Disponible">Disponible para vehículos</option>
                             <option value="Mantenimiento">En Mantenimiento</option>

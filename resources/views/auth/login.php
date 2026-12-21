@@ -68,7 +68,7 @@
 
             <form id="formLogin" novalidate autocomplete="off">
                 <div class="mb-3">
-                    <label for="identificador" class="form-label fw-semibold small">Usuario o Correo</label>
+                    <label for="identificador" class="form-label fw-semibold small">Usuario o Correo <span class="s13-req">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
                         <input type="text" class="form-control" id="identificador" name="identificador"
@@ -78,7 +78,7 @@
                 </div>
 
                 <div class="mb-2">
-                    <label for="password" class="form-label fw-semibold small">Contraseña</label>
+                    <label for="password" class="form-label fw-semibold small">Contraseña <span class="s13-req">*</span></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
                         <input type="password" class="form-control" id="password" name="password"

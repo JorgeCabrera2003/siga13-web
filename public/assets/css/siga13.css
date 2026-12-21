@@ -1144,6 +1144,11 @@ div.dt-container .page-item.active .page-link {
 .s13-tabular {
   font-variant-numeric: tabular-nums;
 }
+.s13-req {
+  color: #EF4444;
+  font-weight: 800;
+  margin-left: 2px;
+}
 
 /* =========================================================
    CONTROL DE BAHÍAS (PLANO ESTACIONAMIENTO INTERACTIVO)
@@ -1223,7 +1228,23 @@ div.dt-container .page-item.active .page-link {
   color: var(--s13-ink);
   text-align: left;
   cursor: pointer;
-  transition: transform 160ms var(--s13-ease), border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  user-select: none;
+  transition: transform 160ms var(--s13-ease), border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease, opacity 150ms ease;
+}
+.s13-parking-stall[draggable="true"] {
+  cursor: grab;
+}
+.s13-parking-stall[draggable="true"]:active {
+  cursor: grabbing;
+}
+.s13-parking-stall.is-dragging {
+  opacity: 0.45;
+  transform: scale(0.97);
+}
+.s13-parking-stall.is-drop-ready {
+  border-color: #16A34A !important;
+  background: rgba(22, 163, 74, 0.08);
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
 }
 .s13-parking-stall:hover {
   transform: translateY(-2px);

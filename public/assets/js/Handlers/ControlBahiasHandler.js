@@ -114,6 +114,7 @@ $(() => {
     let mapaData = { puestos: [], vehiculos_disponibles: [], mecanicos: [], movimientos: [], resumen: {} };
     let filtroEstado = 'todos';
     let trasladoActivo = null; // { id_orden, id_puesto_origen, codigo_origen, placa }
+    let dragActivo = null;
     let puestoAnimarEntrada = null;
 
     function activarModoTraslado(orden) {
@@ -162,7 +163,7 @@ $(() => {
                 ${canEdit ? '<div class="small s13-muted">Toca para habilitar</div>' : ''}`;
         } else if (ocupado) {
             bodyHtml = `
-                <div class="s13-bay-car-wrap" ${canEdit ? `draggable="true" data-drag-orden="${escapeHtml(p.id_orden)}" data-drag-origen="${escapeHtml(p.id_puesto)}" data-drag-placa="${escapeHtml(p.placa)}"` : ''}>
+                <div class="s13-bay-car-wrap">
                     ${autoSvg(p.color, p.id_orden)}
                 </div>
                 <div class="mt-2 w-100 text-center">
@@ -181,13 +182,19 @@ $(() => {
                 <div class="small s13-muted text-truncate w-100 text-center">${escapeHtml(p.especialidad_sugerida || (esEspera ? 'Espera rápida' : 'Multiuso'))}</div>`;
         }
 
+        const dragAttrs = (ocupado && canEdit)
+            ? `draggable="true" data-id-orden="${escapeHtml(p.id_orden)}"`
+            : '';
+
         return `
-        <button type="button"
-                class="s13-parking-stall ${stateClass}"
-                data-id-puesto="${escapeHtml(p.id_puesto)}"
-                data-ocupado="${ocupado ? '1' : '0'}"
-                data-mant="${esMant ? '1' : '0'}"
-                aria-label="Puesto ${escapeHtml(p.codigo_puesto)} ${ocupado ? `ocupado por ${escapeHtml(p.placa)}` : (esMant ? 'en mantenimiento' : 'disponible')}">
+        <div role="button"
+             tabindex="0"
+             class="s13-parking-stall ${stateClass}"
+             data-id-puesto="${escapeHtml(p.id_puesto)}"
+             data-ocupado="${ocupado ? '1' : '0'}"
+             data-mant="${esMant ? '1' : '0'}"
+             ${dragAttrs}
+             aria-label="Puesto ${escapeHtml(p.codigo_puesto)} ${ocupado ? `ocupado por ${escapeHtml(p.placa)}` : (esMant ? 'en mantenimiento' : 'disponible')}">
             <div class="s13-stall-head">
                 <span class="s13-stall-code">${escapeHtml(p.codigo_puesto)}</span>
                 <span class="s13-stall-zone">${esEspera ? 'Frente' : 'Galpón'}</span>
@@ -195,7 +202,7 @@ $(() => {
             <div class="s13-stall-body">
                 ${bodyHtml}
             </div>
-        </button>`;
+        </div>`;
     }
 
     function renderPuestos() {
@@ -420,38 +427,62 @@ $(() => {
         abrirModalEstacionar(p);
     });
 
-    // Drag & Drop entre bahías en escritorio
-    $(document).on('dragstart', '.s13-bay-car-wrap', function (e) {
-        const dt = e.originalEvent?.dataTransfer;
-        if (!dt) return;
-        dt.setData('text/plain', JSON.stringify({
-            id_orden: $(this).data('dragOrden'),
-            id_puesto_origen: $(this).data('dragOrigen'),
-        }));
+    $(document).on('keydown', '.s13-parking-stall', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $(this).trigger('click');
+        }
     });
 
-    $(document).on('dragover', '.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free', function (e) {
+    // Drag & Drop directo sobre toda la tarjeta de bahía ocupada
+    $(document).on('dragstart', '.s13-parking-stall[draggable="true"]', function (e) {
+        const idOrden = String($(this).data('idOrden') || '');
+        const idOrigen = String($(this).data('idPuesto') || '');
+        if (!idOrden || !idOrigen) return;
+
+        dragActivo = { id_orden: idOrden, id_puesto_origen: idOrigen };
+        const dt = e.originalEvent?.dataTransfer;
+        if (dt) {
+            dt.effectAllowed = 'move';
+            dt.setData('text/plain', JSON.stringify(dragActivo));
+        }
+        $(this).addClass('is-dragging');
+        $('.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free').addClass('is-drop-ready');
+    });
+
+    $(document).on('dragend', '.s13-parking-stall', function () {
+        dragActivo = null;
+        $('.s13-parking-stall').removeClass('is-dragging is-drop-ready is-drag-over');
+    });
+
+    $(document).on('dragenter dragover', '.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free', function (e) {
         e.preventDefault();
+        if (e.originalEvent?.dataTransfer) {
+            e.originalEvent.dataTransfer.dropEffect = 'move';
+        }
         $(this).addClass('is-drag-over');
     });
 
-    $(document).on('dragleave', '.s13-parking-stall', function () {
-        $(this).removeClass('is-drag-over');
+    $(document).on('dragleave', '.s13-parking-stall', function (e) {
+        if (!this.contains(e.relatedTarget)) {
+            $(this).removeClass('is-drag-over');
+        }
     });
 
     $(document).on('drop', '.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free', async function (e) {
         e.preventDefault();
-        $(this).removeClass('is-drag-over');
-        const raw = e.originalEvent?.dataTransfer?.getData('text/plain');
-        if (!raw) return;
-        try {
-            const drag = JSON.parse(raw);
-            const idDest = String($(this).data('idPuesto') || '');
-            if (drag.id_orden && drag.id_puesto_origen && idDest && drag.id_puesto_origen !== idDest) {
-                await ejecutarTraslado(drag.id_orden, drag.id_puesto_origen, idDest);
+        const idDest = String($(this).data('idPuesto') || '');
+        let drag = dragActivo;
+        if (!drag) {
+            const raw = e.originalEvent?.dataTransfer?.getData('text/plain');
+            if (raw) {
+                try { drag = JSON.parse(raw); } catch { drag = null; }
             }
-        } catch {
-            // Ignorar payload ajeno
+        }
+        dragActivo = null;
+        $('.s13-parking-stall').removeClass('is-dragging is-drop-ready is-drag-over');
+        if (drag && drag.id_orden && drag.id_puesto_origen && idDest && drag.id_puesto_origen !== idDest) {
+            await ejecutarTraslado(drag.id_orden, drag.id_puesto_origen, idDest);
         }
     });
 

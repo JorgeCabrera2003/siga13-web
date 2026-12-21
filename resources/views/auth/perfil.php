@@ -197,13 +197,13 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                             <input type="text" class="form-control" value="@<?= e($perfil['username'] ?? '') ?>" disabled readonly>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label for="perfil_nombre" class="form-label fw-semibold small">Nombre completo *</label>
+                            <label for="perfil_nombre" class="form-label fw-semibold small">Nombre completo <span class="s13-req">*</span></label>
                             <input type="text" class="form-control" id="perfil_nombre" name="nombre_completo"
                                    value="<?= e($perfil['nombre_completo'] ?? '') ?>" maxlength="80" required>
                             <div class="invalid-feedback">Escribe un nombre válido (3 a 80 caracteres).</div>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label for="perfil_correo" class="form-label fw-semibold small">Correo electrónico *</label>
+                            <label for="perfil_correo" class="form-label fw-semibold small">Correo electrónico <span class="s13-req">*</span></label>
                             <input type="email" class="form-control" id="perfil_correo" name="correo"
                                    value="<?= e($perfil['correo'] ?? '') ?>" maxlength="120" required>
                             <div class="invalid-feedback">Ingresa un correo electrónico válido.</div>
@@ -274,7 +274,7 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                 <form id="formPerfilPassword" novalidate>
                     <div class="row g-3 mb-4">
                         <div class="col-12 col-lg-4">
-                            <label for="pass_actual" class="form-label fw-semibold small">Contraseña actual *</label>
+                            <label for="pass_actual" class="form-label fw-semibold small">Contraseña actual <span class="s13-req">*</span></label>
                             <div class="input-group">
                                 <input type="password" class="form-control" id="pass_actual" name="password_actual" placeholder="Tu clave actual" maxlength="100" required>
                                 <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_actual" aria-label="Mostrar u ocultar contraseña actual">
@@ -285,7 +285,7 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                         </div>
 
                         <div class="col-12 col-md-6 col-lg-4">
-                            <label for="pass_nueva" class="form-label fw-semibold small">Nueva contraseña *</label>
+                            <label for="pass_nueva" class="form-label fw-semibold small">Nueva contraseña <span class="s13-req">*</span></label>
                             <div class="input-group">
                                 <input type="password" class="form-control" id="pass_nueva" name="password_nueva" placeholder="Mínimo 4 caracteres" maxlength="100" required>
                                 <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_nueva" aria-label="Mostrar u ocultar nueva contraseña">
@@ -296,7 +296,7 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                         </div>
 
                         <div class="col-12 col-md-6 col-lg-4">
-                            <label for="pass_confirmar" class="form-label fw-semibold small">Rectificar nueva contraseña *</label>
+                            <label for="pass_confirmar" class="form-label fw-semibold small">Rectificar nueva contraseña <span class="s13-req">*</span></label>
                             <div class="input-group">
                                 <input type="password" class="form-control" id="pass_confirmar" name="password_confirmar" placeholder="Repite la nueva clave" maxlength="100" required>
                                 <button class="btn s13-btn-secondary s13-toggle-pass" type="button" data-target="#pass_confirmar" aria-label="Mostrar u ocultar confirmación">
@@ -382,7 +382,7 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                 </div>
 
                 <div class="text-start mb-3">
-                    <label for="inpFotoArchivo" class="form-label fw-semibold small">Seleccionar fotografía *</label>
+                    <label for="inpFotoArchivo" class="form-label fw-semibold small">Seleccionar fotografía <span class="s13-req">*</span></label>
                     <input type="file" class="form-control" id="inpFotoArchivo" name="foto" accept="image/jpeg,image/png,image/webp" required>
                     <div class="form-text">Formatos JPG, PNG o WebP (máximo 2 MB). Sirve como registro visual en el sistema.</div>
                 </div>

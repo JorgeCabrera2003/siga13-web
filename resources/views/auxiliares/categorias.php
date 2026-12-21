@@ -43,7 +43,7 @@
                 <input type="hidden" id="id_categoria" name="id_categoria">
 
                 <div class="mb-3">
-                    <label for="nombre_categoria" class="form-label fw-semibold small">Nombre del grupo *</label>
+                    <label for="nombre_categoria" class="form-label fw-semibold small">Nombre del grupo <span class="s13-req">*</span></label>
                     <input type="text" class="form-control" id="nombre_categoria" name="nombre_categoria"
                            placeholder="Ej. Frenos, Aceites, Sensores" maxlength="80" required>
                     <div class="invalid-feedback">Escribe un nombre claro de entre 3 y 80 letras o números.</div>
@@ -51,7 +51,7 @@
 
                 <div class="row g-3 mb-3">
                     <div class="col-12" id="wrapTipo">
-                        <label for="tipo" class="form-label fw-semibold small">¿Qué tipo de artículo agrupa? *</label>
+                        <label for="tipo" class="form-label fw-semibold small">¿Qué tipo de artículo agrupa? <span class="s13-req">*</span></label>
                         <select class="form-select" id="tipo" name="tipo" required>
                             <option value="repuesto">Repuesto (para venta o instalación)</option>
                             <option value="consumible">Material de taller (silicón, grasa, teipe)</option>

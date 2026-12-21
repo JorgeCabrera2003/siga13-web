@@ -73,12 +73,11 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
     </button>
 </div>
 
-<!-- Plano Visual Interactivo del Estacionamiento / Taller -->
-<section class="s13-panel mb-4" aria-label="Plano interactivo de bahías del taller">
+<!-- Plano Visual Interactivo del Taller -->
+<section class="s13-panel mb-4" aria-label="Plano del Taller">
     <div class="s13-panel-head flex-wrap gap-3">
         <div>
-            <h2 class="h5 fw-bold mb-1"><i class="bi bi-map me-2 text-primary"></i>Plano en Vivo del Taller</h2>
-            <p class="s13-muted small mb-0">Toca un puesto libre para ingresar un carro, toca un carro para ver o editar su orden, o arrastra/mueve entre bahías.</p>
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-map me-2 text-primary"></i>Plano del Taller</h2>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
@@ -87,28 +86,27 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                 <input type="search" id="filtroBahias" class="form-control" placeholder="Buscar placa o cliente..." autocomplete="off">
             </div>
 
-            <div class="s13-segmented" role="group" aria-label="Filtrar estado de bahías">
+            <div class="s13-segmented" role="group" aria-label="Filtrar bahías">
                 <button type="button" class="s13-seg-btn active js-bay-filter" data-filter="todos">Todos</button>
                 <button type="button" class="s13-seg-btn js-bay-filter" data-filter="libres">Libres</button>
                 <button type="button" class="s13-seg-btn js-bay-filter" data-filter="ocupados">Ocupados</button>
             </div>
 
-            <button type="button" id="btnRefrescarMapa" class="btn s13-btn-secondary s13-btn-compact" title="Actualizar plano">
+            <button type="button" id="btnRefrescarMapa" class="btn s13-btn-secondary s13-btn-compact" title="Actualizar">
                 <i class="bi bi-arrow-clockwise"></i><span>Actualizar</span>
             </button>
 
-            <a href="<?= pageUrl('PuestoTaller') ?>" class="btn s13-btn-secondary s13-btn-compact" title="Administrar puestos físicos">
+            <a href="<?= pageUrl('PuestoTaller') ?>" class="btn s13-btn-secondary s13-btn-compact" title="Puestos">
                 <i class="bi bi-sliders"></i><span>Puestos</span>
             </a>
         </div>
     </div>
 
-    <!-- Leyenda clara de estados -->
+    <!-- Leyenda -->
     <div class="px-4 py-2 border-bottom d-flex flex-wrap align-items-center gap-3 small" style="border-color: var(--s13-border) !important; background: var(--s13-subtle);">
-        <span class="fw-semibold s13-muted">Leyenda:</span>
         <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot libre"></span> Libre</span>
-        <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot ocupado"></span> En Galpón (Activo)</span>
-        <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot espera"></span> Espera al Frente</span>
+        <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot ocupado"></span> En Galpón</span>
+        <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot espera"></span> Al Frente</span>
         <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot mant"></span> Mantenimiento</span>
     </div>
 
@@ -117,31 +115,22 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
              data-can-create="<?= $canCreate ? '1' : '0' ?>"
              data-can-edit="<?= $canEdit ? '1' : '0' ?>">
 
-            <!-- ZONA 1: GALPÓN TECHADO -->
             <div class="s13-zone-header mb-3">
-                <span class="s13-zone-tag galpon"><i class="bi bi-building me-1"></i>GALPÓN TECHADO — BAHÍAS DE TRABAJO</span>
-                <span class="small s13-muted">Arrastra un vehículo sobre una bahía libre o tócalo para gestionarlo</span>
+                <span class="s13-zone-tag galpon"><i class="bi bi-building me-1"></i>GALPÓN TECHADO</span>
             </div>
 
             <div id="galponGrid" class="s13-parking-grid mb-4"></div>
 
-            <!-- CARRIL DE CIRCULACIÓN CENTRAL + PORTÓN -->
             <div class="s13-drive-lane my-4" aria-hidden="true">
                 <div class="s13-gate-pill">
                     <i class="bi bi-box-arrow-in-right"></i>
-                    <span>PORTÓN LATERAL · ENTRADA Y SALIDA</span>
+                    <span>PORTÓN</span>
                 </div>
                 <div class="s13-lane-line"></div>
-                <div class="s13-lane-arrows">
-                    <i class="bi bi-arrow-left-right"></i>
-                    <span>Carril de maniobra</span>
-                </div>
             </div>
 
-            <!-- ZONA 2: ESPERA TEMPORAL AL FRENTE -->
             <div class="s13-zone-header mb-3">
-                <span class="s13-zone-tag frente"><i class="bi bi-sign-stop me-1"></i>FRENTE DEL LOCAL — ESPERA TEMPORAL</span>
-                <span class="small s13-muted">Puestos transitorios mientras se desocupa una bahía interna</span>
+                <span class="s13-zone-tag frente"><i class="bi bi-sign-stop me-1"></i>FRENTE DEL LOCAL</span>
             </div>
 
             <div id="frenteGrid" class="s13-parking-grid s13-frente-grid"></div>
@@ -149,13 +138,10 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
     </div>
 </section>
 
-<!-- Historial reciente de movimientos en tiempo real -->
-<section class="s13-panel" aria-label="Movimientos recientes en bahías">
+<!-- Historial reciente -->
+<section class="s13-panel" aria-label="Últimos Movimientos">
     <div class="s13-panel-head">
-        <div>
-            <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Últimos Movimientos de Bahías</h2>
-            <small class="s13-muted">Registro automático de ingresos, traslados entre puestos y salidas del taller.</small>
-        </div>
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Últimos Movimientos</h2>
     </div>
     <div class="p-3 p-md-4">
         <div id="movimientosTimeline" class="row g-2"></div>
@@ -214,12 +200,12 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                 <select id="adv_mecanico" class="form-select"></select>
             </div>
             <div>
-                <label for="adv_diagnostico" class="form-label fw-semibold small mb-1">Nota técnica / diagnóstico</label>
-                <textarea id="adv_diagnostico" class="form-control" rows="2" maxlength="800" placeholder="Ej. Cambio de pastillas delanteras listo, probando freno."></textarea>
+                <label for="adv_diagnostico" class="form-label fw-semibold small mb-1">Nota técnica <span class="s13-muted fw-normal">(opcional)</span></label>
+                <textarea id="adv_diagnostico" class="form-control" rows="2" maxlength="800" placeholder="Ej. Pastillas delanteras listas."></textarea>
             </div>
             <?php if ($canEdit): ?>
             <button type="submit" class="btn s13-btn-primary w-100" style="min-height: 48px;">
-                <i class="bi bi-check2-circle"></i><span>Guardar Avance del Vehículo</span>
+                <i class="bi bi-check2-circle"></i><span>Guardar Avance</span>
             </button>
             <?php endif; ?>
         </form>
@@ -228,10 +214,10 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
         <?php if ($canEdit): ?>
         <div class="mt-auto pt-3 border-top d-flex flex-column gap-2" style="border-color: var(--s13-border) !important;">
             <button type="button" id="btnIniciarTraslado" class="btn s13-btn-secondary w-100" style="min-height: 48px;">
-                <i class="bi bi-arrows-move"></i><span>Mover a Otra Bahía / Frente</span>
+                <i class="bi bi-arrows-move"></i><span>Mover de Puesto</span>
             </button>
             <button type="button" id="btnLiberarBahia" class="btn btn-outline-danger w-100 fw-semibold d-flex align-items-center justify-content-center gap-2" style="min-height: 48px;">
-                <i class="bi bi-box-arrow-right"></i><span>Sacar Vehículo y Liberar Puesto</span>
+                <i class="bi bi-box-arrow-right"></i><span>Sacar Vehículo</span>
             </button>
         </div>
         <?php endif; ?>
@@ -248,10 +234,11 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                     <div>
                         <span class="badge bg-success-subtle text-success-emphasis me-1" id="estBadgePuesto">B-01</span>
                         <span class="fw-semibold small" id="estNombrePuesto">Bahía libre</span>
+                        <span class="small s13-muted ms-2">(<span class="s13-req">*</span> obligatorios)</span>
                     </div>
                     <?php if ($canEdit): ?>
                     <button type="button" id="btnMarcarMantenimiento" class="btn btn-sm s13-btn-secondary">
-                        <i class="bi bi-cone-striped text-warning"></i><span>Poner en Mantenimiento</span>
+                        <i class="bi bi-cone-striped text-warning"></i><span>Mantenimiento</span>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -278,9 +265,8 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                         <!-- Tab 1: Vehículo existente -->
                         <div class="tab-pane fade show active" id="paneVehExistente" role="tabpanel">
                             <div class="mb-3">
-                                <label for="est_id_vehiculo" class="form-label fw-semibold">Selecciona el vehículo a estacionar *</label>
+                                <label for="est_id_vehiculo" class="form-label fw-semibold">Vehículo <span class="s13-req">*</span></label>
                                 <select id="est_id_vehiculo" name="id_vehiculo" class="form-select"></select>
-                                <div class="form-text small">Solo aparecen carros registrados que no están ocupando otra bahía.</div>
                             </div>
                         </div>
 
@@ -288,31 +274,31 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                         <div class="tab-pane fade" id="paneVehNuevo" role="tabpanel">
                             <div class="row g-2 mb-3">
                                 <div class="col-12 col-sm-4">
-                                    <label for="rap_cedula" class="form-label fw-semibold small">Cédula / RIF *</label>
+                                    <label for="rap_cedula" class="form-label fw-semibold small">Cédula / RIF <span class="s13-req">*</span></label>
                                     <input type="text" id="rap_cedula" class="form-control text-uppercase" placeholder="V-12345678" maxlength="20">
                                 </div>
                                 <div class="col-12 col-sm-5">
-                                    <label for="rap_cliente" class="form-label fw-semibold small">Nombre del Cliente *</label>
+                                    <label for="rap_cliente" class="form-label fw-semibold small">Nombre del Cliente <span class="s13-req">*</span></label>
                                     <input type="text" id="rap_cliente" class="form-control" placeholder="Ej. Carlos Pérez" maxlength="120">
                                 </div>
                                 <div class="col-12 col-sm-3">
-                                    <label for="rap_tel" class="form-label fw-semibold small">WhatsApp</label>
+                                    <label for="rap_tel" class="form-label fw-semibold small">WhatsApp <span class="s13-muted fw-normal">(opc.)</span></label>
                                     <input type="text" id="rap_tel" class="form-control" placeholder="0414-0000000" maxlength="25">
                                 </div>
                                 <div class="col-6 col-sm-3">
-                                    <label for="rap_placa" class="form-label fw-semibold small">Placa *</label>
+                                    <label for="rap_placa" class="form-label fw-semibold small">Placa <span class="s13-req">*</span></label>
                                     <input type="text" id="rap_placa" class="form-control text-uppercase" placeholder="AB123CD" maxlength="12">
                                 </div>
                                 <div class="col-6 col-sm-3">
-                                    <label for="rap_marca" class="form-label fw-semibold small">Marca *</label>
+                                    <label for="rap_marca" class="form-label fw-semibold small">Marca <span class="s13-req">*</span></label>
                                     <input type="text" id="rap_marca" class="form-control" placeholder="Toyota" maxlength="50">
                                 </div>
                                 <div class="col-6 col-sm-3">
-                                    <label for="rap_modelo" class="form-label fw-semibold small">Modelo *</label>
+                                    <label for="rap_modelo" class="form-label fw-semibold small">Modelo <span class="s13-req">*</span></label>
                                     <input type="text" id="rap_modelo" class="form-control" placeholder="Corolla" maxlength="60">
                                 </div>
                                 <div class="col-6 col-sm-3">
-                                    <label for="rap_color" class="form-label fw-semibold small">Color *</label>
+                                    <label for="rap_color" class="form-label fw-semibold small">Color <span class="s13-req">*</span></label>
                                     <select id="rap_color" class="form-select">
                                         <option value="Blanco">Blanco</option>
                                         <option value="Gris">Gris</option>
@@ -331,20 +317,20 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 
                     <div class="row g-3">
                         <div class="col-12 col-sm-6">
-                            <label for="est_mecanico" class="form-label fw-semibold">Mecánico sugerido</label>
+                            <label for="est_mecanico" class="form-label fw-semibold">Mecánico <span class="s13-muted fw-normal">(opcional)</span></label>
                             <select id="est_mecanico" name="id_trabajador_jefe" class="form-select"></select>
                         </div>
                         <div class="col-12 col-sm-6">
                             <label for="est_estado_inicial" class="form-label fw-semibold">Estado inicial</label>
                             <select id="est_estado_inicial" name="estado_orden" class="form-select">
-                                <option value="En_Diagnostico">En Diagnóstico Técnico</option>
-                                <option value="Recepcionada">Recepcionada (en espera)</option>
+                                <option value="En_Diagnostico">En Diagnóstico</option>
+                                <option value="Recepcionada">En Espera</option>
                                 <option value="En_Reparacion">En Reparación</option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <label for="est_falla" class="form-label fw-semibold">Falla o motivo de ingreso *</label>
-                            <textarea id="est_falla" name="falla_reportada" class="form-control" rows="2" required maxlength="500" placeholder="Ej. Ruido al frenar, revisión de tren delantero y escaneo."></textarea>
+                            <label for="est_falla" class="form-label fw-semibold">Motivo o falla <span class="s13-req">*</span></label>
+                            <textarea id="est_falla" name="falla_reportada" class="form-control" rows="2" required maxlength="500" placeholder="Ej. Ruido al frenar y escaneo."></textarea>
                         </div>
                     </div>
 
@@ -354,7 +340,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                         </button>
                         <button type="submit" id="btnConfirmarEstacionar" class="btn s13-btn-primary">
                             <i class="bi bi-car-front-fill"></i>
-                            <span class="s13-btn-label">Ingresar Vehículo al Puesto</span>
+                            <span class="s13-btn-label">Ingresar Vehículo</span>
                             <span class="spinner-border spinner-border-sm d-none s13-btn-spinner" role="status" aria-hidden="true"></span>
                         </button>
                     </div>

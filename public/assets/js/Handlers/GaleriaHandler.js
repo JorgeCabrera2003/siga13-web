@@ -189,7 +189,7 @@ $(() => {
         $('#gal_modo').val('subir');
         $('#gal_id_imagen').val('');
         $('#modalGaleriaTitulo').text('Subir Imagen a Galería');
-        $('#lbl_gal_foto').text('Archivo de imagen *');
+        $('#lbl_gal_foto').html('Archivo de imagen <span class="s13-req">*</span>');
         $('#gal_preview').addClass('d-none').attr('src', '');
         $('#gal_preview_placeholder').removeClass('d-none');
         $('#gal_gd_tools').addClass('d-none');

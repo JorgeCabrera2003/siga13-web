@@ -187,11 +187,11 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
             <div class="modal-body">
                 <div class="row g-3">
                     <div class="col-12">
-                        <label for="man_fecha" class="form-label fw-semibold">Fecha de vigencia *</label>
+                        <label for="man_fecha" class="form-label fw-semibold">Fecha de vigencia <span class="s13-req">*</span></label>
                         <input type="date" id="man_fecha" name="fecha_vigencia" class="form-control" value="<?= date('Y-m-d') ?>" required>
                     </div>
                     <div class="col-12 col-sm-6">
-                        <label for="man_bcv" class="form-label fw-semibold">Dólar BCV (Bs) *</label>
+                        <label for="man_bcv" class="form-label fw-semibold">Dólar BCV (Bs) <span class="s13-req">*</span></label>
                         <input type="number" step="0.0001" min="0.01" id="man_bcv" name="tasa_bs_por_usd" class="form-control" required placeholder="Ej. 947.40">
                     </div>
                     <div class="col-12 col-sm-6">
