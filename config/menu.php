@@ -17,7 +17,7 @@ return [
     ],
     [
         'id' => 'grp_atencion',
-        'titulo' => '01. Atención y Ventas',
+        'titulo' => 'Atención y Ventas',
         'icono' => 'bi-shop',
         'items' => [
             ['nombre' => 'Agendar Citas (CUN-02)', 'ruta' => '#', 'icono' => 'bi-calendar-check', 'permiso' => 'CITA', 'activo' => false],
@@ -28,7 +28,7 @@ return [
     ],
     [
         'id' => 'grp_taller',
-        'titulo' => '02. Operaciones de Taller',
+        'titulo' => 'Operaciones de Taller',
         'icono' => 'bi-wrench-adjustable',
         'items' => [
             ['nombre' => 'Aliados Externos (CUN-10)', 'ruta' => '#', 'icono' => 'bi-truck', 'permiso' => 'OALI', 'activo' => false],
@@ -42,7 +42,7 @@ return [
     ],
     [
         'id' => 'grp_inventario',
-        'titulo' => '03. Inventario y Proveedores',
+        'titulo' => 'Inventario y Proveedores',
         'icono' => 'bi-boxes',
         'items' => [
             ['nombre' => 'Ajustes y Kardex (CUN-14)', 'ruta' => '#', 'icono' => 'bi-clipboard-data', 'permiso' => 'MOVI', 'activo' => false],
@@ -53,7 +53,7 @@ return [
     ],
     [
         'id' => 'grp_finanzas',
-        'titulo' => '04. Finanzas y Caja',
+        'titulo' => 'Finanzas y Caja',
         'icono' => 'bi-cash-coin',
         'items' => [
             ['nombre' => 'Cierre Diario de Caja (CUN-16)', 'ruta' => '#', 'icono' => 'bi-safe2', 'permiso' => 'CIER', 'activo' => false],
@@ -65,7 +65,7 @@ return [
     ],
     [
         'id' => 'grp_auxiliares',
-        'titulo' => '05. Auxiliares y Catálogos',
+        'titulo' => 'Auxiliares y Catálogos',
         'icono' => 'bi-sliders',
         'items' => [
             ['nombre' => 'Categorías de Repuestos', 'ruta' => 'CategoriaRepuesto', 'icono' => 'bi-tags', 'permiso' => 'CATR', 'activo' => true],
@@ -78,7 +78,7 @@ return [
     ],
     [
         'id' => 'grp_seguridad',
-        'titulo' => '06. Seguridad y Sistema',
+        'titulo' => 'Seguridad y Sistema',
         'icono' => 'bi-shield-lock',
         'items' => [
             ['nombre' => 'Bitácora y Auditoría', 'ruta' => 'Bitacora', 'icono' => 'bi-journal-check', 'permiso' => 'BITA', 'activo' => true],
