@@ -4,6 +4,7 @@ export const REGEX = {
     nombre_objeto: /^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,()\/]{3,80}$/,
     descripcion: /^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,():;\/]{0,180}$/,
     tipo_cat: /^(repuesto|consumible)$/,
+    correo: /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/,
 };
 
 export function validarCampo(inputEl, patronKey, requerido = true) {

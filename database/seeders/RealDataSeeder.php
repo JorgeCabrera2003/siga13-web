@@ -64,6 +64,21 @@ return new class {
             $count += $stmtAl->rowCount();
         }
 
+        // 4. Notificaciones iniciales de bienvenida (si el usuario aún no tiene)
+        $notifsBase = [
+            ['NOTI-ADM-001', 'USUA-ADM-001', 'Bienvenido a SIGA13', 'Tienes el control del taller y repuestos listo para operar.', 'sistema'],
+            ['NOTI-ADM-002', 'USUA-ADM-001', 'Tasa BCV configurada', 'Recuerda verificar la tasa BCV del día antes de cobrar en bolívares.', 'sistema'],
+            ['NOTI-GER-001', 'USUA-GER-001', 'Bienvenido a SIGA13', 'Panel gerencial activo con 8 bahías y 2 puestos de espera.', 'sistema'],
+        ];
+        $stmtNotif = $securityPdo->prepare(
+            "INSERT IGNORE INTO notificacion (id_notificacion, id_usuario, titulo, mensaje, tipo, leida)
+             VALUES (?, ?, ?, ?, ?, 0)"
+        );
+        foreach ($notifsBase as $n) {
+            $stmtNotif->execute($n);
+            $count += $stmtNotif->rowCount();
+        }
+
         return $count;
     }
 };

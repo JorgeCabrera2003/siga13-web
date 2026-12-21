@@ -344,35 +344,57 @@ div.dt-container .row { align-items: center; }
 
 .s13-group-btn {
   width: 100%;
+  min-height: 38px;
   background: transparent;
   border: 0;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 0.74rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.76rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
-  padding: 0.55rem 0.6rem;
+  padding: 0.5rem 0.65rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   border-radius: 8px;
+  text-align: left;
 }
 
-.s13-group-btn:hover { background: rgba(255, 255, 255, 0.06); color: #FFFFFF; }
+.s13-group-btn > span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.s13-group-btn i { flex-shrink: 0; }
+.s13-group-btn:hover { background: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
 
 .s13-nav-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.55rem;
-  color: rgba(255, 255, 255, 0.84);
+  gap: 0.5rem;
+  min-height: 38px;
+  color: rgba(255, 255, 255, 0.88);
   text-decoration: none;
-  padding: 0.52rem 0.75rem;
+  padding: 0.48rem 0.75rem;
   border-radius: 8px;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   font-weight: 500;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
+
+.s13-nav-link > span:first-child {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.s13-nav-link i { flex-shrink: 0; }
 
 .s13-nav-link:hover { background: rgba(255, 255, 255, 0.1); color: #FFFFFF; }
 .s13-nav-link.active { background: var(--s13-orange); color: #FFFFFF; font-weight: 600; }
@@ -414,3 +436,83 @@ div.dt-container .row { align-items: center; }
   .s13-sidebar { width: 100%; }
   .s13-app-wrapper { flex-direction: column; }
 }
+
+/* === TOPBAR, AVATAR, NOTIFICACIONES Y CENTRO DE AYUDA ANIMADO === */
+.s13-topbar-btn {
+  min-height: 40px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+}
+
+.s13-avatar-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--s13-navy);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.s13-user-dropdown { width: 290px; border-radius: 14px; }
+.s13-notif-dropdown { width: 340px; max-width: 92vw; border-radius: 14px; }
+
+.s13-help-drawer {
+  width: min(50vw, 540px) !important;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+@media (max-width: 767.98px) {
+  .s13-help-drawer { width: 100vw !important; }
+}
+
+.s13-notif-item.unread {
+  background-color: var(--s13-royal-soft);
+}
+
+/* === MODO OSCURO COMPLETO Y ADAPTABLE === */
+[data-bs-theme="dark"] {
+  --s13-surface: #0F172A;
+  --s13-charcoal: #E2E8F0;
+  --s13-border: #253248;
+  --s13-muted: #94A3B8;
+  --s13-royal-soft: rgba(27, 79, 216, 0.22);
+  --s13-orange-soft: rgba(234, 107, 31, 0.22);
+}
+
+[data-bs-theme="dark"] body {
+  background-color: var(--s13-surface);
+  color: var(--s13-charcoal);
+}
+
+[data-bs-theme="dark"] .s13-topbar,
+[data-bs-theme="dark"] .s13-kpi-card,
+[data-bs-theme="dark"] .s13-bay-tile,
+[data-bs-theme="dark"] .card,
+[data-bs-theme="dark"] .card-header.bg-white,
+[data-bs-theme="dark"] .s13-login-box,
+[data-bs-theme="dark"] .modal-content,
+[data-bs-theme="dark"] .offcanvas {
+  background-color: #162033 !important;
+  border-color: var(--s13-border) !important;
+  color: var(--s13-charcoal);
+}
+
+[data-bs-theme="dark"] .s13-login-form-pane {
+  background: radial-gradient(circle at 90% 10%, rgba(27, 79, 216, 0.2), transparent 45%), #0B1220;
+}
+
+[data-bs-theme="dark"] .s13-login-title { color: #F8FAFC; }
+[data-bs-theme="dark"] .s13-pill-brand { background: rgba(27, 79, 216, 0.28); color: #DBEAFE; }
+[data-bs-theme="dark"] .table-light { --bs-table-bg: #1E293B; --bs-table-color: #E2E8F0; }
+[data-bs-theme="dark"] .btn-light { background-color: #1E293B; border-color: #334155; color: #E2E8F0; }
+[data-bs-theme="dark"] .s13-notif-item.unread { background-color: rgba(27, 79, 216, 0.18); }
+[data-bs-theme="dark"] .driver-popover { background-color: #1E293B; color: #F1F5F9; border: 1px solid #334155; }
+[data-bs-theme="dark"] .driver-popover-title,
+[data-bs-theme="dark"] .driver-popover-description { color: #F1F5F9; }

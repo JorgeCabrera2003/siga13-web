@@ -1,7 +1,9 @@
 import { autenticarUsuario } from '../Controllers/LoginController.js';
 import { validarCampo } from '../Helpers/ValidadorHelper.js';
+import { initThemeManager } from '../Helpers/ThemeHelper.js';
 
 $(() => {
+    initThemeManager();
     const $form = $('#formLogin');
     const $inpId = $('#identificador');
     const $inpPass = $('#password');

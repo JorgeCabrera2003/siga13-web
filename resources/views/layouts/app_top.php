@@ -1,8 +1,13 @@
 <?php
-$user = $_SESSION['user'] ?? [];
+$user = usuarioActual() ?? [];
 $permisos = $user['permisos'] ?? [];
 $menuGrupos = require BASE_PATH . DS . 'config' . DS . 'menu.php';
 $currentPage = $activePage ?? 'Dashboard';
+
+$nombreUsuario = (string) ($user['nombre_completo'] ?? 'Usuario');
+$username = (string) ($user['username'] ?? 'usuario');
+$nombreRol = (string) ($user['nombre_rol'] ?? 'Personal');
+$iniciales = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $username) ?: 'US', 0, 2));
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -10,7 +15,7 @@ $currentPage = $activePage ?? 'Dashboard';
 <body>
 <a href="#mainContent" class="s13-skip-link">Saltar al contenido principal</a>
 <div class="s13-app-wrapper">
-    <aside class="s13-sidebar p-3">
+    <aside class="s13-sidebar p-3" id="s13Sidebar">
         <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom border-white border-opacity-10">
             <div class="s13-logo-frame">
                 <img src="<?= assetUrl('img/logo-auto2013.png') ?>" alt="Auto 2013" width="42" height="47">
@@ -21,11 +26,16 @@ $currentPage = $activePage ?? 'Dashboard';
             </div>
         </div>
 
-        <div class="mb-2">
-            <input type="search" id="s13MenuFilter" class="form-control form-control-sm s13-sidebar-search" placeholder="Filtrar módulos...">
+        <div class="d-flex gap-1 mb-2" id="s13MenuControls">
+            <input type="search" id="s13MenuFilter" class="form-control form-control-sm s13-sidebar-search"
+                   placeholder="Filtrar módulos..." aria-label="Filtrar módulos del menú">
+            <button type="button" id="btnPlegarMenu" class="btn btn-sm btn-outline-light flex-shrink-0"
+                    title="Plegar todas las categorías" aria-label="Plegar todas las categorías">
+                <i class="bi bi-arrows-collapse"></i>
+            </button>
         </div>
 
-        <nav class="d-flex flex-column gap-1 flex-grow-1 overflow-auto pe-1" id="s13SidebarNav">
+        <nav class="d-flex flex-column gap-1 flex-grow-1 overflow-auto pe-1" id="s13SidebarNav" aria-label="Menú principal">
             <?php foreach ($menuGrupos as $grp):
                 $tieneActivo = false;
                 foreach ($grp['items'] as $it) {
@@ -34,23 +44,23 @@ $currentPage = $activePage ?? 'Dashboard';
                 $expanded = $tieneActivo || $grp['id'] === 'grp_general' || $grp['id'] === 'grp_auxiliares';
             ?>
             <div class="s13-menu-group mb-1">
-                <button class="s13-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#<?= $grp['id'] ?>" aria-expanded="<?= $expanded ? 'true' : 'false' ?>">
-                    <span><i class="bi <?= $grp['icono'] ?> me-1"></i><?= htmlspecialchars($grp['titulo'], ENT_QUOTES, 'UTF-8') ?></span>
+                <button class="s13-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#<?= e($grp['id']) ?>" aria-expanded="<?= $expanded ? 'true' : 'false' ?>">
+                    <span><i class="bi <?= e($grp['icono']) ?> me-2"></i><?= e($grp['titulo']) ?></span>
                     <i class="bi bi-chevron-down"></i>
                 </button>
-                <div class="collapse <?= $expanded ? 'show' : '' ?>" id="<?= $grp['id'] ?>">
+                <div class="collapse <?= $expanded ? 'show' : '' ?>" id="<?= e($grp['id']) ?>">
                     <div class="d-flex flex-column gap-1 ps-1">
                         <?php foreach ($grp['items'] as $item):
                             $isCurrent = $item['ruta'] === $currentPage;
                             $isEnabled = !empty($item['activo']);
                         ?>
-                        <a href="<?= $isEnabled ? BASE_URL . '?page=' . urlencode($item['ruta']) : 'javascript:void(0)' ?>"
+                        <a href="<?= $isEnabled ? pageUrl($item['ruta']) : 'javascript:void(0)' ?>"
                            class="s13-nav-link <?= $isCurrent ? 'active' : '' ?> <?= !$isEnabled ? 'disabled-soon' : '' ?>"
-                           data-menu-name="<?= htmlspecialchars(mb_strtolower($item['nombre']), ENT_QUOTES, 'UTF-8') ?>"
+                           data-menu-name="<?= e(mb_strtolower($item['nombre'])) ?>"
                            <?= !$isEnabled ? 'title="Planificado para próximos sprints"' : '' ?>>
-                            <span class="text-truncate"><i class="bi <?= $item['icono'] ?> me-2"></i><?= htmlspecialchars($item['nombre'], ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="text-truncate"><i class="bi <?= e($item['icono']) ?> me-2"></i><?= e($item['nombre']) ?></span>
                             <?php if (!$isEnabled): ?>
-                                <span class="badge bg-white bg-opacity-10 text-white-50" style="font-size:0.65rem;">Pronto</span>
+                                <span class="badge bg-white bg-opacity-10 text-white-50 flex-shrink-0" style="font-size:0.65rem;">Pronto</span>
                             <?php endif; ?>
                         </a>
                         <?php endforeach; ?>
@@ -62,22 +72,91 @@ $currentPage = $activePage ?? 'Dashboard';
 
         <div class="pt-3 mt-2 border-top border-white border-opacity-10">
             <div class="small text-white-50 mb-2">
-                <div class="fw-semibold text-white text-truncate"><?= htmlspecialchars($user['nombre_completo'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
-                <div><?= htmlspecialchars($user['nombre_rol'] ?? '', ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="fw-semibold text-white text-truncate"><?= e($nombreUsuario) ?></div>
+                <div class="text-truncate"><?= e($nombreRol) ?></div>
             </div>
-            <a href="<?= BASE_URL ?>?page=Logout" class="btn btn-outline-light btn-sm w-100">
+            <a href="<?= pageUrl('Logout') ?>" class="btn btn-outline-light btn-sm w-100">
                 <i class="bi bi-box-arrow-right me-1"></i>Cerrar Sesión
             </a>
         </div>
     </aside>
 
     <div class="s13-main">
-        <header class="s13-topbar d-flex justify-content-between align-items-center">
-            <h1 class="h5 fw-bold mb-0"><?= htmlspecialchars($pageTitle ?? 'Panel', ENT_QUOTES, 'UTF-8') ?></h1>
+        <header class="s13-topbar d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2">
-                <span class="badge text-bg-light border">
-                    <i class="bi bi-person-check me-1"></i><?= htmlspecialchars($user['username'] ?? '', ENT_QUOTES, 'UTF-8') ?>
-                </span>
+                <h1 class="h5 fw-bold mb-0"><?= e($pageTitle ?? 'Panel') ?></h1>
+            </div>
+
+            <div class="d-flex align-items-center gap-2" id="s13TopbarActions">
+                <!-- Botón global de Ayuda y Tutoriales -->
+                <button type="button" id="btnAbrirAyuda" class="btn btn-outline-primary btn-sm s13-topbar-btn"
+                        data-bs-toggle="offcanvas" data-bs-target="#s13HelpDrawer" aria-controls="s13HelpDrawer">
+                    <i class="bi bi-question-circle"></i>
+                    <span>Ayuda</span>
+                </button>
+
+                <!-- Desplegable de Notificaciones -->
+                <div class="dropdown" id="s13NotifWrap">
+                    <button type="button" id="s13NotifDropdownBtn" class="btn btn-outline-secondary btn-sm s13-topbar-btn position-relative"
+                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notificaciones">
+                        <i class="bi bi-bell"></i>
+                        <span class="d-none d-md-inline">Avisos</span>
+                        <span id="s13NotifBadge" class="badge rounded-pill text-bg-danger d-none">0</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow s13-notif-dropdown p-0 overflow-hidden" aria-labelledby="s13NotifDropdownBtn">
+                        <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                            <span class="fw-bold small"><i class="bi bi-bell me-1 text-primary"></i>Notificaciones</span>
+                            <button type="button" id="btnMarcarTodasLeidas" class="btn btn-link btn-sm p-0 text-decoration-none small">Marcar leídas</button>
+                        </div>
+                        <div id="s13NotifList" class="list-group list-group-flush" style="max-height: 280px; overflow-y: auto;">
+                            <div class="p-3 text-center small text-muted">Cargando notificaciones...</div>
+                        </div>
+                        <div class="p-2 border-top text-center">
+                            <a href="<?= pageUrl('Notificacion') ?>" class="btn btn-sm btn-link text-decoration-none fw-semibold">
+                                <i class="bi bi-list-ul me-1"></i>Ver todas las notificaciones
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desplegable del Usuario (Admin) -->
+                <div class="dropdown" id="s13UserMenuWrap">
+                    <button type="button" id="s13UserDropdownBtn" class="btn btn-light border btn-sm s13-topbar-btn dropdown-toggle"
+                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                        <span class="s13-avatar-badge"><?= e($iniciales) ?></span>
+                        <span class="text-truncate" style="max-width: 110px;"><?= e($username) ?></span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end shadow s13-user-dropdown p-3" aria-labelledby="s13UserDropdownBtn">
+                        <div class="pb-2 mb-2 border-bottom">
+                            <div class="fw-bold small text-truncate"><?= e($nombreUsuario) ?></div>
+                            <div class="text-muted" style="font-size: 0.78rem;">@<?= e($username) ?> · <?= e($nombreRol) ?></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="small fw-semibold text-muted mb-2"><i class="bi bi-palette me-1"></i>Tema del sistema</div>
+                            <div class="btn-group w-100 btn-group-sm" role="group" aria-label="Selector de tema">
+                                <button type="button" class="btn btn-outline-secondary s13-theme-btn" data-theme-value="light">
+                                    <i class="bi bi-sun me-1"></i>Claro
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary s13-theme-btn" data-theme-value="dark">
+                                    <i class="bi bi-moon-stars me-1"></i>Oscuro
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary s13-theme-btn" data-theme-value="auto">
+                                    <i class="bi bi-laptop me-1"></i>Sistema
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <a href="<?= pageUrl('Perfil') ?>" class="btn btn-outline-primary btn-sm text-start">
+                                <i class="bi bi-person-badge me-2"></i>Mi Perfil de Usuario
+                            </a>
+                            <a href="<?= pageUrl('Logout') ?>" class="btn btn-outline-danger btn-sm text-start">
+                                <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
         </header>
 
