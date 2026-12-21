@@ -39,10 +39,10 @@ $(() => {
         return `<tr>
             <td><span class="fw-bold">${escapeHtml(r.codigo_puesto)}</span>${ocupado ? ' <span class="badge bg-info-subtle text-info-emphasis ms-1">Ocupado</span>' : ''}</td>
             <td><span class="fw-semibold">${escapeHtml(r.nombre_puesto)}</span></td>
-            <td>${zonaTxt} <span class="small s13-muted ms-1 s13-tabular">(${Number(r.pos_x)},${Number(r.pos_y)})</span></td>
+            <td><div class="d-flex flex-column align-items-start gap-1">${zonaTxt}<span class="small s13-muted s13-tabular">(${Number(r.pos_x)},${Number(r.pos_y)})</span></div></td>
             <td><span class="small s13-muted">${escapeHtml(r.especialidad_sugerida || 'General')}</span></td>
             <td>${BADGE_ESTADO[r.estado_fisico] || BADGE_ESTADO.Disponible}</td>
-            <td class="text-end"><div class="d-inline-flex flex-wrap justify-content-end gap-1">${btnEdit}${btnDel}</div></td>
+            <td class="text-end text-nowrap"><div class="d-inline-flex flex-nowrap justify-content-end gap-1">${btnEdit}${btnDel}</div></td>
         </tr>`;
     }
 

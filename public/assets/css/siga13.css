@@ -261,9 +261,22 @@ body {
 }
 
 .s13-btn-primary.btn-sm,
-.s13-btn-accent.btn-sm {
+.s13-btn-accent.btn-sm,
+.s13-btn-secondary.btn-sm,
+.table .btn-sm,
+.s13-gallery-card .btn-sm,
+.s13-panel .btn-sm:not(#btnPlegarMenu) {
   min-height: var(--s13-control-sm-h);
-  padding: 0.4rem 0.9rem;
+  height: var(--s13-control-sm-h);
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  white-space: nowrap;
 }
 
 .s13-btn-primary {
@@ -403,7 +416,7 @@ body {
 }
 
 .table > :not(caption) > * > * {
-  padding: 0.85rem 1rem;
+  padding: 0.78rem 0.72rem;
   background-color: transparent !important;
   border-bottom-color: var(--s13-border);
 }
@@ -416,6 +429,7 @@ body {
 }
 
 div.dt-container .dt-paging .pagination { margin-bottom: 0; }
+div.dt-container > .row { --bs-gutter-x: 0; align-items: center; }
 div.dt-container .row { align-items: center; }
 div.dt-container .dt-length {
   display: inline-flex;
@@ -432,9 +446,13 @@ div.dt-container .dt-length label {
 }
 div.dt-container .dt-length select {
   width: auto !important;
-  min-width: 72px;
+  min-width: 78px;
+  height: var(--s13-control-sm-h);
+  padding: 0.25rem 2.1rem 0.25rem 0.7rem;
   display: inline-block;
   margin: 0 !important;
+  -webkit-appearance: none;
+  appearance: none;
 }
 div.dt-container .dt-info {
   font-size: 0.84rem;

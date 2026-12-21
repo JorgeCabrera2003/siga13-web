@@ -31,9 +31,10 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
         <div class="d-flex gap-1 mb-2" id="s13MenuControls">
             <input type="search" id="s13MenuFilter" class="form-control form-control-sm s13-sidebar-search"
                    placeholder="Filtrar módulos..." aria-label="Filtrar módulos del menú">
-            <button type="button" id="btnPlegarMenu" class="btn btn-sm btn-outline-light flex-shrink-0 d-inline-flex align-items-center gap-1"
+            <button type="button" id="btnPlegarMenu" class="btn btn-sm btn-outline-light flex-shrink-0 d-inline-flex align-items-center justify-content-center p-0"
+                    style="width: 36px; height: 36px;"
                     title="Plegar todas las categorías" aria-label="Plegar todas las categorías">
-                <i class="bi bi-arrows-collapse"></i><span>Plegar</span>
+                <i class="bi bi-arrows-collapse"></i>
             </button>
         </div>
 
