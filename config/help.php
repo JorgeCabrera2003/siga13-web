@@ -335,6 +335,78 @@ return [
                 ],
             ],
         ],
+        'Bitacora' => [
+            'titulo'    => 'Bitácora y Auditoría',
+            'icono'     => 'bi-journal-check',
+            'resumen'   => 'Consulta de forma inmutable quién ingresó al sistema, qué cambios realizó y desde qué equipo.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a la Bitácora',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Revisa los contadores del día, filtra por módulo, acción o rango de fechas y abre el detalle completo de cada movimiento.',
+                    'tour_page'     => 'Bitacora',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
+        'Rol' => [
+            'titulo'    => 'Roles y Permisos',
+            'icono'     => 'bi-person-lock',
+            'resumen'   => 'Crea perfiles de acceso y marca exactamente qué módulos puede ver, registrar, editar o borrar cada rol.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a Roles y Permisos',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Crea nuevos roles, usa los botones rápidos de la matriz y protege el control de Gerencia General.',
+                    'tour_page'     => 'Rol',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
+        'Usuario' => [
+            'titulo'    => 'Usuarios del Sistema',
+            'icono'     => 'bi-person-gear',
+            'resumen'   => 'Asigna cuentas de entrada a empleados activos del taller, define su rol o restablece claves olvidadas.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a Usuarios',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Vincula un empleado disponible con su cuenta de acceso, cambia su rol o suspende su entrada cuando sea necesario.',
+                    'tour_page'     => 'Usuario',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
+        'MetodoPago' => [
+            'titulo'    => 'Métodos de Pago',
+            'icono'     => 'bi-currency-exchange',
+            'resumen'   => 'Administra las vías de cobro aceptadas en el taller en Dólares (USD), Bolívares (Bs) o cuotas.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a Métodos de Pago',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Activa, edita o envía a papelera formas de cobro según su moneda base y modalidad.',
+                    'tour_page'     => 'MetodoPago',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
     ],
 
     'general' => [

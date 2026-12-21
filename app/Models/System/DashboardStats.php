@@ -53,7 +53,7 @@ final class DashboardStats extends Database
         $data = [
             'tasa_bcv'               => $tasa,
             'categorias_activas'     => (int) $sysPdo->query('SELECT COUNT(*) FROM categoria_repuesto WHERE estado = 1 AND eliminado_en IS NULL')->fetchColumn(),
-            'metodos_pago'           => (int) $sysPdo->query('SELECT COUNT(*) FROM metodo_pago WHERE estado = 1')->fetchColumn(),
+            'metodos_pago'           => (int) $sysPdo->query('SELECT COUNT(*) FROM metodo_pago WHERE estado = 1 AND eliminado_en IS NULL')->fetchColumn(),
             'puestos_galpon'         => (int) $sysPdo->query("SELECT COUNT(*) FROM puesto_taller WHERE zona = 'Galpon' AND eliminado_en IS NULL AND estado_fisico <> 'Inactivo'")->fetchColumn(),
             'puestos_ocupados'       => $ocupados,
             'puestos_libres'         => $libres,

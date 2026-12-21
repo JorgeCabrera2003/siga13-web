@@ -366,11 +366,18 @@ body {
 
 /* === TARJETAS, MODALES Y TABLAS COHESIVAS === */
 .card,
-.s13-surface-card,
+.s13-surface-card {
+  background-color: var(--s13-card);
+  border: 1px solid var(--s13-border);
+  border-radius: var(--s13-radius-md);
+  color: var(--s13-charcoal);
+}
+
 .modal-content,
 .offcanvas,
 .dropdown-menu {
-  background-color: var(--s13-card);
+  --bs-modal-bg: var(--s13-card);
+  background-color: var(--s13-card) !important;
   border: 1px solid var(--s13-border);
   border-radius: var(--s13-radius-md);
   color: var(--s13-charcoal);

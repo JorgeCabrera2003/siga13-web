@@ -807,6 +807,62 @@ function getSteps(page, mode) {
         ];
     }
 
+    if (page === 'Bitacora') {
+        return [
+            {
+                element: 'section[aria-label="Resumen de auditoría"]',
+                popover: { title: '1. Resumen del día', description: 'Mira el total de acciones guardadas, entradas al sistema hoy y cuántos cambios se han realizado.', side: 'bottom' },
+            },
+            {
+                element: '#filtroBitaModulo',
+                popover: { title: '2. Filtros por área, acción y fecha', description: 'Combina filtros de módulo, tipo de movimiento y fechas para encontrar exactamente lo que buscas.', side: 'bottom' },
+            },
+            {
+                element: '#tablaBitacora',
+                popover: { title: '3. Registro inmutable', description: 'Pulsa "Detalle" en cualquier fila para ver exactamente quién hizo la operación, desde qué IP y qué datos cambió.', side: 'top' },
+            },
+        ];
+    }
+
+    if (page === 'Rol') {
+        return [
+            {
+                element: '#btnNuevoRol',
+                popover: { title: '1. Crear perfiles de acceso', description: 'Define roles como Cajero o Recepcionista y marca exactamente qué módulos pueden usar.', side: 'bottom' },
+            },
+            {
+                element: '#tablaRoles',
+                popover: { title: '2. Lista de roles del taller', description: 'Consulta cuántos módulos y usuarios tiene cada rol, edita su matriz de permisos o envíalo a Papelera si no está en uso.', side: 'top' },
+            },
+        ];
+    }
+
+    if (page === 'Usuario') {
+        return [
+            {
+                element: '#btnNuevoUsuario',
+                popover: { title: '1. Crear usuario desde empleado', description: 'Cada cuenta nace obligatoriamente de un empleado registrado en el taller; selecciona uno libre y asígnale su rol.', side: 'bottom' },
+            },
+            {
+                element: '#tablaUsuarios',
+                popover: { title: '2. Cuentas de acceso', description: 'Cambia roles, suspende cuentas temporalmente o restablece contraseñas olvidadas desde "Editar".', side: 'top' },
+            },
+        ];
+    }
+
+    if (page === 'MetodoPago') {
+        return [
+            {
+                element: '#btnNuevoMetodoPago',
+                popover: { title: '1. Formas de cobro del taller', description: 'Registra métodos en Bolívares, USD o cuotas (como Cashea) disponibles para caja.', side: 'bottom' },
+            },
+            {
+                element: '#tablaMetodosPago',
+                popover: { title: '2. Lista de vías de pago', description: 'Edita su moneda principal, modalidad o desactívalos temporalmente según necesite el taller.', side: 'top' },
+            },
+        ];
+    }
+
     if (mode === 'puestos') {
         return [
             {

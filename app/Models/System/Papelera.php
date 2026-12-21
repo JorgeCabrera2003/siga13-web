@@ -41,6 +41,30 @@ final class Papelera extends Database
             'detalle'  => 'zona',
             'tiene_estado' => false,
         ],
+        'metodo_pago' => [
+            'db'       => 'system',
+            'etiqueta' => 'Métodos de Pago',
+            'pk'       => 'id_metodo_pago',
+            'nombre'   => 'nombre',
+            'detalle'  => 'moneda_base',
+            'tiene_estado' => true,
+        ],
+        'rol' => [
+            'db'       => 'security',
+            'etiqueta' => 'Roles y Permisos',
+            'pk'       => 'id_rol',
+            'nombre'   => 'nombre_rol',
+            'detalle'  => "COALESCE(descripcion, 'Rol del sistema')",
+            'tiene_estado' => true,
+        ],
+        'usuario' => [
+            'db'       => 'security',
+            'etiqueta' => 'Usuarios del Sistema',
+            'pk'       => 'id_usuario',
+            'nombre'   => "CONCAT(nombre_completo, ' (@', username, ')')",
+            'detalle'  => 'correo',
+            'tiene_estado' => true,
+        ],
     ];
 
     private string $entidad = '';
@@ -127,7 +151,7 @@ final class Papelera extends Database
                 ->execute([':id' => $this->idRegistro]);
         } catch (\Throwable) {
             $this->DestruirConexion();
-            throw new InvalidArgumentException('No se puede borrar definitivamente porque tiene registros o usuarios vinculados.');
+            throw new InvalidArgumentException('No se puede borrar definitivamente porque está vinculada a historial u otros registros del sistema.');
         }
 
         if ($this->entidad === 'imagen' && !empty($row['url_acceso'])) {

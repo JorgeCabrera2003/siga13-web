@@ -316,15 +316,20 @@ function resolverCodigoHttpError(Throwable $e, int $fallback = 422): int
     if (
         str_contains($msg, 'ya existe')
         || str_contains($msg, 'ya pertenece')
+        || str_contains($msg, 'ya tiene')
         || str_contains($msg, 'ya está ocupado')
         || str_contains($msg, 'ya se encuentra')
         || str_contains($msg, 'ya fue cerrada')
         || str_contains($msg, 'ya fue liberada')
         || str_contains($msg, 'mientras tenga')
         || str_contains($msg, 'protegida')
+        || str_contains($msg, 'protegido')
         || str_contains($msg, 'vinculada')
         || str_contains($msg, 'saca primero')
         || str_contains($msg, 'no puede recibir vehículos')
+        || str_contains($msg, 'no puede desactivarse')
+        || str_contains($msg, 'no puedes suspender')
+        || str_contains($msg, 'no puedes enviar')
     ) {
         return 409;
     }

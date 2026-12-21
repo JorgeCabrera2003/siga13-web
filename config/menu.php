@@ -70,7 +70,7 @@ return [
         'items' => [
             ['nombre' => 'Categorías de Repuestos', 'ruta' => 'CategoriaRepuesto', 'icono' => 'bi-tags', 'permiso' => 'CATR', 'activo' => true],
             ['nombre' => 'Galería Multimedia', 'ruta' => 'Galeria', 'icono' => 'bi-images', 'permiso' => 'GALE', 'activo' => true],
-            ['nombre' => 'Métodos de Pago', 'ruta' => '#', 'icono' => 'bi-currency-exchange', 'permiso' => 'MPAG', 'activo' => false],
+            ['nombre' => 'Métodos de Pago', 'ruta' => 'MetodoPago', 'icono' => 'bi-currency-exchange', 'permiso' => 'MPAG', 'activo' => true],
             ['nombre' => 'Puestos del Galpón', 'ruta' => 'PuestoTaller', 'icono' => 'bi-geo-alt', 'permiso' => 'PUES', 'activo' => true],
             ['nombre' => 'Tasa BCV', 'ruta' => 'TasaBcv', 'icono' => 'bi-graph-up-arrow', 'permiso' => 'BCV', 'activo' => true],
         ],
@@ -80,10 +80,10 @@ return [
         'titulo' => '06. Seguridad y Sistema',
         'icono' => 'bi-shield-lock',
         'items' => [
-            ['nombre' => 'Bitácora y Auditoría', 'ruta' => '#', 'icono' => 'bi-journal-check', 'permiso' => 'SEGU', 'activo' => false],
+            ['nombre' => 'Bitácora y Auditoría', 'ruta' => 'Bitacora', 'icono' => 'bi-journal-check', 'permiso' => 'BITA', 'activo' => true],
             ['nombre' => 'Papelera de Reciclaje', 'ruta' => 'Papelera', 'icono' => 'bi-trash3', 'permiso' => 'PAPE', 'activo' => true],
-            ['nombre' => 'Roles y Permisos', 'ruta' => '#', 'icono' => 'bi-person-lock', 'permiso' => 'SEGU', 'activo' => false],
-            ['nombre' => 'Usuarios del Sistema', 'ruta' => '#', 'icono' => 'bi-person-gear', 'permiso' => 'SEGU', 'activo' => false],
+            ['nombre' => 'Roles y Permisos', 'ruta' => 'Rol', 'icono' => 'bi-person-lock', 'permiso' => 'ROLE', 'activo' => true],
+            ['nombre' => 'Usuarios del Sistema', 'ruta' => 'Usuario', 'icono' => 'bi-person-gear', 'permiso' => 'USUA', 'activo' => true],
         ],
     ],
 ];
