@@ -20,16 +20,24 @@ final class Imagen extends Database
     use IdGeneratorTrait;
     use ValidationTrait;
 
-    private const MAX_BYTES = 2097152; // 2 MB
+    private const MAX_BYTES = 5242880; // 5 MB
     private const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
-    private const CATEGORIAS_MEDIA = ['perfil', 'empleado', 'vehiculo', 'repuesto', 'taller', 'otro'];
+    private const CATEGORIAS_MEDIA = ['general', 'empleado', 'usuario', 'vehiculo', 'repuesto', 'branding'];
+    private const CATEGORIA_LABELS = [
+        'general'  => 'General',
+        'empleado' => 'Empleado',
+        'usuario'  => 'Usuario',
+        'vehiculo' => 'Vehículo',
+        'repuesto' => 'Repuesto',
+        'branding' => 'Marca / Sistema',
+    ];
 
     /** @var array<string, mixed> */
     private array $archivo = [];
     private string $idImagen = '';
     private string $carpeta = 'perfiles';
     private string $titulo = '';
-    private string $categoriaMedia = 'otro';
+    private string $categoriaMedia = 'general';
     private string $descripcion = '';
     private string $filtroEstado = 'activas';
     private string $accionManipular = 'rotar_der';
@@ -43,7 +51,7 @@ final class Imagen extends Database
         }
         $size = (int) ($file['size'] ?? 0);
         if ($size <= 0 || $size > self::MAX_BYTES) {
-            throw new InvalidArgumentException('La foto debe pesar menos de 2 MB.');
+            throw new InvalidArgumentException('La foto debe pesar menos de 5 MB.');
         }
         $this->archivo = $file;
     }
@@ -64,7 +72,13 @@ final class Imagen extends Database
     public function setCategoriaMedia(string $val): void
     {
         $val = strtolower(trim($val));
-        $this->categoriaMedia = in_array($val, self::CATEGORIAS_MEDIA, true) ? $val : 'otro';
+        $alias = match ($val) {
+            'perfil' => 'usuario',
+            'taller' => 'branding',
+            'otro'   => 'general',
+            default  => $val,
+        };
+        $this->categoriaMedia = in_array($alias, self::CATEGORIAS_MEDIA, true) ? $alias : 'general';
     }
 
     public function setDescripcion(string $val): void
@@ -146,8 +160,10 @@ final class Imagen extends Database
             throw new InvalidArgumentException('Solo se permiten imágenes JPG, PNG o WebP.');
         }
 
-        [$binario, $ext, $outMime] = $this->procesarImagenGd($tmpPath, $mime, $this->maxDim);
+        [$binario, $ext, $outMime, $newW, $newH] = $this->procesarImagenGd($tmpPath, $mime, $this->maxDim);
         $hash = hash('sha256', $binario);
+        $pesoOrig = (int) ($this->archivo['size'] ?? filesize($tmpPath) ?: strlen($binario));
+        $pesoFinal = strlen($binario);
 
         $pdo = $this->LlamarConexion('security');
         $stmtDup = $pdo->prepare('SELECT * FROM imagen WHERE hash_sha256 = :h LIMIT 1');
@@ -172,6 +188,10 @@ final class Imagen extends Database
             }
         }
 
+        $tituloAuto = $this->titulo !== ''
+            ? $this->titulo
+            : $this->limpiarTituloArchivo((string) ($this->archivo['name'] ?? 'Imagen'));
+
         $idImagen = self::generarId('IMG');
         $relDir = "uploads/{$this->carpeta}";
         $absDir = BASE_PATH . DS . 'public' . DS . 'uploads' . DS . $this->carpeta;
@@ -179,7 +199,7 @@ final class Imagen extends Database
             mkdir($absDir, 0775, true);
         }
 
-        $filename = "{$idImagen}.{$ext}";
+        $filename = $this->construirNombreArchivo($this->categoriaMedia, $tituloAuto, $idImagen, $ext);
         $absFile = $absDir . DS . $filename;
         $urlRelativa = "{$relDir}/{$filename}";
 
@@ -188,9 +208,9 @@ final class Imagen extends Database
             throw new InvalidArgumentException('No se pudo guardar la imagen en el servidor.');
         }
 
-        $tituloAuto = $this->titulo !== ''
-            ? $this->titulo
-            : pathinfo((string) ($this->archivo['name'] ?? 'Imagen'), PATHINFO_FILENAME);
+        $descAuto = $this->descripcion !== ''
+            ? $this->descripcion
+            : $this->generarNotaAutomatica($this->categoriaMedia, $newW, $newH, $pesoOrig, $pesoFinal);
 
         $pdo->prepare(
             'INSERT INTO imagen (id_imagen, titulo, categoria_media, descripcion, proveedor_almacenamiento, ruta_remota, url_acceso, mime_type, peso_bytes, hash_sha256)
@@ -199,12 +219,12 @@ final class Imagen extends Database
             ':id'   => $idImagen,
             ':tit'  => substr($tituloAuto, 0, 100),
             ':cat'  => $this->categoriaMedia,
-            ':desc' => $this->descripcion !== '' ? $this->descripcion : null,
+            ':desc' => $descAuto,
             ':prov' => 'local',
             ':ruta' => $urlRelativa,
             ':url'  => $urlRelativa,
             ':mime' => $outMime,
-            ':peso' => strlen($binario),
+            ':peso' => $pesoFinal,
             ':hash' => $hash,
         ]);
 
@@ -241,7 +261,9 @@ final class Imagen extends Database
             $nuevoHash = hash('sha256', $binario);
 
             $relDir = dirname((string) $actual['url_acceso']);
-            $newRel = ($relDir !== '.' ? $relDir : 'uploads/galeria') . "/{$this->idImagen}_" . time() . ".{$ext}";
+            $titParaNombre = $this->titulo !== '' ? $this->titulo : (string) ($actual['titulo'] ?? 'imagen');
+            $fname = $this->construirNombreArchivo($this->categoriaMedia, $titParaNombre, $this->idImagen, $ext);
+            $newRel = ($relDir !== '.' ? $relDir : 'uploads/galeria') . "/{$fname}";
             $newAbs = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, $newRel);
             if (!is_dir(dirname($newAbs))) {
                 mkdir(dirname($newAbs), 0775, true);
@@ -440,8 +462,34 @@ final class Imagen extends Database
         return $row;
     }
 
+    private function limpiarTituloArchivo(string $nombreArchivo): string
+    {
+        $base = pathinfo($nombreArchivo, PATHINFO_FILENAME);
+        $limpio = trim((string) preg_replace('/[-_]+/', ' ', $base));
+        return $limpio !== '' ? mb_convert_case($limpio, MB_CASE_TITLE, 'UTF-8') : 'Imagen Taller';
+    }
+
+    private function construirNombreArchivo(string $categoria, string $titulo, string $idImagen, string $ext): string
+    {
+        $slug = strtolower(trim($titulo));
+        $slug = str_replace(['á', 'é', 'í', 'ó', 'ú', 'ñ'], ['a', 'e', 'i', 'o', 'u', 'n'], $slug);
+        $slug = trim((string) preg_replace('/[^a-z0-9]+/', '-', $slug), '-');
+        $slug = substr($slug !== '' ? $slug : 'archivo', 0, 32);
+        return "{$categoria}_{$slug}_{$idImagen}.{$ext}";
+    }
+
+    private function generarNotaAutomatica(string $categoria, int $w, int $h, int $origBytes, int $finalBytes): string
+    {
+        $area = self::CATEGORIA_LABELS[$categoria] ?? 'General';
+        $ahorro = ($origBytes > 0 && $finalBytes < $origBytes)
+            ? ' · Ahorro ' . round((1 - ($finalBytes / $origBytes)) * 100) . '%'
+            : '';
+        $dims = ($w > 0 && $h > 0) ? "{$w}x{$h} px" : 'Optimizada';
+        return substr("Área: {$area} · {$dims} · Formato WebP automático{$ahorro}.", 0, 200);
+    }
+
     /**
-     * @return array{0: string, 1: string, 2: string}
+     * @return array{0: string, 1: string, 2: string, 3: int, 4: int}
      */
     private function procesarImagenGd(string $tmpPath, string $mime, int $maxDim = 512): array
     {
@@ -452,7 +500,7 @@ final class Imagen extends Database
                 'image/webp' => 'webp',
                 default      => 'jpg',
             };
-            return [$raw !== false ? $raw : '', $ext, $mime];
+            return [$raw !== false ? $raw : '', $ext, $mime, 0, 0];
         }
 
         $src = match ($mime) {
@@ -489,6 +537,6 @@ final class Imagen extends Database
 
         imagedestroy($src);
         imagedestroy($dst);
-        return [$binario, $ext, $outMime];
+        return [$binario, $ext, $outMime, $newW, $newH];
     }
 }

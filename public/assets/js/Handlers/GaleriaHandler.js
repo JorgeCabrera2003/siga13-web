@@ -203,8 +203,28 @@ $(() => {
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (e) => {
-            $('#gal_preview').attr('src', e.target.result).removeClass('d-none');
+            const dataUrl = String(e.target?.result || '');
+            $('#gal_preview').attr('src', dataUrl).removeClass('d-none');
             $('#gal_preview_placeholder').addClass('d-none');
+
+            // Autocompletar título y metadatos si están vacíos
+            if (!String($('#gal_titulo').val() || '').trim()) {
+                const base = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
+                const tituloAuto = base.replace(/\b\w/g, (c) => c.toUpperCase());
+                $('#gal_titulo').val(tituloAuto.slice(0, 100));
+            }
+
+            const img = new Image();
+            img.onload = () => {
+                if (!String($('#gal_descripcion').val() || '').trim()) {
+                    const cat = String($('#gal_categoria').val() || 'general');
+                    const area = CAT_LABELS[cat] || 'General';
+                    $('#gal_descripcion').val(
+                        `Área: ${area} · ${img.naturalWidth}x${img.naturalHeight} px · Peso original ${formatearPeso(file.size)} (se optimizará a WebP al guardar).`
+                    );
+                }
+            };
+            img.src = dataUrl;
         };
         reader.readAsDataURL(file);
     });
