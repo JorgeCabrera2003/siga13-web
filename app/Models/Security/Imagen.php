@@ -69,7 +69,7 @@ final class Imagen extends Database
         $this->titulo = $this->validarPatron($val, 'nombre_objeto', 'Título de imagen', false);
     }
 
-    public function setCategoriaMedia(string $val): void
+    public function setCategoriaMedia(string $val, bool $autoCarpeta = false): void
     {
         $val = strtolower(trim($val));
         $alias = match ($val) {
@@ -79,6 +79,16 @@ final class Imagen extends Database
             default  => $val,
         };
         $this->categoriaMedia = in_array($alias, self::CATEGORIAS_MEDIA, true) ? $alias : 'general';
+        if ($autoCarpeta) {
+            $this->carpeta = match ($this->categoriaMedia) {
+                'vehiculo' => 'vehiculos',
+                'repuesto' => 'repuestos',
+                'empleado' => 'empleados',
+                'usuario'  => 'perfiles',
+                'branding' => 'branding',
+                default    => 'general',
+            };
+        }
     }
 
     public function setDescripcion(string $val): void
@@ -450,14 +460,16 @@ final class Imagen extends Database
         $directUrl = BASE_URL . $rel . $ver;
         $row['url_completa'] = $directUrl;
 
-        // URL de miniatura vía servicio Docker siga13-media (imgproxy) si está en uploads/
+        // URLs vía microservicio Docker siga13-media (imgproxy) para web, móvil e IA
         $mediaPort = self::env('MEDIA_EXTERNAL_PORT', '8082');
         if (str_starts_with($rel, 'uploads/')) {
             $subPath = substr($rel, strlen('uploads/'));
             $host = explode(':', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'))[0];
-            $row['thumb_url'] = "http://{$host}:{$mediaPort}/unsafe/rs:fill:420:280/plain/local:///{$subPath}{$ver}";
+            $row['thumb_url'] = "http://{$host}:{$mediaPort}/unsafe/rs:fill:420:280/q:82/plain/local:///{$subPath}{$ver}";
+            $row['ia_url']    = "http://{$host}:{$mediaPort}/unsafe/rs:fit:1024:1024/f:webp/q:88/plain/local:///{$subPath}{$ver}";
         } else {
             $row['thumb_url'] = $directUrl;
+            $row['ia_url']    = $directUrl;
         }
         return $row;
     }

@@ -38,9 +38,8 @@ if (isPostRequest()) {
 
         if ($peticion === 'subir') {
             $model->setArchivo($_FILES['foto'] ?? []);
-            $model->setCarpeta('galeria');
             $model->setTitulo(inputPost('titulo'));
-            $model->setCategoriaMedia(inputPost('categoria_media', 'otro'));
+            $model->setCategoriaMedia(inputPost('categoria_media', 'general'), true);
             $model->setDescripcion(inputPost('descripcion'));
             $model->setMaxDim(1200);
             ejecutarTransaccion($model, 'registrar_subida', [

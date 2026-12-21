@@ -56,7 +56,15 @@ $(() => {
 
     let todasImagenes = [];
     let estadoActual = 'activas';
-    let categoriaActual = 'todas';
+    let grupoActual = 'todas';
+    let enlaceRapidoActual = '';
+
+    function perteneceAGrupo(cat, grupo) {
+        if (grupo === 'todas') return true;
+        if (grupo === 'personal') return cat === 'empleado' || cat === 'usuario';
+        if (grupo === 'marca') return cat === 'branding' || cat === 'general';
+        return cat === grupo;
+    }
 
     function renderCard(r) {
         const esPapelera = Boolean(r.eliminado_en);
@@ -66,17 +74,17 @@ $(() => {
         const peso = formatearPeso(r.peso_bytes);
 
         const accionesHtml = !canWrite ? '' : (esPapelera ? `
-            <button type="button" class="btn btn-sm s13-btn-secondary flex-fill js-gal-restaurar" data-id="${escapeHtml(r.id_imagen)}" title="Restaurar imagen">
+            <button type="button" class="btn btn-sm s13-btn-secondary flex-fill js-gal-restaurar" data-id="${escapeHtml(r.id_imagen)}" title="Restaurar foto">
                 <i class="bi bi-arrow-counterclockwise"></i><span>Restaurar</span>
             </button>
             <button type="button" class="btn btn-sm btn-outline-danger js-gal-borrar-def" data-id="${escapeHtml(r.id_imagen)}" title="Borrar para siempre">
                 <i class="bi bi-trash3"></i><span>Borrar</span>
             </button>
         ` : `
-            <button type="button" class="btn btn-sm s13-btn-secondary flex-fill js-gal-editar" data-id="${escapeHtml(r.id_imagen)}" title="Editar datos o rotar imagen">
+            <button type="button" class="btn btn-sm s13-btn-secondary flex-fill js-gal-editar" data-id="${escapeHtml(r.id_imagen)}" title="Editar datos o girar foto">
                 <i class="bi bi-pencil-square"></i><span>Editar</span>
             </button>
-            <button type="button" class="btn btn-sm btn-outline-danger js-gal-eliminar" data-id="${escapeHtml(r.id_imagen)}" title="Mover a papelera">
+            <button type="button" class="btn btn-sm btn-outline-danger js-gal-eliminar" data-id="${escapeHtml(r.id_imagen)}" title="Mover a papelera" aria-label="Mover a papelera">
                 <i class="bi bi-trash3"></i>
             </button>
         `);
@@ -84,21 +92,21 @@ $(() => {
         return `
         <div class="col-12 col-sm-6 col-md-4 col-xl-3 js-gal-item" data-id="${escapeHtml(r.id_imagen)}">
             <article class="s13-gallery-card h-100 d-flex flex-column">
-                <button type="button" class="s13-gallery-thumb js-gal-ver border-0 p-0" data-id="${escapeHtml(r.id_imagen)}" aria-label="Ver ${escapeHtml(r.titulo || 'imagen')}">
+                <button type="button" class="s13-gallery-thumb js-gal-ver border-0 p-0" data-id="${escapeHtml(r.id_imagen)}" aria-label="Ver ${escapeHtml(r.titulo || 'foto')}">
                     <img src="${escapeHtml(thumb)}"
                          data-fallback="${escapeHtml(full)}"
                          onerror="this.onerror=null;if(this.dataset.fallback){this.src=this.dataset.fallback;}"
-                         alt="${escapeHtml(r.titulo || 'Imagen de galería')}"
+                         alt="${escapeHtml(r.titulo || 'Foto de galería')}"
                          loading="lazy">
                     <span class="s13-gallery-badge">${escapeHtml(catTxt)}</span>
                 </button>
                 <div class="p-3 d-flex flex-column flex-grow-1">
-                    <h3 class="h6 fw-bold mb-1 text-truncate" title="${escapeHtml(r.titulo || '')}">${escapeHtml(r.titulo || 'Sin título')}</h3>
+                    <h3 class="h6 fw-bold mb-1 text-truncate" title="${escapeHtml(r.titulo || '')}">${escapeHtml(r.titulo || 'Foto sin título')}</h3>
                     <p class="small s13-muted mb-2 flex-grow-1" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                        ${escapeHtml(r.descripcion || 'Sin nota adicional.')}
+                        ${escapeHtml(r.descripcion || 'Optimizada para web y móvil.')}
                     </p>
                     <div class="d-flex justify-content-between align-items-center small s13-muted mb-2">
-                        <span>${escapeHtml(r.mime_type || 'Imagen')}</span>
+                        <span><i class="bi bi-folder2 me-1"></i>${escapeHtml(catTxt)}</span>
                         <span>${escapeHtml(peso)}</span>
                     </div>
                     <div class="d-flex gap-2 mt-auto">
@@ -111,10 +119,16 @@ $(() => {
 
     function aplicarFiltros() {
         const term = String($('#filtroGaleria').val() || '').trim().toLowerCase();
-        const filtradas = todasImagenes.filter((r) => {
-            const matchEstado = estadoActual === 'papelera' ? Boolean(r.eliminado_en) : !r.eliminado_en;
-            if (!matchEstado) return false;
-            if (categoriaActual !== 'todas' && r.categoria_media !== categoriaActual) return false;
+        const porEstado = todasImagenes.filter((r) => (estadoActual === 'papelera' ? Boolean(r.eliminado_en) : !r.eliminado_en));
+
+        $('#cntTabTodas').text(porEstado.length);
+        $('#cntTabVehiculo').text(porEstado.filter((r) => perteneceAGrupo(r.categoria_media, 'vehiculo')).length);
+        $('#cntTabRepuesto').text(porEstado.filter((r) => perteneceAGrupo(r.categoria_media, 'repuesto')).length);
+        $('#cntTabPersonal').text(porEstado.filter((r) => perteneceAGrupo(r.categoria_media, 'personal')).length);
+        $('#cntTabMarca').text(porEstado.filter((r) => perteneceAGrupo(r.categoria_media, 'marca')).length);
+
+        const filtradas = porEstado.filter((r) => {
+            if (!perteneceAGrupo(r.categoria_media, grupoActual)) return false;
             if (!term) return true;
             const hay = `${r.titulo || ''} ${r.descripcion || ''} ${r.categoria_media || ''} ${CAT_LABELS[r.categoria_media] || ''}`.toLowerCase();
             return hay.includes(term);
@@ -127,10 +141,10 @@ $(() => {
 
         if (!filtradas.length) {
             $grid.empty();
-            $('#galeriaEmptyTitle').text(estadoActual === 'papelera' ? 'La papelera de imágenes está vacía' : 'No hay imágenes con este filtro');
+            $('#galeriaEmptyTitle').text(estadoActual === 'papelera' ? 'La papelera de fotos está vacía' : 'Todavía no hay fotos en esta carpeta');
             $('#galeriaEmptyDesc').text(estadoActual === 'papelera'
                 ? 'Las fotos que envíes a papelera aparecerán aquí para poder restaurarlas.'
-                : 'Sube una imagen nueva o prueba otra categoría.');
+                : 'Sube una foto nueva o cambia de pestaña para ver otros archivos.');
             $('#btnEmptySubirGaleria').toggleClass('d-none', estadoActual === 'papelera');
             $('#galeriaEmpty').removeClass('d-none');
             return;
@@ -233,15 +247,15 @@ $(() => {
 
     $('#filtroGaleria').on('input', aplicarFiltros);
 
-    $(document).on('click', '.s13-filter-pill[data-cat]', function () {
-        $('.s13-filter-pill[data-cat]').removeClass('active');
+    $(document).on('click', '.s13-gal-tab[data-grupo]', function () {
+        $('.s13-gal-tab[data-grupo]').removeClass('active');
         $(this).addClass('active');
-        categoriaActual = String($(this).data('cat') || 'todas');
+        grupoActual = String($(this).data('grupo') || 'todas');
         aplicarFiltros();
     });
 
-    $(document).on('click', '.s13-filter-pill[data-estado]', function () {
-        $('.s13-filter-pill[data-estado]').removeClass('active');
+    $(document).on('click', '.s13-seg-btn[data-estado]', function () {
+        $('.s13-seg-btn[data-estado]').removeClass('active');
         $(this).addClass('active');
         estadoActual = String($(this).data('estado') || 'activas');
         aplicarFiltros();
@@ -295,14 +309,25 @@ $(() => {
         const r = todasImagenes.find((x) => x.id_imagen === id);
         if (!r) return;
         const full = withCacheBust(r.url_completa || '');
+        enlaceRapidoActual = r.ia_url || r.thumb_url || r.url_completa || '';
         $('#modalGaleriaVerTitulo').text(r.titulo || 'Vista de Imagen');
         $('#galVerImg').attr('src', full);
-        $('#galVerNombre').text(r.titulo || 'Sin título');
+        $('#galVerNombre').text(r.titulo || 'Foto sin título');
         $('#galVerCat').text(CAT_LABELS[r.categoria_media] || 'General');
-        $('#galVerDesc').text(r.descripcion || 'Sin nota adicional.');
-        $('#galVerMeta').text(`${r.mime_type || 'Imagen'} • ${formatearPeso(r.peso_bytes)}`);
+        $('#galVerDesc').text(r.descripcion || 'Optimizada para web y móvil.');
+        $('#galVerMeta').text(`Peso: ${formatearPeso(r.peso_bytes)}`);
         $('#galVerUrl').attr('href', r.url_completa || '#');
         modalVer?.show();
+    });
+
+    $('#btnGalCopiarEnlace').on('click', async () => {
+        if (!enlaceRapidoActual) return;
+        try {
+            await navigator.clipboard.writeText(enlaceRapidoActual);
+            mostrarToast('Enlace optimizado copiado al portapapeles.', 'success');
+        } catch {
+            mostrarToast('No pudimos copiar automáticamente; usa "Abrir original".', 'warning');
+        }
     });
 
     $(document).on('click', '.js-gal-editar', function () {

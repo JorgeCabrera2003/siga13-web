@@ -70,8 +70,15 @@ services:
       - "${MEDIA_EXTERNAL_PORT:-8082}:8080"
     environment:
       IMGPROXY_LOCAL_FILESYSTEM_ROOT: /uploads
-      IMGPROXY_USE_ETAG: "true"
+      IMGPROXY_ALLOWED_SOURCES: "local://"
+      IMGPROXY_AUTO_WEBP: "true"
       IMGPROXY_ENABLE_WEBP_DETECTION: "true"
+      IMGPROXY_ENABLE_AVIF_DETECTION: "true"
+      IMGPROXY_QUALITY: 85
+      IMGPROXY_MAX_SRC_RESOLUTION: 36
+      IMGPROXY_WORKERS: 2
+      IMGPROXY_USE_ETAG: "true"
+      IMGPROXY_CACHE_CONTROL_PASSTHROUGH: "true"
     volumes:
       - ./public/uploads:/uploads:ro
     networks:

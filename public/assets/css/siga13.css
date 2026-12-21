@@ -943,32 +943,93 @@ div.dt-container .page-item.active .page-link {
 }
 
 /* =========================================================
-   GALERÍA MULTIMEDIA
+   GALERÍA MULTIMEDIA (Pestañas tipo Studio + Segmentado)
    ========================================================= */
-.s13-filter-pill {
+.s13-gallery-toolbar {
+  border-color: var(--s13-border) !important;
+  background: var(--s13-card);
+}
+.s13-gallery-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+.s13-gal-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.8rem 0.9rem;
+  min-height: 46px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--s13-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+}
+.s13-gal-tab:hover {
+  color: var(--s13-ink);
+  background: var(--s13-subtle);
+}
+.s13-gal-tab.active {
+  color: var(--s13-royal);
+  border-bottom-color: var(--s13-royal);
+}
+.s13-tab-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 6px;
+  background: var(--s13-subtle);
+  color: var(--s13-muted);
+}
+.s13-gal-tab.active .s13-tab-count {
+  background: var(--s13-royal-soft);
+  color: var(--s13-royal);
+}
+.s13-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--s13-subtle);
+  border: 1px solid var(--s13-border);
+  gap: 2px;
+}
+.s13-seg-btn {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.42rem 0.8rem;
-  min-height: 38px;
-  border-radius: 999px;
-  border: 1px solid var(--s13-border);
-  background: var(--s13-card);
+  padding: 0.4rem 0.75rem;
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
   color: var(--s13-muted);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms var(--s13-ease);
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
 }
-.s13-filter-pill:hover {
-  background: var(--s13-subtle);
+.s13-seg-btn:hover {
   color: var(--s13-ink);
-  border-color: var(--s13-royal);
 }
-.s13-filter-pill.active {
-  background: var(--s13-royal);
-  border-color: var(--s13-royal);
-  color: #FFFFFF;
+.s13-seg-btn.active {
+  background: var(--s13-card);
+  color: var(--s13-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.s13-seg-count {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  background: var(--s13-royal-soft);
+  color: var(--s13-royal);
 }
 .s13-gallery-card {
   background: var(--s13-card);
