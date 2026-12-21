@@ -82,6 +82,7 @@ return [
         'items' => [
             ['nombre' => 'Bitácora y Auditoría', 'ruta' => 'Bitacora', 'icono' => 'bi-journal-check', 'permiso' => 'BITA', 'activo' => true],
             ['nombre' => 'Papelera de Reciclaje', 'ruta' => 'Papelera', 'icono' => 'bi-trash3', 'permiso' => 'PAPE', 'activo' => true],
+            ['nombre' => 'Respaldos del Sistema', 'ruta' => 'Backup', 'icono' => 'bi-cloud-arrow-down', 'permiso' => 'BACK', 'activo' => true],
             ['nombre' => 'Roles y Permisos', 'ruta' => 'Rol', 'icono' => 'bi-person-lock', 'permiso' => 'ROLE', 'activo' => true],
             ['nombre' => 'Usuarios del Sistema', 'ruta' => 'Usuario', 'icono' => 'bi-person-gear', 'permiso' => 'USUA', 'activo' => true],
         ],

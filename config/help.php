@@ -407,6 +407,24 @@ return [
                 ],
             ],
         ],
+        'Backup' => [
+            'titulo'    => 'Respaldos y Restauración',
+            'icono'     => 'bi-cloud-arrow-down',
+            'resumen'   => 'Crea copias de seguridad reales de tus datos y fotos, descárgalas y restaura cualquier punto seguro sin perder información.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a Respaldos',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Genera respaldos verificados en 1 clic, descárgalos en .zip o restaura una copia con punto preventivo automático.',
+                    'tour_page'     => 'Backup',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
     ],
 
     'general' => [

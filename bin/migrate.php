@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
 
 use App\Core\Migrator;
+use App\Models\Security\Backup;
 use App\Models\System\TasaBcv;
 
 $command = $argv[1] ?? 'migrate';
@@ -68,6 +69,20 @@ try {
             $tasa = new TasaBcv();
             $res = $tasa->Transaccion(['peticion' => 'sincronizar_api']);
             echo ($res['mensaje'] ?? 'Tasas sincronizadas.') . "\n";
+        })(),
+        'backup:run' => (static function (): void {
+            $bk = new Backup();
+            $bk->setAlcance('completo');
+            $bk->setIncluyeMedia(1);
+            $bk->setOrigen('automatico');
+            $bk->setNota('Respaldo programado del sistema');
+            $res = $bk->Transaccion(['peticion' => 'crear']);
+            echo ($res['mensaje'] ?? 'Respaldo generado.') . ' -> ' . ($res['data']['nombre_archivo'] ?? '') . "\n";
+        })(),
+        'backup:prune' => (static function (): void {
+            $bk = new Backup();
+            $res = $bk->Transaccion(['peticion' => 'limpiar_antiguos']);
+            echo ($res['mensaje'] ?? 'Limpieza completada.') . "\n";
         })(),
         default => throw new InvalidArgumentException(
             "Comandos disponibles:\n"

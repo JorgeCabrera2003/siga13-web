@@ -863,6 +863,23 @@ function getSteps(page, mode) {
         ];
     }
 
+    if (page === 'Backup') {
+        return [
+            {
+                element: 'section[aria-label="Resumen de respaldos"]',
+                popover: { title: '1. Estado de protección', description: 'Revisa cuándo se creó el último respaldo, cuántas copias hay guardadas y si pasaron la verificación de integridad.', side: 'bottom' },
+            },
+            {
+                element: '#btnCrearBackup',
+                popover: { title: '2. Generar respaldo real', description: 'Crea un archivo .zip con las bases de datos y las fotos del taller en segundos.', side: 'bottom' },
+            },
+            {
+                element: '#tablaBackups',
+                popover: { title: '3. Descargar o restaurar', description: 'Descarga cualquier copia para guardarla fuera de la PC, o restaura creando automáticamente una copia preventiva previa.', side: 'top' },
+            },
+        ];
+    }
+
     if (mode === 'puestos') {
         return [
             {

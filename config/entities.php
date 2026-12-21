@@ -17,6 +17,7 @@ return [
     'sesion'                     => 'SESI',
     'notificacion'               => 'NOTI',
     'recuperacion_clave'         => 'RECU',
+    'respaldo'                   => 'RESP',
     'bitacora'                   => 'BITA',
     'tasa_bcv'                   => 'BCV',
     'metodo_pago'                => 'MPAG',

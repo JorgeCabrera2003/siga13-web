@@ -325,6 +325,8 @@ function resolverCodigoHttpError(Throwable $e, int $fallback = 422): int
         || str_contains($msg, 'protegida')
         || str_contains($msg, 'protegido')
         || str_contains($msg, 'vinculada')
+        || str_contains($msg, 'dañado')
+        || str_contains($msg, 'no supera')
         || str_contains($msg, 'saca primero')
         || str_contains($msg, 'no puede recibir vehículos')
         || str_contains($msg, 'no puede desactivarse')
