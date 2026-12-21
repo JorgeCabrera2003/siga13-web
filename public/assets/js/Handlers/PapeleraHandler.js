@@ -21,20 +21,24 @@ $(() => {
                 <td class="small">${escapeHtml(r.eliminado_por || 'sistema')}</td>
                 <td class="small text-muted">${escapeHtml(r.eliminado_en || '')}</td>
                 <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-sm btn-outline-success me-1 btn-restaurar"
-                            data-key="${escapeHtml(key)}"
-                            data-entidad="${escapeHtml(r.entidad)}"
-                            data-id="${escapeHtml(r.id_registro)}"
-                            data-nombre="${escapeHtml(r.nombre_elemento)}">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i>Restaurar
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger btn-borrar-def"
-                            data-key="${escapeHtml(key)}"
-                            data-entidad="${escapeHtml(r.entidad)}"
-                            data-id="${escapeHtml(r.id_registro)}"
-                            data-nombre="${escapeHtml(r.nombre_elemento)}">
-                        <i class="bi bi-x-circle me-1"></i>Borrar
-                    </button>
+                    <div class="d-inline-flex flex-nowrap justify-content-end gap-1">
+                        <button type="button" class="btn btn-sm s13-btn-secondary btn-restaurar"
+                                data-key="${escapeHtml(key)}"
+                                data-entidad="${escapeHtml(r.entidad)}"
+                                data-id="${escapeHtml(r.id_registro)}"
+                                data-nombre="${escapeHtml(r.nombre_elemento)}"
+                                title="Restaurar elemento">
+                            <i class="bi bi-arrow-counterclockwise text-success"></i><span>Restaurar</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-borrar-def"
+                                data-key="${escapeHtml(key)}"
+                                data-entidad="${escapeHtml(r.entidad)}"
+                                data-id="${escapeHtml(r.id_registro)}"
+                                data-nombre="${escapeHtml(r.nombre_elemento)}"
+                                title="Borrar definitivamente">
+                            <i class="bi bi-trash3"></i><span>Borrar</span>
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;

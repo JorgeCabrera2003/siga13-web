@@ -1,6 +1,6 @@
 <?php renderBlock('layouts/app_top', ['activePage' => $activePage ?? 'Papelera', 'pageTitle' => $pageTitle ?? 'Papelera de Reciclaje']); ?>
 
-<section aria-label="Elementos en la papelera" class="card border-0 shadow-sm s13-fade-in">
+<section aria-label="Elementos en la papelera" class="s13-panel s13-fade-in">
     <?php renderBlock('partials/crud_card_header', [
         'titulo'            => 'Papelera de Reciclaje',
         'subtitulo'         => 'Aquí se guardan los elementos quitados de las listas para que puedas recuperarlos sin perder información.',
@@ -9,7 +9,7 @@
         'puedeCrear'        => false,
     ]); ?>
 
-    <div class="card-body p-3">
+    <div class="p-3">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="tablaPapelera">
                 <thead>

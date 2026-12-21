@@ -61,12 +61,14 @@ $(() => {
                 <td class="small text-muted">${escapeHtml(r.descripcion || 'Sin nota')}</td>
                 <td><span class="badge ${esActivo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
                 <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-sm btn-outline-primary me-1 btn-editar" data-id="${escapeHtml(r.id_categoria)}">
-                        <i class="bi bi-pencil me-1"></i>Editar
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar" data-id="${escapeHtml(r.id_categoria)}" data-nombre="${escapeHtml(r.nombre_categoria)}">
-                        <i class="bi bi-trash3 me-1"></i>Eliminar
-                    </button>
+                    <div class="d-inline-flex flex-nowrap justify-content-end gap-1">
+                        <button type="button" class="btn btn-sm s13-btn-secondary btn-editar" data-id="${escapeHtml(r.id_categoria)}" title="Editar grupo">
+                            <i class="bi bi-pencil-square"></i><span>Editar</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar" data-id="${escapeHtml(r.id_categoria)}" data-nombre="${escapeHtml(r.nombre_categoria)}" title="Mover a papelera">
+                            <i class="bi bi-trash3"></i><span>Eliminar</span>
+                        </button>
+                    </div>
                 </td>
             </tr>
         `;

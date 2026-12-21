@@ -9,26 +9,18 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 ?>
 
 <section aria-label="Puestos físicos del taller" class="s13-panel s13-fade-in">
-    <div class="s13-panel-head d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
-        <div class="flex-grow-1" style="min-width: 0;">
-            <h2 class="h6 fw-bold mb-1">Catálogo de Bahías y Espacios de Espera</h2>
-            <p class="s13-muted small mb-0">Configura los puestos físicos disponibles, en mantenimiento o inactivos que aparecerán en el mapa visual.</p>
-        </div>
-
-        <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
-            <input type="search" id="filtroPuesto" class="form-control" placeholder="Buscar código o bahía..." style="width: 200px; height: 44px; min-height: 44px;">
-            <a href="<?= pageUrl('ControlBahias') ?>" class="btn s13-btn-secondary s13-btn-compact text-nowrap">
-                <i class="bi bi-grid-3x3-gap"></i>
-                <span>Ver Mapa Visual</span>
-            </a>
-            <?php if ($canCreate): ?>
-            <button type="button" id="btnNuevoPuesto" class="btn s13-btn-primary s13-btn-compact text-nowrap">
-                <i class="bi bi-plus-lg"></i>
-                <span>Nuevo Puesto</span>
-            </button>
-            <?php endif; ?>
-        </div>
-    </div>
+    <?php renderBlock('partials/crud_card_header', [
+        'titulo'            => 'Catálogo de Bahías y Espacios de Espera',
+        'subtitulo'         => 'Configura los puestos físicos disponibles, en mantenimiento o inactivos que aparecerán en el mapa visual.',
+        'filtroId'          => 'filtroPuesto',
+        'filtroPlaceholder' => 'Buscar código o bahía...',
+        'puedeCrear'        => $canCreate,
+        'btnNuevoId'        => 'btnNuevoPuesto',
+        'btnNuevoTexto'     => 'Nuevo Puesto',
+        'secondaryUrl'      => pageUrl('ControlBahias'),
+        'secondaryIcon'     => 'bi-grid-3x3-gap',
+        'secondaryTexto'    => 'Ver Mapa Visual',
+    ]); ?>
 
     <div class="p-3">
         <div class="table-responsive">

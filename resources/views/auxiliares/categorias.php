@@ -1,6 +1,6 @@
 <?php renderBlock('layouts/app_top', ['activePage' => $activePage ?? 'CategoriaRepuesto', 'pageTitle' => $pageTitle ?? 'Grupos de Repuestos']); ?>
 
-<section aria-label="Categorías de repuestos y materiales" class="card border-0 shadow-sm s13-fade-in">
+<section aria-label="Categorías de repuestos y materiales" class="s13-panel s13-fade-in">
     <?php renderBlock('partials/crud_card_header', [
         'titulo'            => 'Grupos de Repuestos y Materiales',
         'subtitulo'         => 'Organiza tus piezas y materiales para encontrarlos rápido en el mostrador y el taller.',
@@ -8,10 +8,10 @@
         'filtroPlaceholder' => 'Buscar por nombre, tipo o nota...',
         'puedeCrear'        => tienePermiso('CATR', 'puede_crear'),
         'btnNuevoId'        => 'btnNuevaCategoria',
-        'btnNuevoTexto'     => 'Agregar Nuevo Grupo',
+        'btnNuevoTexto'     => 'Nuevo Grupo',
     ]); ?>
 
-    <div class="card-body p-3">
+    <div class="p-3">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="tablaCategorias">
                 <thead>

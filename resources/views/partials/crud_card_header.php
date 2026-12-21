@@ -1,28 +1,39 @@
 <?php
 /**
- * Bloque reutilizable: Cabecera de tarjeta CRUD con buscador y botón de creación.
- * Parámetros: titulo, subtitulo, filtroId, filtroPlaceholder, puedeCrear, btnNuevoId, btnNuevoTexto
+ * Bloque reutilizable: Cabecera estándar de módulo (.s13-panel-head) con buscador y botones uniformes.
+ * Parámetros: titulo, subtitulo, filtroId, filtroPlaceholder, puedeCrear, btnNuevoId, btnNuevoTexto,
+ *             secondaryUrl, secondaryIcon, secondaryTexto
  */
 ?>
-<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <div>
-        <h2 class="h6 fw-bold mb-0"><?= e($titulo ?? '') ?></h2>
+<div class="s13-panel-head d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
+    <div class="flex-grow-1" style="min-width: 0;">
+        <h2 class="h6 fw-bold mb-1"><?= e($titulo ?? '') ?></h2>
         <?php if (!empty($subtitulo)): ?>
-            <small class="text-muted"><?= e($subtitulo) ?></small>
+            <p class="s13-muted small mb-0"><?= e($subtitulo) ?></p>
         <?php endif; ?>
     </div>
-    <div class="d-flex gap-2">
+
+    <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
         <?php if (!empty($filtroId)): ?>
             <input type="search"
                    id="<?= e($filtroId) ?>"
-                   class="form-control form-control-sm"
+                   class="form-control"
                    placeholder="<?= e($filtroPlaceholder ?? 'Buscar...') ?>"
                    aria-label="<?= e($filtroPlaceholder ?? 'Buscar') ?>"
-                   style="width: 210px;">
+                   style="width: 200px; height: 44px; min-height: 44px;">
         <?php endif; ?>
+
+        <?php if (!empty($secondaryUrl) && !empty($secondaryTexto)): ?>
+            <a href="<?= e($secondaryUrl) ?>" class="btn s13-btn-secondary s13-btn-compact text-nowrap">
+                <i class="bi <?= e($secondaryIcon ?? 'bi-arrow-right') ?>"></i>
+                <span><?= e($secondaryTexto) ?></span>
+            </a>
+        <?php endif; ?>
+
         <?php if (!empty($puedeCrear) && !empty($btnNuevoId)): ?>
-            <button type="button" id="<?= e($btnNuevoId) ?>" class="btn s13-btn-accent btn-sm">
-                <i class="bi bi-plus-lg me-1"></i><?= e($btnNuevoTexto ?? 'Agregar Nuevo') ?>
+            <button type="button" id="<?= e($btnNuevoId) ?>" class="btn s13-btn-primary s13-btn-compact text-nowrap">
+                <i class="bi bi-plus-lg"></i>
+                <span><?= e($btnNuevoTexto ?? 'Agregar Nuevo') ?></span>
             </button>
         <?php endif; ?>
     </div>

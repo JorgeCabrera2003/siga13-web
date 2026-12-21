@@ -1,17 +1,17 @@
 <?php renderBlock('layouts/app_top', ['activePage' => 'Notificacion', 'pageTitle' => 'Centro de Notificaciones']); ?>
 
-<section class="card border-0 shadow-sm" aria-label="Listado de notificaciones">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+<section class="s13-panel s13-fade-in" aria-label="Listado de notificaciones">
+    <div class="s13-panel-head d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
-            <h2 class="h6 fw-bold mb-0"><i class="bi bi-bell me-2 text-primary"></i>Tus Avisos y Notificaciones</h2>
-            <small class="s13-muted">Tienes <strong id="notifPageUnread"><?= (int) $noLeidas ?></strong> avisos sin leer.</small>
+            <h2 class="h6 fw-bold mb-1"><i class="bi bi-bell me-2 text-primary"></i>Tus Avisos y Notificaciones</h2>
+            <p class="s13-muted small mb-0">Tienes <strong id="notifPageUnread"><?= (int) $noLeidas ?></strong> avisos sin leer.</p>
         </div>
-        <button type="button" id="btnNotifPageMarcarTodas" class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-check2-all me-1"></i>Marcar todas como leídas
+        <button type="button" id="btnNotifPageMarcarTodas" class="btn s13-btn-secondary s13-btn-compact text-nowrap">
+            <i class="bi bi-check2-all"></i><span>Marcar todas como leídas</span>
         </button>
     </div>
 
-    <div class="card-body p-0">
+    <div>
         <div class="list-group list-group-flush" id="notifPageList">
             <?php if (empty($notificaciones)): ?>
                 <div class="p-4 text-center text-muted small">No tienes notificaciones registradas todavía.</div>
@@ -32,8 +32,8 @@
                         <div class="small text-muted"><?= e($n['mensaje']) ?></div>
                     </div>
                     <?php if (!$leida): ?>
-                    <button type="button" class="btn btn-sm btn-outline-primary btn-marcar-leida" data-id="<?= e($n['id_notificacion']) ?>">
-                        <i class="bi bi-check2 me-1"></i>Marcar leída
+                    <button type="button" class="btn btn-sm s13-btn-secondary btn-marcar-leida" data-id="<?= e($n['id_notificacion']) ?>">
+                        <i class="bi bi-check2"></i><span>Marcar leída</span>
                     </button>
                     <?php endif; ?>
                 </div>
