@@ -159,6 +159,15 @@ function renderBlock(string $bloque, array $data = []): void
     require $ruta;
 }
 
+/**
+ * Renderiza un modal desacoplado ubicado en resources/views/modals/.
+ * Ejemplo: renderModal('auxiliares/categoria', ['titulo' => 'Agregar Grupo']);
+ */
+function renderModal(string $modal, array $data = []): void
+{
+    renderBlock('modals/' . ltrim(str_replace('\\', '/', $modal), '/'), $data);
+}
+
 function abortError(int $status = 404, string $mensaje = 'Recurso no encontrado.'): never
 {
     if (isAjaxRequest()) {

@@ -3,58 +3,7 @@
 <?php renderBlock('partials/head', ['pageTitle' => 'Iniciar Sesión — SIGA13 | Auto 2013 C.A.']); ?>
 <body>
 <div class="s13-login-shell">
-    <!-- Panel Izquierdo: Identidad limpia Auto 2013 C.A. -->
-    <section class="s13-login-showcase">
-        <div class="s13-showcase-inner">
-            <div class="d-flex align-items-center gap-3 mb-5">
-                <div class="s13-logo-frame">
-                    <img src="<?= assetUrl('img/logo-auto2013.png') ?>" alt="Logo Auto 2013 C.A." width="76" height="85">
-                </div>
-                <div>
-                    <div class="fw-bold fs-5 lh-sm">AUTO 2013 C.A.</div>
-                    <div class="small text-white-50">RIF: J-40248906-4 · Taller y Repuestos</div>
-                </div>
-            </div>
-
-            <div class="s13-brand-kicker">
-                <i class="bi bi-wrench-adjustable-circle-fill"></i>
-                <span>Gestión Automotriz</span>
-            </div>
-            <h1 class="s13-showcase-title mb-2">SIGA13</h1>
-            <p class="text-white-50 fs-6 lh-base mb-0" style="max-width: 390px;">
-                Control operativo unificado para recepción de vehículos y diagnóstico técnico.
-            </p>
-
-            <div class="s13-feature-list">
-                <div class="s13-feature-item">
-                    <span class="s13-feature-icon"><i class="bi bi-car-front-fill"></i></span>
-                    <div>
-                        <div class="fw-semibold small">Recepción y Diagnóstico</div>
-                        <div class="small text-white-50">Ingreso rápido de vehículos y seguimiento por bahía.</div>
-                    </div>
-                </div>
-                <div class="s13-feature-item">
-                    <span class="s13-feature-icon"><i class="bi bi-box-seam-fill"></i></span>
-                    <div>
-                        <div class="fw-semibold small">Repuestos y Materiales</div>
-                        <div class="small text-white-50">Control organizado de existencias y precios USD / Bs.</div>
-                    </div>
-                </div>
-                <div class="s13-feature-item">
-                    <span class="s13-feature-icon"><i class="bi bi-clipboard2-check-fill"></i></span>
-                    <div>
-                        <div class="fw-semibold small">Órdenes y Cobros Claros</div>
-                        <div class="small text-white-50">Presupuestos, mano de obra y entregas sin confusiones.</div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="s13-showcase-inner d-flex flex-wrap justify-content-between align-items-center gap-2 small text-white-50 pt-3 border-top border-white border-opacity-10">
-            <span><i class="bi bi-geo-alt me-1"></i>Calle 40 entre Carreras 17 y 18 · Barquisimeto</span>
-            <span><i class="bi bi-hdd-network me-1"></i>100% Local</span>
-        </div>
-    </section>
+    <?php renderBlock('auth/partials/login_showcase'); ?>
 
     <!-- Panel Derecho: Formulario limpio y sin saturación visual -->
     <main class="s13-login-form-pane">
@@ -113,32 +62,7 @@
     </main>
 </div>
 
-<!-- Modal de ayuda bajo demanda (evita saturar la pantalla inicial) -->
-<div class="modal fade" id="modalAyudaAcceso" tabindex="-1" aria-labelledby="modalAyudaAccesoTitulo" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow">
-            <?php renderBlock('partials/modal_header', [
-                'idTitulo' => 'modalAyudaAccesoTitulo',
-                'titulo'   => '¿Problemas para ingresar?',
-            ]); ?>
-            <div class="modal-body small s13-muted">
-                <p class="mb-2">
-                    <strong style="color: var(--s13-ink);"><i class="bi bi-key me-1 text-primary"></i>¿Olvidaste tu contraseña o clave de acceso?</strong><br>
-                    Por seguridad del taller, el restablecimiento de claves lo realiza directamente el <strong style="color: var(--s13-ink);">Gerente General</strong> desde el módulo de usuarios.
-                </p>
-                <p class="mb-0">
-                    <strong style="color: var(--s13-ink);"><i class="bi bi-person-plus me-1 text-primary"></i>¿Aún no tienes usuario?</strong><br>
-                    Solicita tu usuario asignado en administración para acceder según tu rol en el taller.
-                </p>
-            </div>
-            <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn s13-btn-primary btn-sm px-3" data-bs-dismiss="modal">
-                    <i class="bi bi-check2 me-1"></i>Entendido
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+<?php renderModal('auth/ayuda_acceso'); ?>
 
 <script>window.BASE_URL = <?= json_encode(BASE_URL, JSON_UNESCAPED_SLASHES) ?>;</script>
 <script src="<?= assetUrl('vendor/jquery/jquery.min.js') ?>"></script>

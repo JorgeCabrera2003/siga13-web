@@ -1,38 +1,35 @@
 <?php renderBlock('layouts/app_top', ['activePage' => 'Backup', 'pageTitle' => 'Respaldos del Sistema']); ?>
 
 <section aria-label="Resumen de respaldos" class="row g-2 mb-3 s13-stagger">
-    <article class="col-12 col-md-4">
-        <div class="s13-kpi-mini h-100" id="kpiBkUltimoCard" data-bs-toggle="tooltip" title="Copia más reciente verificada">
-            <span class="s13-kpi-icon royal"><i class="bi bi-cloud-check"></i></span>
-            <div class="min-width-0">
-                <div class="s13-kpi-mini-label">Último Respaldo</div>
-                <div class="s13-kpi-mini-val text-truncate" id="kpiBkUltimo">Sin respaldos aún</div>
-                <div class="s13-kpi-mini-sub text-truncate" id="kpiBkEstadoTxt">Recomendado crear uno hoy</div>
-            </div>
-        </div>
-    </article>
-
-    <article class="col-12 col-md-4">
-        <div class="s13-kpi-mini success h-100">
-            <span class="s13-kpi-icon success"><i class="bi bi-archive"></i></span>
-            <div class="min-width-0">
-                <div class="s13-kpi-mini-label">Copias Guardadas</div>
-                <div class="s13-kpi-mini-val s13-tabular">
-                    <span id="kpiBkTotal">0</span> <span class="fw-normal s13-kpi-mini-sub" id="kpiBkPesoTotal">· 0 KB en disco</span>
-                </div>
-            </div>
-        </div>
-    </article>
-
-    <article class="col-12 col-md-4">
-        <div class="s13-kpi-mini accent h-100" data-bs-toggle="tooltip" title="Incluye datos del taller, usuarios y fotos subidas">
-            <span class="s13-kpi-icon orange"><i class="bi bi-shield-check"></i></span>
-            <div class="min-width-0">
-                <div class="s13-kpi-mini-label">Cobertura Segura</div>
-                <div class="s13-kpi-mini-val" id="kpiBkIntegridad">0 verificadas</div>
-            </div>
-        </div>
-    </article>
+    <?php
+    renderBlock('partials/kpi_mini', [
+        'colClass' => 'col-12 col-md-4',
+        'cardId'   => 'kpiBkUltimoCard',
+        'tooltip'  => 'Copia más reciente verificada',
+        'iconBg'   => 'royal',
+        'icon'     => 'bi-cloud-check',
+        'label'    => 'Último Respaldo',
+        'valHtml'  => '<span class="text-truncate d-block" id="kpiBkUltimo">Sin respaldos aún</span>',
+        'subHtml'  => '<span id="kpiBkEstadoTxt">Recomendado crear uno hoy</span>',
+    ]);
+    renderBlock('partials/kpi_mini', [
+        'colClass'  => 'col-12 col-md-4',
+        'cardClass' => 'success',
+        'iconBg'    => 'success',
+        'icon'      => 'bi-archive',
+        'label'     => 'Copias Guardadas',
+        'valHtml'   => '<span id="kpiBkTotal">0</span> <span class="fw-normal s13-kpi-mini-sub" id="kpiBkPesoTotal">· 0 KB en disco</span>',
+    ]);
+    renderBlock('partials/kpi_mini', [
+        'colClass'  => 'col-12 col-md-4',
+        'cardClass' => 'accent',
+        'tooltip'   => 'Incluye datos del taller, usuarios y fotos subidas',
+        'iconBg'    => 'orange',
+        'icon'      => 'bi-shield-check',
+        'label'     => 'Cobertura Segura',
+        'valHtml'   => '<span id="kpiBkIntegridad">0 verificadas</span>',
+    ]);
+    ?>
 </section>
 
 <section aria-label="Copias de seguridad del taller" class="s13-panel s13-fade-in">
@@ -86,79 +83,10 @@
     </div>
 </section>
 
-<!-- Modal Crear Respaldo (Simple y Claro) -->
-<div class="modal fade" id="modalCrearBackup" tabindex="-1" aria-labelledby="modalCrearBackupTitulo" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 520px;">
-        <form id="formCrearBackup" class="modal-content" novalidate>
-            <?php renderBlock('partials/modal_header', ['idTitulo' => 'modalCrearBackupTitulo', 'titulo' => 'Crear Respaldo Ahora']); ?>
-            <div class="modal-body">
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label for="bk_alcance" class="form-label fw-semibold small">¿Qué deseas respaldar? <span class="s13-req">*</span></label>
-                        <div class="input-group has-validation">
-                            <span class="input-group-text"><i class="bi bi-layers" aria-hidden="true"></i></span>
-                            <select id="bk_alcance" name="alcance" class="form-select" required>
-                                <option value="completo">Respaldo Completo (Taller + Usuarios y Seguridad)</option>
-                                <option value="sistema">Solo Datos del Taller (Bahías, Tasas, Categorías y Órdenes)</option>
-                                <option value="seguridad">Solo Seguridad (Roles, Usuarios y Bitácora)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <div class="form-check form-switch p-3 rounded border d-flex align-items-center justify-content-between gap-3 m-0">
-                            <div>
-                                <label class="form-check-label fw-semibold small d-block" for="bk_media">Incluir fotos del taller y perfiles</label>
-                                <small class="s13-muted">Conserva logos, fotos de empleados y galería en el mismo paquete.</small>
-                            </div>
-                            <input class="form-check-input ms-0 flex-shrink-0" type="checkbox" role="switch" id="bk_media" checked style="width: 2.6rem; height: 1.35rem;">
-                        </div>
-                    </div>
-
-                    <div class="col-12">
-                        <label for="bk_nota" class="form-label fw-semibold small">Nota o motivo breve (opcional)</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-card-text" aria-hidden="true"></i></span>
-                            <input type="text" id="bk_nota" name="nota" class="form-control" maxlength="180"
-                                   placeholder="Ej. Cierre de semana o antes de cambiar tarifas">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <?php renderBlock('partials/modal_footer', ['btnGuardarId' => 'btnConfirmarCrearBackup', 'textoGuardar' => 'Generar Respaldo']); ?>
-        </form>
-    </div>
-</div>
-
-<!-- Modal Subir Respaldo Externo (.zip) -->
-<div class="modal fade" id="modalSubirBackup" tabindex="-1" aria-labelledby="modalSubirBackupTitulo" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 500px;">
-        <form id="formSubirBackup" class="modal-content" enctype="multipart/form-data" novalidate>
-            <?php renderBlock('partials/modal_header', ['idTitulo' => 'modalSubirBackupTitulo', 'titulo' => 'Cargar Copia Externa (.zip)']); ?>
-            <div class="modal-body">
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label for="bk_archivo_zip" class="form-label fw-semibold small">Archivo de respaldo SIGA13 (.zip) <span class="s13-req">*</span></label>
-                        <div class="input-group has-validation">
-                            <span class="input-group-text"><i class="bi bi-file-earmark-zip" aria-hidden="true"></i></span>
-                            <input type="file" id="bk_archivo_zip" name="archivo_zip" class="form-control" accept=".zip,application/zip" required>
-                        </div>
-                        <div class="form-text small">Verificaremos su integridad automáticamente antes de incorporarlo a la lista.</div>
-                    </div>
-                    <div class="col-12">
-                        <label for="bk_nota_subida" class="form-label fw-semibold small">Nota identificativa (opcional)</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-card-text" aria-hidden="true"></i></span>
-                            <input type="text" id="bk_nota_subida" name="nota" class="form-control" maxlength="180"
-                                   placeholder="Ej. Respaldo traído de Drive">
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <?php renderBlock('partials/modal_footer', ['btnGuardarId' => 'btnConfirmarSubirBackup', 'textoGuardar' => 'Verificar y Cargar']); ?>
-        </form>
-    </div>
-</div>
+<?php
+renderModal('seguridad/backup_crear');
+renderModal('seguridad/backup_subir');
+?>
 
 <script type="module" src="<?= assetUrl('js/Handlers/BackupHandler.js') ?>"></script>
 <?php renderBlock('layouts/app_bottom'); ?>

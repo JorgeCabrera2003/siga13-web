@@ -1,38 +1,31 @@
 <?php renderBlock('layouts/app_top', ['activePage' => 'Bitacora', 'pageTitle' => 'Bitácora y Auditoría']); ?>
 
 <section aria-label="Resumen de auditoría" class="row g-2 mb-3 s13-stagger">
-    <article class="col-12 col-md-4">
-        <div class="s13-kpi-mini h-100">
-            <span class="s13-kpi-icon royal"><i class="bi bi-journal-check"></i></span>
-            <div>
-                <div class="s13-kpi-mini-label">Movimientos Registrados</div>
-                <div class="s13-kpi-mini-val s13-tabular" id="kpiBitaTotal">0</div>
-            </div>
-        </div>
-    </article>
-
-    <article class="col-12 col-md-4">
-        <div class="s13-kpi-mini success h-100">
-            <span class="s13-kpi-icon success"><i class="bi bi-box-arrow-in-right"></i></span>
-            <div>
-                <div class="s13-kpi-mini-label">Entradas al Sistema Hoy</div>
-                <div class="s13-kpi-mini-val s13-tabular">
-                    <span id="kpiBitaAccesos">0</span>
-                    <span class="fw-normal s13-kpi-mini-sub">· <span id="kpiBitaUsuarios">0</span> activos</span>
-                </div>
-            </div>
-        </div>
-    </article>
-
-    <article class="col-12 col-md-4">
-        <div class="s13-kpi-mini accent h-100">
-            <span class="s13-kpi-icon orange"><i class="bi bi-pencil-square"></i></span>
-            <div>
-                <div class="s13-kpi-mini-label">Cambios Realizados Hoy</div>
-                <div class="s13-kpi-mini-val s13-tabular" id="kpiBitaCambios">0</div>
-            </div>
-        </div>
-    </article>
+    <?php
+    renderBlock('partials/kpi_mini', [
+        'colClass' => 'col-12 col-md-4',
+        'iconBg'   => 'royal',
+        'icon'     => 'bi-journal-check',
+        'label'    => 'Movimientos Registrados',
+        'valHtml'  => '<span id="kpiBitaTotal">0</span>',
+    ]);
+    renderBlock('partials/kpi_mini', [
+        'colClass'  => 'col-12 col-md-4',
+        'cardClass' => 'success',
+        'iconBg'    => 'success',
+        'icon'      => 'bi-box-arrow-in-right',
+        'label'     => 'Entradas al Sistema Hoy',
+        'valHtml'   => '<span id="kpiBitaAccesos">0</span> <span class="fw-normal s13-kpi-mini-sub">· <span id="kpiBitaUsuarios">0</span> activos</span>',
+    ]);
+    renderBlock('partials/kpi_mini', [
+        'colClass'  => 'col-12 col-md-4',
+        'cardClass' => 'accent',
+        'iconBg'    => 'orange',
+        'icon'      => 'bi-pencil-square',
+        'label'     => 'Cambios Realizados Hoy',
+        'valHtml'   => '<span id="kpiBitaCambios">0</span>',
+    ]);
+    ?>
 </section>
 
 <section aria-label="Registro de actividad del taller" class="s13-panel s13-fade-in">
@@ -103,25 +96,7 @@
     </div>
 </section>
 
-<!-- Modal Detalle Legible de Auditoría -->
-<div class="modal fade" id="modalDetalleBitacora" tabindex="-1" aria-labelledby="modalDetalleBitacoraTitulo" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" style="max-width: 620px;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title h6 fw-bold mb-0" id="modalDetalleBitacoraTitulo">Detalle del Movimiento</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-            </div>
-            <div class="modal-body" id="bitaDetalleBody">
-                <div class="text-center py-4 s13-muted small">Cargando información...</div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn s13-btn-secondary" data-bs-dismiss="modal">
-                    <i class="bi bi-x-lg"></i><span>Cerrar</span>
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+<?php renderModal('seguridad/bitacora_detalle'); ?>
 
 <script type="module" src="<?= assetUrl('js/Handlers/BitacoraHandler.js') ?>"></script>
 <?php renderBlock('layouts/app_bottom'); ?>
