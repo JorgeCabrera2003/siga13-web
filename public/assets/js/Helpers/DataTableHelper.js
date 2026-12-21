@@ -1,7 +1,26 @@
 /**
  * Helper reutilizable para DataTables.net v2 + Bootstrap 5 + jQuery.
- * Configura paginación, idioma claro de taller y filtrado global instantáneo sin fricción.
+ * Incluye skeleton visual mientras carga, paginación y filtrado global instantáneo.
  */
+export function showTableSkeleton(tableSelector, colCount = 5, rowCount = 4) {
+    const $table = $(tableSelector);
+    if (!$table.length) return;
+
+    if ($.fn.DataTable.isDataTable($table)) {
+        $table.DataTable().destroy();
+    }
+
+    const bars = Array.from({ length: rowCount }, () => {
+        const cols = Array.from({ length: colCount }, (_, i) => {
+            const w = i === colCount - 1 ? '55%' : (i === 0 ? '85%' : '70%');
+            return `<td><div class="s13-skeleton-bar" style="width:${w};"></div></td>`;
+        }).join('');
+        return `<tr>${cols}</tr>`;
+    }).join('');
+
+    $table.find('tbody').html(bars);
+}
+
 export function renderDataTable(tableSelector, rows, rowRenderer, options = {}) {
     const $table = $(tableSelector);
     if (!$table.length) return null;

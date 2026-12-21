@@ -13,6 +13,7 @@ $iniciales = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $username) ?: 'US
 <html lang="es">
 <?php renderBlock('partials/head', ['pageTitle' => ($pageTitle ?? 'SIGA13') . ' — Auto 2013 C.A.']); ?>
 <body>
+<div id="s13TopProgress" class="s13-top-progress" aria-hidden="true"></div>
 <a href="#mainContent" class="s13-skip-link">Saltar al contenido principal</a>
 <div class="s13-app-wrapper">
     <aside class="s13-sidebar p-3" id="s13Sidebar">

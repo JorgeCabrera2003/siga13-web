@@ -602,8 +602,10 @@ div.dt-container .page-item.active .page-link {
   flex-shrink: 0;
 }
 .s13-kpi-icon.royal { background: var(--s13-royal-soft); color: var(--s13-royal); }
-.s13-kpi-icon.accent { background: var(--s13-orange-soft); color: var(--s13-orange); }
+.s13-kpi-icon.accent,
+.s13-kpi-icon.orange { background: var(--s13-orange-soft); color: var(--s13-orange); }
 .s13-kpi-icon.success { background: var(--s13-success-soft); color: var(--s13-success); }
+.s13-kpi-icon.danger { background: var(--s13-danger-soft); color: var(--s13-danger); }
 .s13-kpi-icon.neutral { background: var(--s13-subtle); color: var(--s13-charcoal); }
 
 .s13-soft-pill {
@@ -635,7 +637,71 @@ div.dt-container .page-item.active .page-link {
 }
 .s13-bay-tile.espera { border-left-color: var(--s13-orange); }
 
-/* === CENTRO DE AYUDA LATERAL Y DRIVER.JS === */
+/* === CENTRO DE AYUDA MODULAR, PROGRESO DE CARGA Y SKELETON === */
+.s13-top-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--s13-royal), var(--s13-orange));
+  z-index: 3000;
+  opacity: 0;
+  pointer-events: none;
+  transition: width 280ms var(--s13-ease), opacity 180ms ease;
+}
+.s13-top-progress.active { opacity: 1; width: 78%; }
+
+@keyframes s13Shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.s13-skeleton-bar {
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--s13-subtle) 25%, var(--s13-border) 50%, var(--s13-subtle) 75%);
+  background-size: 200% 100%;
+  animation: s13Shimmer 1.2s infinite linear;
+}
+
+.s13-help-hero {
+  background: var(--s13-subtle);
+  border: 1px solid var(--s13-border);
+  border-radius: var(--s13-radius-md);
+  padding: 1rem 1.15rem;
+}
+
+.s13-help-card {
+  background: var(--s13-card);
+  border: 1px solid var(--s13-border);
+  border-radius: var(--s13-radius-md);
+  padding: 1rem 1.15rem;
+  transition: border-color 160ms ease, transform 160ms var(--s13-ease);
+}
+.s13-help-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--s13-royal) 32%, var(--s13-border));
+}
+
+.s13-help-action-btn {
+  background: var(--s13-subtle);
+  border: 1px solid var(--s13-border);
+  color: var(--s13-charcoal);
+  border-radius: 8px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.85rem;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.s13-help-action-btn:hover {
+  background: var(--s13-royal);
+  border-color: var(--s13-royal);
+  color: #FFFFFF;
+}
+
 .s13-help-drawer {
   width: min(50vw, 540px) !important;
   transition: transform 0.22s var(--s13-ease) !important;

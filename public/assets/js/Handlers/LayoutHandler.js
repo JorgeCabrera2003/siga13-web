@@ -32,4 +32,11 @@ $(() => {
             bootstrap.Collapse.getOrCreateInstance(this, { toggle: false }).hide();
         });
     });
+
+    // Barra visual de progreso al navegar entre módulos
+    $(document).on('click', 'a[href*="?page="]', function (e) {
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
+            $('#s13TopProgress').addClass('active');
+        }
+    });
 });

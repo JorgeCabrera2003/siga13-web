@@ -7,7 +7,7 @@ import {
 } from '../Controllers/CategoriaRepuestoController.js';
 import { validarCampo, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
-import { renderDataTable } from '../Helpers/DataTableHelper.js';
+import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 $(() => {
     const $tabla = $('#tablaCategorias');
@@ -52,6 +52,7 @@ $(() => {
     };
 
     async function cargar() {
+        showTableSkeleton('#tablaCategorias', 5, 4);
         const res = await listarCategorias();
         if (!res.ok) {
             mostrarToast(res.mensaje || 'Error al cargar los grupos.', 'error');

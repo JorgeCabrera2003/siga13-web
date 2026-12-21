@@ -189,6 +189,18 @@ function getSteps(page, mode) {
     }
 
     if (page === 'Perfil') {
+        if (mode === 'clave') {
+            return [
+                {
+                    element: '#pass_actual',
+                    popover: { title: '1. Tu contraseña actual', description: 'Escribe la clave con la que entraste hoy. Puedes usar el botón del ojo para comprobarla.', side: 'left' },
+                },
+                {
+                    element: '#pass_nueva',
+                    popover: { title: '2. Nueva contraseña', description: 'Escribe la nueva clave (mínimo 4 caracteres) y pulsa Actualizar Contraseña.', side: 'left' },
+                },
+            ];
+        }
         return [
             {
                 element: 'section[aria-label="Resumen de usuario"]',
@@ -205,19 +217,37 @@ function getSteps(page, mode) {
         ];
     }
 
+    if (page === 'Notificacion') {
+        return [
+            {
+                element: '#btnNotifPageMarcarTodas',
+                popover: { title: 'Limpiar bandeja rápido', description: 'Usa este botón cuando quieras marcar todos tus avisos pendientes como leídos de una sola vez.', side: 'bottom' },
+            },
+            {
+                element: '#notifPageList',
+                popover: { title: 'Lista de avisos', description: 'Las notificaciones nuevas aparecen resaltadas al inicio; puedes marcarlas una por una.', side: 'top' },
+            },
+        ];
+    }
+
+    if (mode === 'puestos') {
+        return [
+            {
+                element: 'section[aria-label="Puestos del taller"]',
+                popover: { title: 'Espacios del taller', description: 'Aquí ves las 8 bahías internas del galpón (borde azul) y los 2 espacios frontales de espera (borde naranja) con su estado.', side: 'top' },
+            },
+        ];
+    }
+
     // Default: Dashboard vistazo rápido
     return [
-        {
-            element: 'section[aria-label="Bienvenida y accesos rápidos"]',
-            popover: { title: 'Panel Principal', description: 'Desde aquí tienes acceso rápido al resumen diario y módulos operativos.', side: 'bottom' },
-        },
         {
             element: 'section[aria-label="Indicadores principales"]',
             popover: { title: 'Indicadores del Día', description: 'Consulta de un vistazo la tasa BCV vigente, grupos de repuestos, puestos del galpón y formas de cobro.', side: 'bottom' },
         },
         {
-            element: 'section[aria-label="Taller y actividad reciente"]',
-            popover: { title: 'Galpón y Movimientos', description: 'Revisa los espacios disponibles en el taller y la actividad reciente del equipo.', side: 'top' },
+            element: 'section[aria-label="Puestos del taller"]',
+            popover: { title: 'Espacios del Galpón y Frente', description: 'Revisa rápidamente qué bahías del taller y puestos de espera están disponibles.', side: 'top' },
         },
     ];
 }
