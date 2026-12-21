@@ -7,13 +7,13 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 ?>
 
 <section class="s13-panel" aria-label="Control de galería multimedia">
-    <div class="s13-panel-head d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <div class="s13-panel-head s13-gallery-head d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
         <div>
-            <h2 class="h6 fw-bold mb-1">Galería de Imágenes del Taller</h2>
+            <h2 class="h5 fw-bold mb-1">Galería de Imágenes del Taller</h2>
             <p class="s13-muted small mb-0">Fotos organizadas por área para web, app móvil y análisis visual.</p>
         </div>
 
-        <div class="s13-gallery-actions d-flex flex-wrap flex-sm-nowrap align-items-center gap-2">
+        <div class="s13-gallery-actions d-flex flex-wrap flex-sm-nowrap align-items-center gap-3">
             <div class="input-group s13-search-group">
                 <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
                 <input type="search" id="filtroGaleria" class="form-control" placeholder="Buscar por nombre o área..." autocomplete="off" aria-label="Buscar imágenes">
@@ -28,7 +28,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
         </div>
     </div>
 
-    <div id="galeriaFiltros" class="s13-gallery-toolbar px-4 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div id="galeriaFiltros" class="s13-gallery-toolbar border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
         <nav class="s13-gallery-tabs" aria-label="Carpetas del taller">
             <button type="button" class="s13-gal-tab active" data-grupo="todas">
                 <i class="bi bi-grid-1x2"></i>
@@ -88,7 +88,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
             <?php endif; ?>
         </div>
 
-        <div id="galeriaGrid" class="row g-3" data-can-write="<?= $canWrite ? '1' : '0' ?>"></div>
+        <div id="galeriaGrid" class="row g-4" data-can-write="<?= $canWrite ? '1' : '0' ?>"></div>
     </div>
 </section>
 

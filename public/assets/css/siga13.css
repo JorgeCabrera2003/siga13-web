@@ -945,25 +945,40 @@ div.dt-container .page-item.active .page-link {
 /* =========================================================
    GALERÍA MULTIMEDIA (Pestañas tipo Studio + Segmentado)
    ========================================================= */
+.s13-gallery-head {
+  padding: 1.35rem 1.5rem !important;
+}
 .s13-gallery-actions {
   flex-shrink: 0;
 }
 .s13-search-group {
-  width: 270px;
+  width: 280px;
   max-width: 100%;
+  display: flex;
+  align-items: stretch;
 }
 .s13-search-group .input-group-text,
 .s13-search-group .form-control {
-  height: 40px;
+  height: 44px;
+  min-height: 44px;
+  box-sizing: border-box;
   font-size: 0.875rem;
+  line-height: 1.25;
+}
+.s13-search-group .input-group-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.85rem;
 }
 .s13-btn-compact {
-  height: 40px;
-  padding: 0 0.95rem !important;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 1.05rem !important;
   font-size: 0.875rem !important;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 @media (max-width: 575.98px) {
   .s13-gallery-actions,
@@ -974,6 +989,7 @@ div.dt-container .page-item.active .page-link {
   }
 }
 .s13-gallery-toolbar {
+  padding: 0.25rem 1.5rem;
   border-color: var(--s13-border) !important;
   background: var(--s13-card);
 }
@@ -981,7 +997,7 @@ div.dt-container .page-item.active .page-link {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.5rem;
 }
 .s13-gal-tab {
   position: relative;

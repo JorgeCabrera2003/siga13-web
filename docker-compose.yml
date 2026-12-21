@@ -38,6 +38,7 @@ services:
       DB_NAME_SYSTEM: ${DB_NAME_SYSTEM:-siga13_sistema}
     volumes:
       - .:/var/www/html
+      - siga13_media_data:/var/www/html/public/uploads
     depends_on:
       db:
         condition: service_healthy
@@ -80,7 +81,7 @@ services:
       IMGPROXY_USE_ETAG: "true"
       IMGPROXY_CACHE_CONTROL_PASSTHROUGH: "true"
     volumes:
-      - ./public/uploads:/uploads:ro
+      - siga13_media_data:/uploads:ro
     networks:
       - siga13-net
 
@@ -91,3 +92,4 @@ networks:
 
 volumes:
   siga13_db_data:
+  siga13_media_data:
