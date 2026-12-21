@@ -154,7 +154,11 @@ function pageUrl(string $page, array $params = []): string
 
 function assetUrl(string $ruta): string
 {
-    return BASE_URL . 'assets/' . ltrim($ruta, '/');
+    $limpia = ltrim($ruta, '/');
+    $base = defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__, 2);
+    $archivo = $base . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $limpia);
+    $ver = is_file($archivo) ? ('?v=' . filemtime($archivo)) : '';
+    return BASE_URL . 'assets/' . $limpia . $ver;
 }
 
 function formatearFecha(?string $fecha, string $formato = 'd/m/Y H:i'): string
