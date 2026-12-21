@@ -55,16 +55,25 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                         <?php foreach ($grp['items'] as $item):
                             $isCurrent = $item['ruta'] === $currentPage;
                             $isEnabled = !empty($item['activo']);
+                            if ($isEnabled && !empty($item['permiso']) && !tienePermiso($item['permiso'], 'puede_ver')) {
+                                continue;
+                            }
                         ?>
-                        <a href="<?= $isEnabled ? pageUrl($item['ruta']) : 'javascript:void(0)' ?>"
-                           class="s13-nav-link <?= $isCurrent ? 'active' : '' ?> <?= !$isEnabled ? 'disabled-soon' : '' ?>"
-                           data-menu-name="<?= e(mb_strtolower($item['nombre'])) ?>"
-                           <?= !$isEnabled ? 'title="Planificado para próximos sprints"' : '' ?>>
+                        <?php if ($isEnabled): ?>
+                        <a href="<?= pageUrl($item['ruta']) ?>"
+                           class="s13-nav-link <?= $isCurrent ? 'active' : '' ?>"
+                           data-menu-name="<?= e(mb_strtolower($item['nombre'])) ?>">
                             <span class="text-truncate"><i class="bi <?= e($item['icono']) ?> me-2"></i><?= e($item['nombre']) ?></span>
-                            <?php if (!$isEnabled): ?>
-                                <span class="badge bg-white bg-opacity-10 text-white-50 flex-shrink-0" style="font-size:0.65rem;">Pronto</span>
-                            <?php endif; ?>
                         </a>
+                        <?php else: ?>
+                        <span class="s13-nav-link disabled-soon"
+                              data-menu-name="<?= e(mb_strtolower($item['nombre'])) ?>"
+                              title="Planificado para próximos sprints"
+                              aria-disabled="true">
+                            <span class="text-truncate"><i class="bi <?= e($item['icono']) ?> me-2"></i><?= e($item['nombre']) ?></span>
+                            <span class="badge bg-white bg-opacity-10 text-white-50 flex-shrink-0" style="font-size:0.65rem;">Pronto</span>
+                        </span>
+                        <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
                 </div>
@@ -73,12 +82,9 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
         </nav>
 
         <div class="pt-3 mt-2 border-top border-white border-opacity-10">
-            <div class="small text-white-50 mb-2">
+            <a href="<?= pageUrl('Perfil') ?>" class="d-block text-decoration-none small text-white-50">
                 <div class="fw-semibold text-white text-truncate"><?= e($nombreUsuario) ?></div>
                 <div class="text-truncate"><?= e($nombreRol) ?></div>
-            </div>
-            <a href="<?= pageUrl('Logout') ?>" class="btn btn-outline-light btn-sm w-100">
-                <i class="bi bi-box-arrow-right me-1"></i>Cerrar Sesión
             </a>
         </div>
     </aside>

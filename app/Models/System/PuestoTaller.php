@@ -45,7 +45,10 @@ final class PuestoTaller extends Database
 
     public function setZona(string $val): void
     {
-        $this->zona = in_array($val, ['Galpon', 'Espera_Frente'], true) ? $val : 'Galpon';
+        if (!in_array($val, ['Galpon', 'Espera_Frente'], true)) {
+            throw new InvalidArgumentException('La zona seleccionada no es válida.');
+        }
+        $this->zona = $val;
     }
 
     public function setEspecialidad(string $val): void

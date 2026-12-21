@@ -262,6 +262,15 @@ function registrarBitacora(
     }
 }
 
+function mensajeErrorSeguro(Throwable $e): string
+{
+    if ($e instanceof PDOException || str_contains($e->getMessage(), 'SQLSTATE[')) {
+        error_log('[SIGA13 SQL] ' . $e->getMessage());
+        return 'No pudimos completar la operación porque alguno de los datos seleccionados no existe o ya no está disponible.';
+    }
+    return $e->getMessage();
+}
+
 /**
  * Ejecuta Transaccion() sobre un modelo, registra bitácora si corresponde y responde JSON.
  *
@@ -290,6 +299,6 @@ function ejecutarTransaccion(object $model, string $peticion, ?array $bitacora =
 
         jsonResponse($res, (int) ($res['resultado'] ?? 200));
     } catch (Throwable $e) {
-        jsonError($e->getMessage(), 400);
+        jsonError(mensajeErrorSeguro($e), 400);
     }
 }

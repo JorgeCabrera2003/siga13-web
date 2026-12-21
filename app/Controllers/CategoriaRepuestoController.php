@@ -31,7 +31,7 @@ if (isPostRequest()) {
             'pk'     => 'id_categoria',
         ]);
     } catch (Throwable $e) {
-        jsonError($e->getMessage(), 400);
+        jsonError(mensajeErrorSeguro($e), 400);
     }
 }
 

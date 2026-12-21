@@ -28,7 +28,7 @@ if (isPostRequest()) {
             'acciones' => ['restaurar', 'eliminar_definitivo'],
         ]);
     } catch (Throwable $e) {
-        jsonError($e->getMessage(), 400);
+        jsonError(mensajeErrorSeguro($e), 400);
     }
 }
 

@@ -104,7 +104,7 @@ if (isPostRequest()) {
 
         jsonError('Petición no válida.', 400);
     } catch (Throwable $e) {
-        jsonError($e->getMessage(), 400);
+        jsonError(mensajeErrorSeguro($e), 400);
     }
 }
 

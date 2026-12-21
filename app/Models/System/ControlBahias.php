@@ -119,7 +119,11 @@ final class ControlBahias extends Database
         $this->marca = mb_substr($marca, 0, 50);
         $this->modelo = mb_substr($modelo, 0, 60);
         $this->anio = max(1970, min((int) date('Y') + 1, (int) ($post['anio'] ?? date('Y'))));
-        $this->color = mb_substr(trim((string) ($post['color'] ?? 'Blanco')) ?: 'Blanco', 0, 35);
+        $colorRaw = trim((string) ($post['color'] ?? 'Blanco')) ?: 'Blanco';
+        if (!preg_match('/^[A-Za-zÁÉÍÓÚáéíóúñÑ\s]{3,35}$/u', $colorRaw)) {
+            throw new InvalidArgumentException('El color seleccionado no es válido.');
+        }
+        $this->color = $colorRaw;
         $this->kilometraje = max(0, (int) ($post['kilometraje_actual'] ?? 0));
     }
 
@@ -268,6 +272,8 @@ final class ControlBahias extends Database
                 throw new InvalidArgumentException("Este vehículo ya se encuentra dentro del taller ({$codP}).");
             }
 
+            $this->validarMecanicoSiAplica($pdo);
+
             $idOrden = self::generarId('ORDE');
             $codOrden = 'OT-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
             $estadoIni = $puesto['zona'] === 'Espera_Frente' ? 'Recepcionada' : $this->estadoOrden;
@@ -371,6 +377,8 @@ final class ControlBahias extends Database
             throw new InvalidArgumentException('La orden ya fue cerrada o no existe.');
         }
 
+        $this->validarMecanicoSiAplica($pdo);
+
         $pdo->prepare(
             'UPDATE orden_trabajo
              SET estado_orden = :est,
@@ -451,6 +459,18 @@ final class ControlBahias extends Database
         $this->DestruirConexion();
 
         return ['ok' => true, 'resultado' => 200, 'mensaje' => "Bahía marcada como {$this->estadoFisico}."];
+    }
+
+    private function validarMecanicoSiAplica(PDO $pdo): void
+    {
+        if ($this->idTrabajadorJefe === '') {
+            return;
+        }
+        $stmt = $pdo->prepare('SELECT id_trabajador FROM trabajador WHERE id_trabajador = :id AND estado = 1 AND eliminado_en IS NULL LIMIT 1');
+        $stmt->execute([':id' => $this->idTrabajadorJefe]);
+        if (!$stmt->fetch()) {
+            throw new InvalidArgumentException('El mecánico seleccionado no existe o ya no está activo en el taller.');
+        }
     }
 
     private function bloquearPuestoDisponible(PDO $pdo, string $idPuesto): array
