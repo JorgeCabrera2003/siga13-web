@@ -10,19 +10,17 @@ $(() => {
     // Despliegue lateral del menú (plegado persistente en escritorio + drawer lateral en móvil)
     const $html = $('html');
     const $body = $('body');
-    const $btnSidebar = $('#btnToggleSidebar');
+    const $btnTopbar = $('#btnToggleSidebar');
+    const $btnHead = $('#btnColapsarSidebar');
     const mqMobile = window.matchMedia('(max-width: 991.98px)');
 
     function syncSidebarToggleUi() {
-        if (!$btnSidebar.length) return;
         const abierto = mqMobile.matches
             ? $body.hasClass('s13-sidebar-mobile-open')
             : !$html.hasClass('s13-sidebar-collapsed');
-        $btnSidebar.attr('aria-expanded', abierto ? 'true' : 'false');
-        $btnSidebar.attr('title', abierto ? 'Ocultar menú lateral' : 'Desplegar menú lateral');
-        $btnSidebar.find('i')
-            .toggleClass('bi-layout-sidebar-inset', abierto)
-            .toggleClass('bi-layout-sidebar', !abierto);
+
+        $btnTopbar.attr('aria-expanded', abierto ? 'true' : 'false');
+        $btnHead.attr('aria-expanded', abierto ? 'true' : 'false');
     }
 
     function ajustarTablasAlRedimensionar() {
@@ -34,7 +32,7 @@ $(() => {
         }, 260);
     }
 
-    $btnSidebar.on('click', () => {
+    function alternarSidebar() {
         if (mqMobile.matches) {
             $body.toggleClass('s13-sidebar-mobile-open');
             syncSidebarToggleUi();
@@ -47,9 +45,12 @@ $(() => {
         } catch {}
         syncSidebarToggleUi();
         ajustarTablasAlRedimensionar();
-    });
+    }
 
-    $('#btnCerrarSidebarMovil, #s13SidebarBackdrop').on('click', () => {
+    $btnTopbar.on('click', alternarSidebar);
+    $btnHead.on('click', alternarSidebar);
+
+    $('#s13SidebarBackdrop').on('click', () => {
         $body.removeClass('s13-sidebar-mobile-open');
         syncSidebarToggleUi();
     });

@@ -582,6 +582,22 @@ div.dt-container .page-item.active .page-link {
     visibility: hidden;
     pointer-events: none;
   }
+  html:not(.s13-sidebar-collapsed) #btnToggleSidebar {
+    display: none;
+  }
+  html.s13-sidebar-collapsed #btnToggleSidebar {
+    display: inline-flex;
+  }
+}
+
+.s13-sidebar-head-btn {
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.88);
+}
+.s13-sidebar-head-btn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #FFFFFF;
 }
 
 .s13-sidebar-backdrop {
