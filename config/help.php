@@ -425,6 +425,24 @@ return [
                 ],
             ],
         ],
+        'MarcaModelo' => [
+            'titulo'    => 'Marcas y Modelos de Vehículos',
+            'icono'     => 'bi-car-front',
+            'resumen'   => 'Administra el catálogo de marcas y modelos que aparecerán automáticamente en los formularios de recepción y control de bahías.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Organizar marcas y modelos del taller',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Cambia entre Modelos y Marcas con las pestañas superiores; cualquier registro nuevo queda disponible al instante en Control de Bahías.',
+                    'tour_page'     => 'MarcaModelo',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
     ],
 
     'general' => [

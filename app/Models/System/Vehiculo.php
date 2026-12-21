@@ -21,7 +21,9 @@ final class Vehiculo extends Database
     private string $idVehiculo = '';
     private string $idCliente = '';
     private string $placa = '';
+    private ?string $idMarca = null;
     private string $marca = '';
+    private ?string $idModelo = null;
     private string $modelo = '';
     private int $anio = 2020;
     private string $color = 'Blanco';
@@ -32,13 +34,28 @@ final class Vehiculo extends Database
     public function setPlaca(string $val): void
     {
         $clean = strtoupper(preg_replace('/\s+/', '', $val) ?? '');
-        if ($clean === '' || strlen($clean) < 5 || strlen($clean) > 12) {
-            throw new InvalidArgumentException('Ingresa una placa válida (5 a 12 caracteres).');
-        }
-        $this->placa = $clean;
+        $this->placa = $this->validarPatron($clean, 'placa', 'Placa del vehículo');
     }
-    public function setMarca(string $val): void { $this->marca = mb_substr($this->validarPatron($val, 'nombre_objeto', 'Marca del vehículo'), 0, 50); }
-    public function setModelo(string $val): void { $this->modelo = mb_substr($this->validarPatron($val, 'nombre_objeto', 'Modelo del vehículo'), 0, 60); }
+    public function setIdMarca(?string $val): void
+    {
+        $v = trim((string) $val);
+        $this->idMarca = $v !== '' ? $this->validarPatron($v, 'id', 'Marca') : null;
+    }
+    public function setMarca(string $val): void
+    {
+        $cap = $this->capitalizarTexto($val, false);
+        $this->marca = mb_substr($this->validarPatron($cap, 'marca_modelo', 'Marca del vehículo'), 0, 50);
+    }
+    public function setIdModelo(?string $val): void
+    {
+        $v = trim((string) $val);
+        $this->idModelo = $v !== '' ? $this->validarPatron($v, 'id', 'Modelo') : null;
+    }
+    public function setModelo(string $val): void
+    {
+        $cap = $this->capitalizarTexto($val, false);
+        $this->modelo = mb_substr($this->validarPatron($cap, 'marca_modelo', 'Modelo del vehículo'), 0, 60);
+    }
     public function setAnio(int $val): void { $this->anio = max(1970, min((int) date('Y') + 1, $val)); }
     public function setColor(string $val): void
     {
@@ -118,18 +135,20 @@ final class Vehiculo extends Database
         $pdo = $this->LlamarConexion('system');
         $id = self::generarId('VEHI');
         $pdo->prepare(
-            'INSERT INTO vehiculo (id_vehiculo, id_cliente, placa, marca, modelo, anio, color, tipo_combustible, kilometraje_actual, estado)
-             VALUES (:id, :cli, :pl, :mar, :mod, :anio, :col, :comb, :km, 1)'
+            'INSERT INTO vehiculo (id_vehiculo, id_cliente, placa, id_marca, marca, id_modelo, modelo, anio, color, tipo_combustible, kilometraje_actual, estado)
+             VALUES (:id, :cli, :pl, :idmar, :mar, :idmod, :mod, :anio, :col, :comb, :km, 1)'
         )->execute([
-            ':id'   => $id,
-            ':cli'  => $this->idCliente,
-            ':pl'   => $this->placa,
-            ':mar'  => $this->marca,
-            ':mod'  => $this->modelo,
-            ':anio' => $this->anio,
-            ':col'  => $this->color,
-            ':comb' => 'Gasolina',
-            ':km'   => $this->kilometraje,
+            ':id'    => $id,
+            ':cli'   => $this->idCliente,
+            ':pl'    => $this->placa,
+            ':idmar' => $this->idMarca,
+            ':mar'   => $this->marca,
+            ':idmod' => $this->idModelo,
+            ':mod'   => $this->modelo,
+            ':anio'  => $this->anio,
+            ':col'   => $this->color,
+            ':comb'  => 'Gasolina',
+            ':km'    => $this->kilometraje,
         ]);
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 201, 'data' => ['id_vehiculo' => $id, 'id_cliente' => $this->idCliente]];

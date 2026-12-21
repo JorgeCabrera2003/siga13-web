@@ -17,6 +17,11 @@ trait ValidationTrait
         return limpiarTexto($valor);
     }
 
+    protected function capitalizarTexto(?string $valor, bool $forzarDesdeMinusculas = true): string
+    {
+        return capitalizarTexto($valor, $forzarDesdeMinusculas);
+    }
+
     protected function validarPatron(string $valor, string $patronKey, string $campo, bool $requerido = true): string
     {
         return validarExpresion($valor, $patronKey, $campo, $requerido);

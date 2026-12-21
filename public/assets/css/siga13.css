@@ -1384,6 +1384,13 @@ div.dt-container .page-item.active .page-link {
   margin-left: 2px;
 }
 
+.s13-doc-type-select {
+  flex: 0 0 auto !important;
+  width: 68px !important;
+  padding-left: 0.5rem !important;
+  padding-right: 1.5rem !important;
+}
+
 /* =========================================================
    CONTROL DE BAHÍAS (PLANO ESTACIONAMIENTO INTERACTIVO)
    ========================================================= */

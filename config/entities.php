@@ -31,6 +31,8 @@ return [
     'proveedor'                  => 'PROV',
     'equipo_herramienta_taller'  => 'EQUI',
     'vehiculo'                   => 'VEHI',
+    'marca_vehiculo'             => 'MARV',
+    'modelo_vehiculo'            => 'MODV',
     'repuesto'                   => 'REPU',
     'orden_trabajo'              => 'ORDE',
     'orden_detalle_servicio'     => 'ODET',

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Core\Database;
 use App\Models\System\Cliente;
+use App\Models\System\MarcaVehiculo;
+use App\Models\System\ModeloVehiculo;
 use App\Models\System\MovimientoPuesto;
 use App\Models\System\OrdenTrabajo;
 use App\Models\System\PuestoTaller;
@@ -18,6 +20,8 @@ if (isPostRequest()) {
     verificarPermisoPeticion('OCUP', $peticion, [
         'ingresar'              => 'puede_crear',
         'ingresar_rapido'       => 'puede_crear',
+        'registrar_marca'       => 'puede_crear',
+        'registrar_modelo'      => 'puede_crear',
         'trasladar'             => 'puede_editar',
         'actualizar_orden'      => 'puede_editar',
         'liberar'               => 'puede_editar',
@@ -31,6 +35,8 @@ if (isPostRequest()) {
         $cliModel = new Cliente();
         $trabModel = new Trabajador();
         $movModel = new MovimientoPuesto();
+        $marcaModel = new MarcaVehiculo();
+        $modeloModel = new ModeloVehiculo();
 
         if ($peticion === 'mapa') {
             $puestos = $puestoModel->Transaccion(['peticion' => 'listar_mapa'])['data'] ?? [];
@@ -149,6 +155,9 @@ if (isPostRequest()) {
                 ];
             }
 
+            $marcasActivas = $marcaModel->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
+            $modelosActivos = $modeloModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+
             jsonResponse([
                 'ok'        => true,
                 'resultado' => 200,
@@ -156,9 +165,35 @@ if (isPostRequest()) {
                     'puestos'               => $puestos,
                     'vehiculos_disponibles' => $vehiculosDisp,
                     'mecanicos'             => $mecanicos,
+                    'marcas'                => $marcasActivas,
+                    'modelos'               => $modelosActivos,
                     'movimientos'           => $movimientos,
                     'resumen'               => $resumen,
                 ],
+            ]);
+        }
+
+        if ($peticion === 'registrar_marca') {
+            $marcaModel->setNombreMarca(inputPost('nombre_marca'));
+            ejecutarTransaccion($marcaModel, 'registrar', [
+                'modulo'   => 'OCUP',
+                'tabla'    => 'marca_vehiculo',
+                'pk'       => 'id_marca',
+                'acciones' => ['registrar'],
+            ]);
+        }
+
+        if ($peticion === 'registrar_modelo') {
+            $idMarca = inputPost('id_marca');
+            $marcaModel->setId($idMarca);
+            $marcaModel->Transaccion(['peticion' => 'validar_activa']);
+            $modeloModel->setIdMarca($idMarca);
+            $modeloModel->setNombreModelo(inputPost('nombre_modelo'));
+            ejecutarTransaccion($modeloModel, 'registrar', [
+                'modulo'   => 'OCUP',
+                'tabla'    => 'modelo_vehiculo',
+                'pk'       => 'id_modelo',
+                'acciones' => ['registrar'],
             ]);
         }
 
@@ -194,14 +229,30 @@ if (isPostRequest()) {
                         $idCliente = (string) $vehExistente['id_cliente'];
                         $idVehiculo = (string) $vehExistente['id_vehiculo'];
                     } else {
-                        $cliModel->setCedulaRif(inputPost('cedula_rif'));
+                        $cedTipo = inputPost('cedula_tipo');
+                        $cedNum = inputPost('cedula_num');
+                        $cedulaRif = $cedTipo !== '' && $cedNum !== ''
+                            ? ($cedTipo . '-' . $cedNum)
+                            : inputPost('cedula_rif');
+
+                        $idMarca = inputPost('id_marca');
+                        $idModelo = inputPost('id_modelo');
+                        $marcaModel->setId($idMarca);
+                        $marcaRow = $marcaModel->Transaccion(['peticion' => 'validar_activa'])['data'];
+                        $modeloModel->setId($idModelo);
+                        $modeloModel->setIdMarca($idMarca);
+                        $modeloRow = $modeloModel->Transaccion(['peticion' => 'validar_en_marca'])['data'];
+
+                        $cliModel->setCedulaRif($cedulaRif);
                         $cliModel->setNombreRazonSocial(inputPost('nombre_cliente'));
                         $cliModel->setTelefonoWhatsapp(inputPost('telefono_whatsapp'));
                         $idCliente = (string) $cliModel->Transaccion(['peticion' => 'buscar_o_registrar'])['data']['id_cliente'];
 
                         $vehModel->setIdCliente($idCliente);
-                        $vehModel->setMarca(inputPost('marca'));
-                        $vehModel->setModelo(inputPost('modelo'));
+                        $vehModel->setIdMarca((string) $marcaRow['id_marca']);
+                        $vehModel->setMarca((string) $marcaRow['nombre_marca']);
+                        $vehModel->setIdModelo((string) $modeloRow['id_modelo']);
+                        $vehModel->setModelo((string) $modeloRow['nombre_modelo']);
                         $vehModel->setAnio((int) inputPost('anio', date('Y')));
                         $vehModel->setColor(inputPost('color', 'Blanco'));
                         $vehModel->setKilometraje((int) inputPost('kilometraje_actual', '0'));

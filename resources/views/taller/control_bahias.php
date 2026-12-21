@@ -285,49 +285,47 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                         <!-- Tab 2: Vehículo y cliente rápido -->
                         <div class="tab-pane fade" id="paneVehNuevo" role="tabpanel">
                             <div class="row g-2 mb-3">
-                                <div class="col-12 col-sm-4">
-                                    <label for="rap_cedula" class="form-label fw-semibold small">Cédula / RIF <span class="s13-req">*</span></label>
+                                <div class="col-12 col-sm-5">
+                                    <label for="rap_cedula_num" class="form-label fw-semibold small">Cédula / RIF <span class="s13-req">*</span></label>
                                     <div class="input-group has-validation">
                                         <span class="input-group-text"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
-                                        <input type="text" id="rap_cedula" class="form-control text-uppercase" placeholder="V-12345678" maxlength="20">
+                                        <select id="rap_cedula_tipo" class="form-select s13-doc-type-select" aria-label="Tipo de documento">
+                                            <option value="V">V-</option>
+                                            <option value="E">E-</option>
+                                            <option value="J">J-</option>
+                                            <option value="G">G-</option>
+                                            <option value="P">P-</option>
+                                        </select>
+                                        <input type="text" id="rap_cedula_num" class="form-control" placeholder="12345678" maxlength="12" inputmode="numeric">
+                                        <div class="invalid-feedback">Ingresa entre 6 y 10 dígitos (ej. 12345678).</div>
                                     </div>
                                 </div>
-                                <div class="col-12 col-sm-5">
+                                <div class="col-12 col-sm-7">
                                     <label for="rap_cliente" class="form-label fw-semibold small">Nombre del Cliente <span class="s13-req">*</span></label>
                                     <div class="input-group has-validation">
                                         <span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span>
-                                        <input type="text" id="rap_cliente" class="form-control" placeholder="Ej. Carlos Pérez" maxlength="120">
+                                        <input type="text" id="rap_cliente" class="form-control" placeholder="Ej. Carlos Pérez" maxlength="80">
+                                        <div class="invalid-feedback">Escribe un nombre válido (3 a 80 caracteres).</div>
                                     </div>
                                 </div>
-                                <div class="col-12 col-sm-3">
+
+                                <div class="col-12 col-sm-4">
                                     <label for="rap_tel" class="form-label fw-semibold small">WhatsApp <span class="s13-muted fw-normal">(opc.)</span></label>
-                                    <div class="input-group">
+                                    <div class="input-group has-validation">
                                         <span class="input-group-text"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
-                                        <input type="text" id="rap_tel" class="form-control" placeholder="0414-0000000" maxlength="25">
+                                        <input type="text" id="rap_tel" class="form-control" placeholder="0414-0000000" maxlength="20" inputmode="tel">
+                                        <div class="invalid-feedback">Teléfono inválido (ej. 0414-1234567).</div>
                                     </div>
                                 </div>
-                                <div class="col-6 col-sm-3">
+                                <div class="col-6 col-sm-4">
                                     <label for="rap_placa" class="form-label fw-semibold small">Placa <span class="s13-req">*</span></label>
                                     <div class="input-group has-validation">
                                         <span class="input-group-text"><i class="bi bi-123" aria-hidden="true"></i></span>
-                                        <input type="text" id="rap_placa" class="form-control text-uppercase" placeholder="AB123CD" maxlength="12">
+                                        <input type="text" id="rap_placa" class="form-control text-uppercase" placeholder="AB123CD" maxlength="10">
+                                        <div class="invalid-feedback">Ingresa una placa válida (5 a 10 caracteres).</div>
                                     </div>
                                 </div>
-                                <div class="col-6 col-sm-3">
-                                    <label for="rap_marca" class="form-label fw-semibold small">Marca <span class="s13-req">*</span></label>
-                                    <div class="input-group has-validation">
-                                        <span class="input-group-text"><i class="bi bi-tag" aria-hidden="true"></i></span>
-                                        <input type="text" id="rap_marca" class="form-control" placeholder="Toyota" maxlength="50">
-                                    </div>
-                                </div>
-                                <div class="col-6 col-sm-3">
-                                    <label for="rap_modelo" class="form-label fw-semibold small">Modelo <span class="s13-req">*</span></label>
-                                    <div class="input-group has-validation">
-                                        <span class="input-group-text"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
-                                        <input type="text" id="rap_modelo" class="form-control" placeholder="Corolla" maxlength="60">
-                                    </div>
-                                </div>
-                                <div class="col-6 col-sm-3">
+                                <div class="col-6 col-sm-4">
                                     <label for="rap_color" class="form-label fw-semibold small">Color <span class="s13-req">*</span></label>
                                     <div class="input-group has-validation">
                                         <span class="input-group-text"><i class="bi bi-palette" aria-hidden="true"></i></span>
@@ -342,6 +340,35 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                                             <option value="Dorado">Dorado</option>
                                             <option value="Vinotinto">Vinotinto</option>
                                         </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-sm-6">
+                                    <label for="rap_id_marca" class="form-label fw-semibold small">Marca <span class="s13-req">*</span></label>
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-tag" aria-hidden="true"></i></span>
+                                        <select id="rap_id_marca" class="form-select">
+                                            <option value="">Selecciona una marca...</option>
+                                        </select>
+                                        <button type="button" id="btnAtajoNuevaMarca" class="btn s13-btn-secondary px-2 flex-shrink-0"
+                                                title="Crear nueva marca sin salir" aria-label="Crear nueva marca">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                        <div class="invalid-feedback">Selecciona la marca del vehículo.</div>
+                                    </div>
+                                </div>
+                                <div class="col-12 col-sm-6">
+                                    <label for="rap_id_modelo" class="form-label fw-semibold small">Modelo <span class="s13-req">*</span></label>
+                                    <div class="input-group has-validation">
+                                        <span class="input-group-text"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                                        <select id="rap_id_modelo" class="form-select" disabled>
+                                            <option value="">Elige primero la marca...</option>
+                                        </select>
+                                        <button type="button" id="btnAtajoNuevoModelo" class="btn s13-btn-secondary px-2 flex-shrink-0"
+                                                title="Crear nuevo modelo sin salir" aria-label="Crear nuevo modelo">
+                                            <i class="bi bi-plus-lg"></i>
+                                        </button>
+                                        <div class="invalid-feedback">Selecciona el modelo del vehículo.</div>
                                     </div>
                                 </div>
                             </div>
@@ -396,6 +423,56 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                 </form>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- Atajo Modal: Nueva Marca sin salir del módulo -->
+<div class="modal fade" id="modalAtajoMarca" tabindex="-1" aria-labelledby="modalAtajoMarcaTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+        <form id="formAtajoMarca" class="modal-content" novalidate>
+            <?php renderBlock('partials/modal_header', ['idTitulo' => 'modalAtajoMarcaTitulo', 'titulo' => 'Agregar Nueva Marca']); ?>
+            <div class="modal-body">
+                <label for="atajo_nombre_marca" class="form-label fw-semibold small">Nombre de la marca <span class="s13-req">*</span></label>
+                <div class="input-group has-validation">
+                    <span class="input-group-text"><i class="bi bi-tag" aria-hidden="true"></i></span>
+                    <input type="text" id="atajo_nombre_marca" class="form-control" maxlength="50" required placeholder="Ej. Mazda, Jeep, Suzuki">
+                    <div class="invalid-feedback">Usa entre 2 y 60 caracteres válidos.</div>
+                </div>
+            </div>
+            <?php renderBlock('partials/modal_footer', ['btnGuardarId' => 'btnGuardarAtajoMarca', 'textoGuardar' => 'Guardar Marca']); ?>
+        </form>
+    </div>
+</div>
+
+<!-- Atajo Modal: Nuevo Modelo sin salir del módulo -->
+<div class="modal fade" id="modalAtajoModelo" tabindex="-1" aria-labelledby="modalAtajoModeloTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 460px;">
+        <form id="formAtajoModelo" class="modal-content" novalidate>
+            <?php renderBlock('partials/modal_header', ['idTitulo' => 'modalAtajoModeloTitulo', 'titulo' => 'Agregar Nuevo Modelo']); ?>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="atajo_mod_id_marca" class="form-label fw-semibold small">Marca del vehículo <span class="s13-req">*</span></label>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-tag" aria-hidden="true"></i></span>
+                            <select id="atajo_mod_id_marca" class="form-select" required>
+                                <option value="">Selecciona una marca...</option>
+                            </select>
+                            <div class="invalid-feedback">Selecciona la marca del modelo.</div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label for="atajo_nombre_modelo" class="form-label fw-semibold small">Nombre del modelo <span class="s13-req">*</span></label>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                            <input type="text" id="atajo_nombre_modelo" class="form-control" maxlength="60" required placeholder="Ej. Corolla Cross, Blazer">
+                            <div class="invalid-feedback">Usa entre 2 y 60 caracteres válidos.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php renderBlock('partials/modal_footer', ['btnGuardarId' => 'btnGuardarAtajoModelo', 'textoGuardar' => 'Guardar Modelo']); ?>
+        </form>
     </div>
 </div>
 

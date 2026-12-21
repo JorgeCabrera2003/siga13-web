@@ -6,12 +6,20 @@ import {
     actualizarOrdenBahia,
     liberarBahia,
     cambiarEstadoPuestoMapa,
+    registrarMarcaRapida,
+    registrarModeloRapido,
 } from '../Controllers/ControlBahiasController.js';
 import {
     mostrarToast,
     confirmarAccion,
     escapeHtml,
 } from '../Helpers/MensajeriaHelper.js';
+import {
+    validarCampo,
+    vincularCamposValidados,
+    capitalizarTexto,
+    limpiarValidacion,
+} from '../Helpers/ValidadorHelper.js';
 
 const COLOR_MAP = {
     blanco: '#F8FAFC',
@@ -138,10 +146,15 @@ $(() => {
     const canEdit = String($floor.data('canEdit')) === '1';
     const modalEstEl = document.getElementById('modalEstacionar');
     const modalEst = modalEstEl ? new bootstrap.Modal(modalEstEl) : null;
+    const modalAtajoMarcaEl = document.getElementById('modalAtajoMarca');
+    const modalAtajoMarca = modalAtajoMarcaEl ? new bootstrap.Modal(modalAtajoMarcaEl) : null;
+    const modalAtajoModeloEl = document.getElementById('modalAtajoModelo');
+    const modalAtajoModelo = modalAtajoModeloEl ? new bootstrap.Modal(modalAtajoModeloEl) : null;
     const drawerEl = document.getElementById('offcanvasBahia');
     const drawer = drawerEl ? new bootstrap.Offcanvas(drawerEl) : null;
 
-    let mapaData = { puestos: [], vehiculos_disponibles: [], mecanicos: [], movimientos: [], resumen: {} };
+    let mapaData = { puestos: [], vehiculos_disponibles: [], mecanicos: [], marcas: [], modelos: [], movimientos: [], resumen: {} };
+    let volverAModalEst = false;
     let filtroEstado = 'todos';
     let mostrarTodosMovs = false;
     let trasladoActivo = null; // { id_orden, id_puesto_origen, codigo_origen, placa }
@@ -340,6 +353,7 @@ $(() => {
     function poblarSelectores() {
         const vehs = Array.isArray(mapaData.vehiculos_disponibles) ? mapaData.vehiculos_disponibles : [];
         const mecs = Array.isArray(mapaData.mecanicos) ? mapaData.mecanicos : [];
+        const marcas = Array.isArray(mapaData.marcas) ? mapaData.marcas : [];
 
         const optsVeh = vehs.length
             ? vehs.map((v) => `<option value="${escapeHtml(v.id_vehiculo)}">${escapeHtml(`${v.placa} — ${v.marca} ${v.modelo} (${v.color}) · ${v.cliente_nombre}`)}</option>`).join('')
@@ -351,7 +365,50 @@ $(() => {
         ).join('');
         $('#est_mecanico').html(optsMec);
         $('#adv_mecanico').html(optsMec);
+
+        poblarMarcasYModelos($('#rap_id_marca').val() || '', $('#rap_id_modelo').val() || '');
     }
+
+    function poblarMarcasYModelos(marcaSel = '', modeloSel = '') {
+        const marcas = Array.isArray(mapaData.marcas) ? mapaData.marcas : [];
+        const optsMarca = '<option value="">Selecciona una marca...</option>' + marcas.map((m) =>
+            `<option value="${escapeHtml(m.id_marca)}">${escapeHtml(m.nombre_marca)}</option>`
+        ).join('');
+        $('#rap_id_marca').html(optsMarca).val(marcaSel);
+        $('#atajo_mod_id_marca').html(optsMarca).val(marcaSel);
+        actualizarSelectModelos(marcaSel, modeloSel);
+    }
+
+    function actualizarSelectModelos(idMarca, modeloSel = '') {
+        const $sel = $('#rap_id_modelo');
+        if (!idMarca) {
+            $sel.html('<option value="">Elige primero la marca...</option>').prop('disabled', true);
+            return;
+        }
+        const modelos = (Array.isArray(mapaData.modelos) ? mapaData.modelos : [])
+            .filter((m) => String(m.id_marca) === String(idMarca));
+
+        if (!modelos.length) {
+            $sel.html('<option value="">Sin modelos aún (pulsa + para crear)</option>').prop('disabled', false);
+            return;
+        }
+        const opts = '<option value="">Selecciona un modelo...</option>' + modelos.map((m) =>
+            `<option value="${escapeHtml(m.id_modelo)}">${escapeHtml(m.nombre_modelo)}</option>`
+        ).join('');
+        $sel.html(opts).prop('disabled', false).val(modeloSel);
+    }
+
+    vincularCamposValidados([
+        { selector: '#rap_cedula_num', patron: 'cedula_num', requerido: true, soloCedulaNum: true },
+        { selector: '#rap_cliente', patron: 'nombre_persona', requerido: true, capitalizar: true, capitalizarEstricto: true },
+        { selector: '#rap_tel', patron: 'telefono', requerido: false, telefono: true },
+        { selector: '#rap_placa', patron: 'placa', requerido: true, mayusculas: true },
+        { selector: '#rap_id_marca', patron: 'select', requerido: true },
+        { selector: '#rap_id_modelo', patron: 'select', requerido: true },
+        { selector: '#atajo_nombre_marca', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#atajo_mod_id_marca', patron: 'select', requerido: true },
+        { selector: '#atajo_nombre_modelo', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
+    ]);
 
     async function cargarMapa(preserveFlip = false) {
         let state = null;
@@ -423,6 +480,7 @@ $(() => {
 
     function abrirModalEstacionar(p) {
         $('#formEstacionar')[0].reset();
+        limpiarValidacion('#formEstacionar');
         $('#est_id_puesto').val(p.id_puesto);
         $('#estBadgePuesto').text(p.codigo_puesto);
         $('#estNombrePuesto').text(p.nombre_puesto);
@@ -430,11 +488,90 @@ $(() => {
         const hoyIso = new Date().toLocaleDateString('en-CA');
         $('#est_fecha_ingreso').val(hoyIso).attr('max', hoyIso);
         $('#est_modo_rapido').val('0');
+        poblarMarcasYModelos('', '');
 
         const tabEx = document.getElementById('tabBtnVehExistente');
         if (tabEx) bootstrap.Tab.getOrCreateInstance(tabEx).show();
         modalEst?.show();
     }
+
+    // Eventos de cascada y atajos modales de Marca / Modelo sin perder datos escritos
+    $('#rap_id_marca').on('change', function () {
+        actualizarSelectModelos($(this).val(), '');
+        $('#rap_id_modelo').removeClass('is-valid is-invalid');
+    });
+
+    function abrirAtajoDesdeEstacionar(targetModal) {
+        volverAModalEst = true;
+        modalEst?.hide();
+        window.setTimeout(() => targetModal?.show(), 180);
+    }
+
+    $(modalAtajoMarcaEl).on('hidden.bs.modal', () => {
+        if (volverAModalEst) {
+            volverAModalEst = false;
+            modalEst?.show();
+        }
+    });
+    $(modalAtajoModeloEl).on('hidden.bs.modal', () => {
+        if (volverAModalEst) {
+            volverAModalEst = false;
+            modalEst?.show();
+        }
+    });
+
+    $('#btnAtajoNuevaMarca').on('click', () => {
+        $('#formAtajoMarca')[0].reset();
+        limpiarValidacion('#formAtajoMarca');
+        abrirAtajoDesdeEstacionar(modalAtajoMarca);
+    });
+
+    $('#btnAtajoNuevoModelo').on('click', () => {
+        $('#formAtajoModelo')[0].reset();
+        limpiarValidacion('#formAtajoModelo');
+        $('#atajo_mod_id_marca').val($('#rap_id_marca').val() || '');
+        abrirAtajoDesdeEstacionar(modalAtajoModelo);
+    });
+
+    $('#formAtajoMarca').on('submit', async function (e) {
+        e.preventDefault();
+        $('#atajo_nombre_marca').val(capitalizarTexto($('#atajo_nombre_marca').val(), false));
+        if (!validarCampo('#atajo_nombre_marca', 'marca_modelo', true)) return;
+
+        const res = await registrarMarcaRapida($('#atajo_nombre_marca').val());
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo registrar la marca.', 'error');
+            return;
+        }
+        mapaData.marcas.push(res.data);
+        mapaData.marcas.sort((a, b) => String(a.nombre_marca).localeCompare(String(b.nombre_marca)));
+        poblarMarcasYModelos(res.data.id_marca, '');
+        validarCampo('#rap_id_marca', 'select', true);
+        mostrarToast(res.mensaje || 'Marca registrada y seleccionada.', 'success');
+        modalAtajoMarca?.hide();
+    });
+
+    $('#formAtajoModelo').on('submit', async function (e) {
+        e.preventDefault();
+        $('#atajo_nombre_modelo').val(capitalizarTexto($('#atajo_nombre_modelo').val(), false));
+        const okMarca = validarCampo('#atajo_mod_id_marca', 'select', true);
+        const okModelo = validarCampo('#atajo_nombre_modelo', 'marca_modelo', true);
+        if (!okMarca || !okModelo) return;
+
+        const idMarca = String($('#atajo_mod_id_marca').val() || '');
+        const res = await registrarModeloRapido(idMarca, $('#atajo_nombre_modelo').val());
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo registrar el modelo.', 'error');
+            return;
+        }
+        mapaData.modelos.push(res.data);
+        mapaData.modelos.sort((a, b) => String(a.nombre_modelo).localeCompare(String(b.nombre_modelo)));
+        poblarMarcasYModelos(idMarca, res.data.id_modelo);
+        validarCampo('#rap_id_marca', 'select', true);
+        validarCampo('#rap_id_modelo', 'select', true);
+        mostrarToast(res.mensaje || 'Modelo registrado y seleccionado.', 'success');
+        modalAtajoModelo?.hide();
+    });
 
     // Eventos de pestañas en Modal Estacionar
     $('#tabBtnVehExistente').on('shown.bs.tab', () => $('#est_modo_rapido').val('0'));
@@ -584,14 +721,30 @@ $(() => {
 
         let res;
         if (esRapido) {
+            $('#rap_cliente').val(capitalizarTexto($('#rap_cliente').val(), true));
+            const okCed = validarCampo('#rap_cedula_num', 'cedula_num', true);
+            const okNom = validarCampo('#rap_cliente', 'nombre_persona', true);
+            const okTel = validarCampo('#rap_tel', 'telefono', false);
+            const okPla = validarCampo('#rap_placa', 'placa', true);
+            const okMar = validarCampo('#rap_id_marca', 'select', true);
+            const okMod = validarCampo('#rap_id_modelo', 'select', true);
+            if (!okCed || !okNom || !okTel || !okPla || !okMar || !okMod) {
+                mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
+                return;
+            }
+
+            const cedTipo = String($('#rap_cedula_tipo').val() || 'V');
+            const cedNum = String($('#rap_cedula_num').val() || '').trim();
             res = await ingresarVehiculoRapido({
                 id_puesto: idPuesto,
-                cedula_rif: $('#rap_cedula').val(),
+                cedula_tipo: cedTipo,
+                cedula_num: cedNum,
+                cedula_rif: `${cedTipo}-${cedNum}`,
                 nombre_cliente: $('#rap_cliente').val(),
                 telefono_whatsapp: $('#rap_tel').val(),
                 placa: $('#rap_placa').val(),
-                marca: $('#rap_marca').val(),
-                modelo: $('#rap_modelo').val(),
+                id_marca: $('#rap_id_marca').val(),
+                id_modelo: $('#rap_id_modelo').val(),
                 color: $('#rap_color').val(),
                 id_trabajador_jefe: $('#est_mecanico').val(),
                 estado_orden: $('#est_estado_inicial').val(),

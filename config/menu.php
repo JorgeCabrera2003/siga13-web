@@ -70,6 +70,7 @@ return [
         'items' => [
             ['nombre' => 'Categorías de Repuestos', 'ruta' => 'CategoriaRepuesto', 'icono' => 'bi-tags', 'permiso' => 'CATR', 'activo' => true],
             ['nombre' => 'Galería Multimedia', 'ruta' => 'Galeria', 'icono' => 'bi-images', 'permiso' => 'GALE', 'activo' => true],
+            ['nombre' => 'Marcas y Modelos', 'ruta' => 'MarcaModelo', 'icono' => 'bi-car-front', 'permiso' => 'MVEH', 'activo' => true],
             ['nombre' => 'Métodos de Pago', 'ruta' => 'MetodoPago', 'icono' => 'bi-currency-exchange', 'permiso' => 'MPAG', 'activo' => true],
             ['nombre' => 'Puestos del Galpón', 'ruta' => 'PuestoTaller', 'icono' => 'bi-geo-alt', 'permiso' => 'PUES', 'activo' => true],
             ['nombre' => 'Tasa BCV', 'ruta' => 'TasaBcv', 'icono' => 'bi-graph-up-arrow', 'permiso' => 'BCV', 'activo' => true],

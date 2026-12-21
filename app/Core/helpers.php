@@ -93,31 +93,73 @@ function generarIdEntidad(string $entidad, ?string $clave = null, int $contador 
 }
 
 /**
- * Catálogo único de expresiones regulares del sistema (Single Source of Truth).
+ * Catálogo único de expresiones regulares del sistema (Single Source of Truth DRY/SOLID).
+ * Todas las expresiones son compatibles con PCRE (PHP) y RegExp (JS).
  *
  * @return array<string, string>
  */
 function obtenerPatronesValidacion(): array
 {
     return [
-        'id'            => '/^[A-Za-z0-9\-]{3,35}$/',
-        'usuario'       => '/^[0-9a-zA-Z_@.]{3,80}$/',
-        'password'      => '/^.{4,100}$/',
-        'nombre_objeto' => '/^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,()\/]{3,80}$/u',
-        'descripcion'   => '/^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s\-.,():;\/]{0,180}$/u',
-        'tipo_cat'      => '/^(repuesto|consumible)$/',
-        'correo'        => '/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/',
-        'telefono'      => '/^[0-9+\-\s()]{7,20}$/',
-        'cedula_rif'    => '/^[VEJPGvejpg]\-?[0-9]{6,10}(\-[0-9])?$/',
-        'placa'         => '/^[A-Z0-9\-]{5,10}$/i',
-        'solo_numeros'  => '/^[0-9]+$/',
-        'decimal'       => '/^[0-9]+(\.[0-9]{1,2})?$/',
+        'id'             => '/^[A-Za-z0-9-]{3,35}$/',
+        'usuario'        => '/^[0-9a-zA-Z_@.]{3,80}$/',
+        'nombre_usuario' => '/^[0-9a-zA-Z_]{4,25}$/',
+        'password'       => '/^.{4,100}$/',
+        'nombre_persona' => '/^[A-Za-zÁÉÍÓÚÜáéíóúüñÑçÇ\s\'.-]{3,80}$/u',
+        'nombre_objeto'  => '/^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s.,()\/-]{2,80}$/u',
+        'marca_modelo'   => '/^[0-9A-Za-zÁÉÍÓÚÜáéíóúüñÑçÇ\s.\/-]{2,60}$/u',
+        'descripcion'    => '/^[0-9a-zA-ZÁÉÍÓÚÜáéíóúüñÑçÇ\s.,():;\/-]{0,180}$/u',
+        'tipo_cat'       => '/^(repuesto|consumible)$/',
+        'correo'         => '/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/',
+        'telefono'       => '/^[0-9+\-\s()]{7,20}$/',
+        'telefono_ve'    => '/^(?:04(?:12|14|16|22|24|26)|02[0-9]{2})-[0-9]{7}$/',
+        'cedula_tipo'    => '/^[VEJPG]$/',
+        'cedula_num'     => '/^[0-9]{6,10}(?:-[0-9])?$/',
+        'cedula_rif'     => '/^[VEJPG]-[0-9]{6,10}(?:-[0-9])?$/i',
+        'placa'          => '/^[A-Z0-9]{5,8}(?:-[A-Z0-9]{1,3})?$/i',
+        'solo_numeros'   => '/^[0-9]+$/',
+        'decimal'        => '/^[0-9]+(\.[0-9]{1,2})?$/',
     ];
 }
 
 function limpiarTexto(?string $valor): string
 {
-    return trim((string) $valor);
+    return trim((string) (preg_replace('/\s+/u', ' ', trim((string) $valor)) ?? trim((string) $valor)));
+}
+
+/**
+ * Capitaliza la primera letra de cada palabra (ej. "carlos pérez" -> "Carlos Pérez").
+ */
+function capitalizarTexto(?string $valor, bool $forzarDesdeMinusculas = true): string
+{
+    $limpio = limpiarTexto($valor);
+    if ($limpio === '') {
+        return '';
+    }
+
+    if ($forzarDesdeMinusculas) {
+        return mb_convert_case($limpio, MB_CASE_TITLE, 'UTF-8');
+    }
+
+    $palabras = preg_split('/(\s+)/u', $limpio, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
+    return implode('', array_map(static function (string $seg): string {
+        if (trim($seg) === '') {
+            return $seg;
+        }
+        $primera = mb_strtoupper(mb_substr($seg, 0, 1, 'UTF-8'), 'UTF-8');
+        return $primera . mb_substr($seg, 1, null, 'UTF-8');
+    }, $palabras));
+}
+
+function renderPatronesValidacionJs(): string
+{
+    $mapa = [];
+    foreach (obtenerPatronesValidacion() as $clave => $pcre) {
+        if (preg_match('/^\/(.*)\/([a-z]*)$/s', $pcre, $m)) {
+            $mapa[$clave] = ['source' => $m[1], 'flags' => $m[2]];
+        }
+    }
+    return '<script>window.SIGA13_PATTERNS = ' . json_encode($mapa, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . ';</script>';
 }
 
 function esExpresionValida(string $valor, string $patronKey): bool

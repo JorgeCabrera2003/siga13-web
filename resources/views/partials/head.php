@@ -8,6 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle ?? 'SIGA13 — Auto 2013 C.A.') ?></title>
+    <?= renderPatronesValidacionJs() ?>
     <?= renderJsImportMap() ?>
     <script>
     (function () {

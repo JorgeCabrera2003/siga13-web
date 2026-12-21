@@ -26,11 +26,17 @@ final class Cliente extends Database
 
     public function setIdCliente(string $val): void { $this->idCliente = $this->validarPatron($val, 'id', 'Cliente'); }
     public function setCedulaRif(string $val): void { $this->cedulaRif = strtoupper($this->validarPatron($val, 'cedula_rif', 'Cédula / RIF')); }
-    public function setNombreRazonSocial(string $val): void { $this->nombreRazonSocial = $this->validarPatron($val, 'nombre_objeto', 'Nombre del cliente'); }
+    public function setNombreRazonSocial(string $val): void
+    {
+        $capitalizado = $this->capitalizarTexto($val, true);
+        $this->nombreRazonSocial = $this->validarPatron($capitalizado, 'nombre_objeto', 'Nombre del cliente');
+    }
     public function setTelefonoWhatsapp(string $val): void
     {
-        $tel = trim($val);
-        $this->telefonoWhatsapp = $tel !== '' ? mb_substr($tel, 0, 25) : '0412-0000000';
+        $tel = $this->limpiarTexto($val);
+        $this->telefonoWhatsapp = $tel !== ''
+            ? $this->validarPatron($tel, 'telefono', 'Teléfono / WhatsApp', false)
+            : '0412-0000000';
     }
     public function setTipo(string $val): void { $this->tipo = in_array($val, ['Particular', 'Flota'], true) ? $val : 'Particular'; }
 

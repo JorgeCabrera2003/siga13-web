@@ -65,6 +65,22 @@ final class Papelera extends Database
             'detalle'  => 'correo',
             'tiene_estado' => true,
         ],
+        'marca_vehiculo' => [
+            'db'       => 'system',
+            'etiqueta' => 'Marcas de Vehículos',
+            'pk'       => 'id_marca',
+            'nombre'   => 'nombre_marca',
+            'detalle'  => "'Catálogo de marcas'",
+            'tiene_estado' => true,
+        ],
+        'modelo_vehiculo' => [
+            'db'       => 'system',
+            'etiqueta' => 'Modelos de Vehículos',
+            'pk'       => 'id_modelo',
+            'nombre'   => 'nombre_modelo',
+            'detalle'  => "'Modelo de vehículo'",
+            'tiene_estado' => true,
+        ],
     ];
 
     private string $entidad = '';

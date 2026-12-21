@@ -8,3 +8,7 @@ export const actualizarOrdenBahia = (payload) => postForm('ControlBahias', { pet
 export const liberarBahia = (payload) => postForm('ControlBahias', { peticion: 'liberar', ...payload });
 export const cambiarEstadoPuestoMapa = (idPuesto, estadoFisico) =>
     postForm('ControlBahias', { peticion: 'cambiar_estado_puesto', id_puesto: idPuesto, estado_fisico: estadoFisico });
+export const registrarMarcaRapida = (nombreMarca) =>
+    postForm('ControlBahias', { peticion: 'registrar_marca', nombre_marca: nombreMarca });
+export const registrarModeloRapido = (idMarca, nombreModelo) =>
+    postForm('ControlBahias', { peticion: 'registrar_modelo', id_marca: idMarca, nombre_modelo: nombreModelo });
