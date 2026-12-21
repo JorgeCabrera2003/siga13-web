@@ -945,6 +945,34 @@ div.dt-container .page-item.active .page-link {
 /* =========================================================
    GALERÍA MULTIMEDIA (Pestañas tipo Studio + Segmentado)
    ========================================================= */
+.s13-gallery-actions {
+  flex-shrink: 0;
+}
+.s13-search-group {
+  width: 270px;
+  max-width: 100%;
+}
+.s13-search-group .input-group-text,
+.s13-search-group .form-control {
+  height: 40px;
+  font-size: 0.875rem;
+}
+.s13-btn-compact {
+  height: 40px;
+  padding: 0 0.95rem !important;
+  font-size: 0.875rem !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+@media (max-width: 575.98px) {
+  .s13-gallery-actions,
+  .s13-search-group,
+  .s13-btn-compact {
+    width: 100%;
+    justify-content: center;
+  }
+}
 .s13-gallery-toolbar {
   border-color: var(--s13-border) !important;
   background: var(--s13-card);

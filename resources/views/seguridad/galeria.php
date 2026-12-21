@@ -7,20 +7,20 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 ?>
 
 <section class="s13-panel" aria-label="Control de galería multimedia">
-    <div class="s13-panel-head flex-wrap gap-3">
+    <div class="s13-panel-head d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
         <div>
-            <h2 class="h5 fw-bold mb-1">Galería de Imágenes del Taller</h2>
-            <p class="s13-muted small mb-0">Fotos organizadas por área para el sistema web, aplicación móvil y análisis visual.</p>
+            <h2 class="h6 fw-bold mb-1">Galería de Imágenes del Taller</h2>
+            <p class="s13-muted small mb-0">Fotos organizadas por área para web, app móvil y análisis visual.</p>
         </div>
 
-        <div class="d-flex flex-wrap align-items-center gap-2 ms-auto">
-            <div class="input-group" style="width: 280px; max-width: 100%;">
+        <div class="s13-gallery-actions d-flex flex-wrap flex-sm-nowrap align-items-center gap-2">
+            <div class="input-group s13-search-group">
                 <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-                <input type="search" id="filtroGaleria" class="form-control" placeholder="Buscar foto por nombre o detalle..." autocomplete="off" aria-label="Buscar imágenes">
+                <input type="search" id="filtroGaleria" class="form-control" placeholder="Buscar por nombre o área..." autocomplete="off" aria-label="Buscar imágenes">
             </div>
 
             <?php if ($canWrite): ?>
-            <button type="button" id="btnSubirImagenGaleria" class="btn s13-btn-primary">
+            <button type="button" id="btnSubirImagenGaleria" class="btn s13-btn-primary s13-btn-compact text-nowrap">
                 <i class="bi bi-cloud-arrow-up"></i>
                 <span>Subir Foto</span>
             </button>
