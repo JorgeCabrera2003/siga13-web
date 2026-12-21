@@ -26,6 +26,11 @@ export function renderDataTable(tableSelector, rows, rowRenderer, options = {}) 
     const $table = $(tableSelector);
     if (!$table.length) return null;
 
+    const extSearch = options.externalSearchSelector || null;
+    const prevSearch = extSearch
+        ? String(($(extSearch).length ? $(extSearch).val() : $table.data('s13SearchVal')) ?? '')
+        : '';
+
     if ($.fn.DataTable.isDataTable($table)) {
         $table.DataTable().destroy();
     }
@@ -33,20 +38,35 @@ export function renderDataTable(tableSelector, rows, rowRenderer, options = {}) 
     const htmlRows = Array.isArray(rows) ? rows.map(rowRenderer).join('') : '';
     $table.find('tbody').html(htmlRows);
 
-    const extSearch = options.externalSearchSelector || null;
-    const layout = extSearch
-        ? {
-            topStart: { pageLength: { menu: [5, 10, 25, 50] } },
-            topEnd: null,
-            bottomStart: 'info',
-            bottomEnd: 'paging',
-        }
-        : {
-            topStart: { pageLength: { menu: [5, 10, 25, 50] } },
-            topEnd: 'search',
-            bottomStart: 'info',
-            bottomEnd: 'paging',
-        };
+    const buildToolbarSearch = () => {
+        const rawId = extSearch
+            ? (extSearch.startsWith('#') ? extSearch.slice(1) : extSearch)
+            : `${$table.attr('id') || 'tabla'}Filtro`;
+        const placeholder = options.searchPlaceholder
+            || $table.attr('data-search-placeholder')
+            || 'Buscar en la tabla...';
+
+        const $group = $('<div class="input-group s13-search-group s13-dt-search-group">');
+        const $addon = $('<span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>');
+        const $input = $('<input>', {
+            type: 'search',
+            id: rawId,
+            class: 'form-control',
+            placeholder,
+            'aria-label': placeholder,
+            autocomplete: 'off',
+        }).val(prevSearch);
+
+        $group.append($addon, $input);
+        return $group[0];
+    };
+
+    const layout = {
+        topStart: { pageLength: { menu: [5, 10, 25, 50] } },
+        topEnd: () => buildToolbarSearch(),
+        bottomStart: 'info',
+        bottomEnd: 'paging',
+    };
 
     const dt = $table.DataTable({
         pageLength: options.pageLength ?? 10,
@@ -73,14 +93,15 @@ export function renderDataTable(tableSelector, rows, rowRenderer, options = {}) 
         },
     });
 
-    if (extSearch) {
-        const $search = $(extSearch);
-        $search.off('input.s13dt').on('input.s13dt', function () {
-            dt.search(String($(this).val() ?? '')).draw();
-        });
-        if (String($search.val() ?? '').trim() !== '') {
-            dt.search(String($search.val() ?? '')).draw();
-        }
+    const activeSelector = extSearch || `#${$table.attr('id') || 'tabla'}Filtro`;
+    const $search = $(activeSelector);
+    $search.off('input.s13dt').on('input.s13dt', function () {
+        const val = String($(this).val() ?? '');
+        $table.data('s13SearchVal', val);
+        dt.search(val).draw();
+    });
+    if (prevSearch.trim() !== '') {
+        dt.search(prevSearch).draw();
     }
 
     return dt;

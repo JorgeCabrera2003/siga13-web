@@ -136,12 +136,8 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
             <p class="s13-muted small mb-0">Cada actualización matutina, vespertina o manual queda registrada con fecha y hora para respaldar ventas pasadas.</p>
         </div>
 
+        <?php if ($canWrite): ?>
         <div class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
-            <div class="input-group s13-search-group s13-search-group-compact">
-                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-                <input type="search" id="filtroTasas" class="form-control" placeholder="Buscar fecha o fuente..." aria-label="Buscar fecha o fuente" autocomplete="off">
-            </div>
-            <?php if ($canWrite): ?>
             <button type="button" id="btnSyncTasas" class="btn s13-btn-primary s13-btn-compact text-nowrap">
                 <i class="bi bi-arrow-repeat"></i>
                 <span class="s13-btn-label">Actualizar Ahora</span>
@@ -151,13 +147,14 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                 <i class="bi bi-pencil-square"></i>
                 <span>Registro Manual</span>
             </button>
-            <?php endif; ?>
         </div>
+        <?php endif; ?>
     </div>
 
     <div class="p-4">
         <div class="table-responsive">
-            <table id="tablaTasas" class="table table-hover align-middle w-100">
+            <table id="tablaTasas" class="table table-hover align-middle w-100"
+                   data-search-placeholder="Buscar fecha, tasa o fuente...">
                 <thead>
                     <tr>
                         <th>Fecha y Hora (VET)</th>

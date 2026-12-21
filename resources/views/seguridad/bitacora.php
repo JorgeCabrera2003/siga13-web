@@ -41,18 +41,10 @@
             <h2 class="h6 fw-bold mb-1">Historial de Movimientos y Seguridad</h2>
             <p class="s13-muted small mb-0">Consulta quién entró al sistema, qué cambió y cuándo ocurrió cada acción.</p>
         </div>
-
-        <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
-            <div class="input-group s13-search-group s13-search-group-compact">
-                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-                <input type="search" id="filtroBitacoraTexto" class="form-control"
-                       placeholder="Buscar usuario, módulo..." aria-label="Buscar en bitácora" autocomplete="off">
-            </div>
-        </div>
     </div>
 
-    <div class="px-4 py-3 border-bottom d-flex flex-wrap align-items-end gap-3" style="border-color: var(--s13-border) !important;">
-        <div style="min-width: 215px;">
+    <div class="px-4 py-3 border-bottom d-flex flex-wrap flex-xl-nowrap align-items-end gap-2" style="border-color: var(--s13-border) !important;">
+        <div style="flex: 1 1 190px; min-width: 170px;">
             <label for="filtroBitaModulo" class="form-label small fw-semibold mb-1">Área / Módulo</label>
             <div class="input-group input-group-sm">
                 <span class="input-group-text"><i class="bi bi-grid" aria-hidden="true"></i></span>
@@ -61,7 +53,7 @@
                 </select>
             </div>
         </div>
-        <div style="min-width: 195px;">
+        <div style="flex: 1 1 185px; min-width: 165px;">
             <label for="filtroBitaAccion" class="form-label small fw-semibold mb-1">Tipo de acción</label>
             <div class="input-group input-group-sm">
                 <span class="input-group-text"><i class="bi bi-lightning-charge" aria-hidden="true"></i></span>
@@ -70,22 +62,22 @@
                 </select>
             </div>
         </div>
-        <div>
+        <div style="flex: 0 1 155px; min-width: 145px;">
             <label for="filtroBitaDesde" class="form-label small fw-semibold mb-1">Desde</label>
             <div class="input-group input-group-sm">
                 <span class="input-group-text"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
                 <input type="date" id="filtroBitaDesde" class="form-control" aria-label="Fecha inicial">
             </div>
         </div>
-        <div>
+        <div style="flex: 0 1 155px; min-width: 145px;">
             <label for="filtroBitaHasta" class="form-label small fw-semibold mb-1">Hasta</label>
             <div class="input-group input-group-sm">
                 <span class="input-group-text"><i class="bi bi-calendar-check" aria-hidden="true"></i></span>
                 <input type="date" id="filtroBitaHasta" class="form-control" aria-label="Fecha final">
             </div>
         </div>
-        <div>
-            <button type="button" id="btnBitaLimpiar" class="btn btn-sm s13-btn-secondary">
+        <div class="flex-shrink-0">
+            <button type="button" id="btnBitaLimpiar" class="btn btn-sm s13-btn-secondary text-nowrap">
                 <i class="bi bi-eraser"></i><span>Limpiar Filtros</span>
             </button>
         </div>
@@ -93,7 +85,8 @@
 
     <div class="p-3">
         <div class="table-responsive">
-            <table id="tablaBitacora" class="table table-hover align-middle mb-0 w-100">
+            <table id="tablaBitacora" class="table table-hover align-middle mb-0 w-100"
+                   data-search-placeholder="Buscar usuario, módulo o resumen...">
                 <thead>
                     <tr>
                         <th>Fecha y Hora</th>

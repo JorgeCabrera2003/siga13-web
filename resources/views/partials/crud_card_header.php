@@ -1,9 +1,10 @@
 <?php
 /**
- * Bloque reutilizable: Cabecera estándar de módulo (.s13-panel-head) con buscador y botones uniformes.
- * Parámetros: titulo, subtitulo, filtroId, filtroPlaceholder, puedeCrear, btnNuevoId, btnNuevoTexto,
+ * Bloque reutilizable: Cabecera estándar de módulo (.s13-panel-head) con título y acciones uniformes.
+ * Parámetros: titulo, subtitulo, puedeCrear, btnNuevoId, btnNuevoTexto,
  *             secondaryUrl, secondaryIcon, secondaryTexto
  */
+$hasActions = (!empty($secondaryUrl) && !empty($secondaryTexto)) || (!empty($puedeCrear) && !empty($btnNuevoId));
 ?>
 <div class="s13-panel-head d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
     <div class="flex-grow-1" style="min-width: 0;">
@@ -13,19 +14,8 @@
         <?php endif; ?>
     </div>
 
+    <?php if ($hasActions): ?>
     <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
-        <?php if (!empty($filtroId)): ?>
-            <div class="input-group s13-search-group s13-search-group-compact">
-                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-                <input type="search"
-                       id="<?= e($filtroId) ?>"
-                       class="form-control"
-                       placeholder="<?= e($filtroPlaceholder ?? 'Buscar...') ?>"
-                       aria-label="<?= e($filtroPlaceholder ?? 'Buscar') ?>"
-                       autocomplete="off">
-            </div>
-        <?php endif; ?>
-
         <?php if (!empty($secondaryUrl) && !empty($secondaryTexto)): ?>
             <a href="<?= e($secondaryUrl) ?>" class="btn s13-btn-secondary s13-btn-compact text-nowrap">
                 <i class="bi <?= e($secondaryIcon ?? 'bi-arrow-right') ?>"></i>
@@ -40,4 +30,5 @@
             </button>
         <?php endif; ?>
     </div>
+    <?php endif; ?>
 </div>

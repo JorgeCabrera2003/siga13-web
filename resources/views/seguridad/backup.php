@@ -42,22 +42,16 @@
             <p class="s13-muted small mb-0">Descarga tus respaldos para guardarlos fuera del equipo o restaura un punto seguro cuando lo necesites.</p>
         </div>
 
+        <?php if (!empty($canCreate)): ?>
         <div class="d-flex flex-wrap flex-xl-nowrap align-items-center gap-2 flex-shrink-0">
-            <div class="input-group s13-search-group s13-search-group-compact">
-                <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-                <input type="search" id="filtroBackup" class="form-control"
-                       placeholder="Buscar fecha o nota..." aria-label="Buscar respaldo" autocomplete="off">
-            </div>
-
-            <?php if (!empty($canCreate)): ?>
             <button type="button" id="btnSubirBackup" class="btn s13-btn-secondary s13-btn-compact text-nowrap">
                 <i class="bi bi-upload"></i><span>Subir Copia</span>
             </button>
             <button type="button" id="btnCrearBackup" class="btn s13-btn-primary s13-btn-compact text-nowrap">
                 <i class="bi bi-plus-lg"></i><span>Crear Respaldo</span>
             </button>
-            <?php endif; ?>
         </div>
+        <?php endif; ?>
     </div>
 
     <?php if (!empty($canDelete)): ?>
@@ -73,6 +67,7 @@
     <div class="p-3">
         <div class="table-responsive">
             <table id="tablaBackups" class="table table-hover align-middle mb-0 w-100"
+                   data-search-placeholder="Buscar fecha, nota o autor..."
                    data-can-create="<?= !empty($canCreate) ? '1' : '0' ?>"
                    data-can-edit="<?= !empty($canEdit) ? '1' : '0' ?>"
                    data-can-delete="<?= !empty($canDelete) ? '1' : '0' ?>">

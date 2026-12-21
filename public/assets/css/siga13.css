@@ -353,14 +353,25 @@ body {
   text-overflow: ellipsis;
 }
 
+.input-group-sm > .form-select {
+  padding-right: 1.85rem !important;
+}
+
 .form-control-sm,
 .form-select-sm,
 .input-group-sm > .form-control,
 .input-group-sm > .form-select,
 .input-group-sm > .input-group-text {
   min-height: var(--s13-control-sm-h);
+  height: var(--s13-control-sm-h);
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
+}
+
+.input-group > .form-select {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 textarea.form-control {
@@ -480,7 +491,26 @@ textarea.form-control {
 
 div.dt-container .dt-paging .pagination { margin-bottom: 0; }
 div.dt-container > .row { --bs-gutter-x: 0; align-items: center; }
+div.dt-container > .row:first-child {
+  margin-top: 0 !important;
+  margin-bottom: 0.85rem;
+  row-gap: 0.65rem;
+}
 div.dt-container .row { align-items: center; }
+div.dt-container .dt-layout-end {
+  display: flex;
+  justify-content: flex-end;
+}
+div.dt-container .s13-dt-search-group {
+  width: 330px;
+  max-width: 100%;
+}
+@media (max-width: 767.98px) {
+  div.dt-container .dt-layout-end,
+  div.dt-container .s13-dt-search-group {
+    width: 100%;
+  }
+}
 div.dt-container .dt-length {
   display: inline-flex;
   align-items: center;

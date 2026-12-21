@@ -2,18 +2,17 @@
 
 <section aria-label="Métodos de pago disponibles en el taller" class="s13-panel s13-fade-in">
     <?php renderBlock('partials/crud_card_header', [
-        'titulo'            => 'Formas de Cobro y Divisas',
-        'subtitulo'         => 'Administra los medios aceptados en caja y mostrador (Bolívares, USD y crédito por cuotas).',
-        'filtroId'          => 'filtroMetodoPago',
-        'filtroPlaceholder' => 'Buscar método o moneda...',
-        'puedeCrear'        => $canCreate ?? false,
-        'btnNuevoId'        => 'btnNuevoMetodoPago',
-        'btnNuevoTexto'     => 'Nuevo Método',
+        'titulo'        => 'Formas de Cobro y Divisas',
+        'subtitulo'     => 'Administra los medios aceptados en caja y mostrador (Bolívares, USD y crédito por cuotas).',
+        'puedeCrear'    => $canCreate ?? false,
+        'btnNuevoId'    => 'btnNuevoMetodoPago',
+        'btnNuevoTexto' => 'Nuevo Método',
     ]); ?>
 
     <div class="p-3">
         <div class="table-responsive">
             <table id="tablaMetodosPago" class="table table-hover align-middle mb-0 w-100"
+                   data-search-placeholder="Buscar método o moneda..."
                    data-can-edit="<?= !empty($canEdit) ? '1' : '0' ?>"
                    data-can-delete="<?= !empty($canDelete) ? '1' : '0' ?>">
                 <thead>

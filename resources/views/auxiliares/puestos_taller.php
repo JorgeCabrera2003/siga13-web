@@ -10,21 +10,20 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 
 <section aria-label="Puestos físicos del taller" class="s13-panel s13-fade-in">
     <?php renderBlock('partials/crud_card_header', [
-        'titulo'            => 'Catálogo de Bahías y Espacios de Espera',
-        'subtitulo'         => 'Configura los puestos físicos disponibles, en mantenimiento o inactivos que aparecerán en el mapa visual.',
-        'filtroId'          => 'filtroPuesto',
-        'filtroPlaceholder' => 'Buscar código o bahía...',
-        'puedeCrear'        => $canCreate,
-        'btnNuevoId'        => 'btnNuevoPuesto',
-        'btnNuevoTexto'     => 'Nuevo Puesto',
-        'secondaryUrl'      => pageUrl('ControlBahias'),
-        'secondaryIcon'     => 'bi-grid-3x3-gap',
-        'secondaryTexto'    => 'Ver Mapa Visual',
+        'titulo'         => 'Catálogo de Bahías y Espacios de Espera',
+        'subtitulo'      => 'Configura los puestos físicos disponibles, en mantenimiento o inactivos que aparecerán en el mapa visual.',
+        'puedeCrear'     => $canCreate,
+        'btnNuevoId'     => 'btnNuevoPuesto',
+        'btnNuevoTexto'  => 'Nuevo Puesto',
+        'secondaryUrl'   => pageUrl('ControlBahias'),
+        'secondaryIcon'  => 'bi-grid-3x3-gap',
+        'secondaryTexto' => 'Ver Mapa Visual',
     ]); ?>
 
     <div class="p-3">
         <div class="table-responsive">
             <table id="tablaPuestos" class="table table-hover align-middle w-100"
+                   data-search-placeholder="Buscar código, bahía o especialidad..."
                    data-can-edit="<?= $canEdit ? '1' : '0' ?>"
                    data-can-delete="<?= $canDelete ? '1' : '0' ?>">
                 <thead>

@@ -2,16 +2,15 @@
 
 <section aria-label="Elementos en la papelera" class="s13-panel s13-fade-in">
     <?php renderBlock('partials/crud_card_header', [
-        'titulo'            => 'Papelera de Reciclaje',
-        'subtitulo'         => 'Aquí se guardan los elementos quitados de las listas para que puedas recuperarlos sin perder información.',
-        'filtroId'          => 'filtroPapelera',
-        'filtroPlaceholder' => 'Buscar por nombre o módulo...',
-        'puedeCrear'        => false,
+        'titulo'     => 'Papelera de Reciclaje',
+        'subtitulo'  => 'Aquí se guardan los elementos quitados de las listas para que puedas recuperarlos sin perder información.',
+        'puedeCrear' => false,
     ]); ?>
 
     <div class="p-3">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="tablaPapelera">
+            <table class="table table-hover align-middle mb-0 w-100" id="tablaPapelera"
+                   data-search-placeholder="Buscar por nombre o módulo...">
                 <thead>
                     <tr>
                         <th>Módulo</th>
