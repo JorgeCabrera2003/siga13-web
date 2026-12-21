@@ -94,6 +94,36 @@ function fmtHora12(ts) {
     });
 }
 
+function fmtFechaCorta(ts) {
+    if (!ts) return '—';
+    const d = new Date(String(ts).replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return String(ts).slice(0, 10);
+    return d.toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function calcularDiasTaller(p) {
+    if (p && Number.isInteger(p.dias_en_taller)) {
+        return Math.max(0, p.dias_en_taller);
+    }
+    const iso = String(p?.fecha_ingreso_iso || p?.fecha_ingreso || '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return 0;
+    const [y, m, d] = iso.split('-').map(Number);
+    const ingUtc = Date.UTC(y, m - 1, d);
+    const now = new Date();
+    const hoyUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.round((hoyUtc - ingUtc) / 86400000));
+}
+
+function metaDiasEstadia(dias) {
+    const n = Math.max(0, Number(dias) || 0);
+    const texto = n === 0 ? 'Hoy' : (n === 1 ? '1 día' : `${n} días`);
+    let cls = 'is-fresh';
+    if (n >= 6) cls = 'is-urgent';
+    else if (n >= 3) cls = 'is-warn';
+    else if (n >= 1) cls = 'is-normal';
+    return { n, texto, cls };
+}
+
 $(() => {
     const $floor = $('#workshopFloor');
     if (!$floor.length) return;
@@ -155,6 +185,10 @@ $(() => {
         if (esTargetTraslado) stateClass += ' is-transfer-target';
 
         const estMeta = ESTADO_ORDEN_META[p.estado_orden] || { label: p.estado_orden, cls: 'bg-secondary-subtle text-secondary-emphasis' };
+        const diasMeta = ocupado ? metaDiasEstadia(calcularDiasTaller(p)) : null;
+        const headRightHtml = ocupado
+            ? `<span class="s13-days-pill ${diasMeta.cls}" title="Ingresó el ${escapeHtml(fmtFechaCorta(p.fecha_ingreso))} (${escapeHtml(diasMeta.texto)} en taller)"><i class="bi bi-hourglass-split" aria-hidden="true"></i>${escapeHtml(diasMeta.texto)}</span>`
+            : `<span class="s13-stall-zone">${esEspera ? 'Frente' : 'Galpón'}</span>`;
 
         let bodyHtml = '';
         if (esMant) {
@@ -198,7 +232,7 @@ $(() => {
              aria-label="Puesto ${escapeHtml(p.codigo_puesto)} ${ocupado ? `ocupado por ${escapeHtml(p.placa)}` : (esMant ? 'en mantenimiento' : 'disponible')}">
             <div class="s13-stall-head">
                 <span class="s13-stall-code">${escapeHtml(p.codigo_puesto)}</span>
-                <span class="s13-stall-zone">${esEspera ? 'Frente' : 'Galpón'}</span>
+                ${headRightHtml}
             </div>
             <div class="s13-stall-body">
                 ${bodyHtml}
@@ -370,13 +404,18 @@ $(() => {
         $('#drawerCodigoOrden').text(p.codigo_orden || '');
         $('#drawerCliente').text(p.cliente_nombre || '—');
         $('#drawerTelefono').text(p.cliente_telefono || '—');
-        $('#drawerIngreso').text(fmtHora12(p.fecha_ingreso));
+        const diasMeta = metaDiasEstadia(calcularDiasTaller(p));
+        const resumenTiempo = diasMeta.n === 0 ? 'Ingresó hoy' : `${diasMeta.texto} en taller`;
+        $('#drawerIngreso').html(
+            `${escapeHtml(fmtHora12(p.fecha_ingreso))} <span class="s13-days-pill ${diasMeta.cls} ms-1"><i class="bi bi-hourglass-split" aria-hidden="true"></i>${escapeHtml(resumenTiempo)}</span>`
+        );
         $('#drawerFalla').text(p.falla_reportada || 'Sin detalle.');
 
         $('#adv_id_orden').val(p.id_orden);
         $('#adv_id_puesto').val(p.id_puesto);
         $('#adv_estado_orden').val(p.estado_orden || 'En_Diagnostico');
         $('#adv_mecanico').val(p.id_trabajador_jefe || '');
+        $('#adv_fecha_ingreso').val(String(p.fecha_ingreso_iso || p.fecha_ingreso || '').slice(0, 10));
         $('#adv_diagnostico').val(p.diagnostico_tecnico || '');
 
         drawer?.show();
@@ -388,6 +427,8 @@ $(() => {
         $('#estBadgePuesto').text(p.codigo_puesto);
         $('#estNombrePuesto').text(p.nombre_puesto);
         $('#est_estado_inicial').val(p.zona === 'Espera_Frente' ? 'Recepcionada' : 'En_Diagnostico');
+        const hoyIso = new Date().toLocaleDateString('en-CA');
+        $('#est_fecha_ingreso').val(hoyIso).attr('max', hoyIso);
         $('#est_modo_rapido').val('0');
 
         const tabEx = document.getElementById('tabBtnVehExistente');
@@ -554,6 +595,7 @@ $(() => {
                 color: $('#rap_color').val(),
                 id_trabajador_jefe: $('#est_mecanico').val(),
                 estado_orden: $('#est_estado_inicial').val(),
+                fecha_ingreso: $('#est_fecha_ingreso').val(),
                 falla_reportada: falla,
             });
         } else {
@@ -567,6 +609,7 @@ $(() => {
                 id_vehiculo: idVeh,
                 id_trabajador_jefe: $('#est_mecanico').val(),
                 estado_orden: $('#est_estado_inicial').val(),
+                fecha_ingreso: $('#est_fecha_ingreso').val(),
                 falla_reportada: falla,
             });
         }
@@ -588,6 +631,7 @@ $(() => {
             id_orden: $('#adv_id_orden').val(),
             estado_orden: $('#adv_estado_orden').val(),
             id_trabajador_jefe: $('#adv_mecanico').val(),
+            fecha_ingreso: $('#adv_fecha_ingreso').val(),
             diagnostico_tecnico: $('#adv_diagnostico').val(),
         });
         if (!res.ok) {
@@ -636,7 +680,6 @@ $(() => {
         filtroEstado = String($(this).data('filter') || 'todos');
         renderPuestos();
     });
-    $('#btnRefrescarMapa').on('click', () => cargarMapa(false));
     $('#btnToggleMovimientos').on('click', () => {
         mostrarTodosMovs = !mostrarTodosMovs;
         renderResumenYMovimientos();

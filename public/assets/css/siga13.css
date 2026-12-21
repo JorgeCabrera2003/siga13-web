@@ -1464,6 +1464,42 @@ div.dt-container .page-item.active .page-link {
   font-weight: 600;
   color: var(--s13-muted);
 }
+.s13-days-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.71rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 0.26rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.s13-days-pill.is-fresh {
+  background: var(--s13-subtle);
+  border-color: var(--s13-border);
+  color: var(--s13-muted);
+}
+.s13-days-pill.is-normal {
+  background: var(--s13-royal-soft);
+  border-color: color-mix(in srgb, var(--s13-royal) 28%, transparent);
+  color: var(--s13-royal);
+}
+.s13-days-pill.is-warn {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #B45309;
+}
+.s13-days-pill.is-urgent {
+  background: var(--s13-danger-soft);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: var(--s13-danger);
+}
+[data-bs-theme="dark"] .s13-days-pill.is-normal { color: #93C5FD; }
+[data-bs-theme="dark"] .s13-days-pill.is-warn { color: #FBBF24; }
+[data-bs-theme="dark"] .s13-days-pill.is-urgent { color: #FCA5A5; }
 .s13-stall-body {
   flex: 1;
   width: 100%;

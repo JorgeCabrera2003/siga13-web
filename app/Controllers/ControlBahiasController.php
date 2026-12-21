@@ -72,6 +72,17 @@ if (isPostRequest()) {
                 $p['falla_reportada'] = $ord['falla_reportada'] ?? null;
                 $p['diagnostico_tecnico'] = $ord['diagnostico_tecnico'] ?? null;
                 $p['fecha_ingreso'] = $ord['fecha_ingreso'] ?? null;
+                $p['fecha_ingreso_iso'] = null;
+                $p['dias_en_taller'] = null;
+                if (!empty($ord['fecha_ingreso'])) {
+                    $fechaDia = substr((string) $ord['fecha_ingreso'], 0, 10);
+                    $p['fecha_ingreso_iso'] = $fechaDia;
+                    $dtIng = DateTimeImmutable::createFromFormat('!Y-m-d', $fechaDia);
+                    $dtHoy = new DateTimeImmutable('today');
+                    if ($dtIng) {
+                        $p['dias_en_taller'] = max(0, (int) $dtIng->diff($dtHoy)->format('%r%a'));
+                    }
+                }
                 $p['id_trabajador_jefe'] = $ord['id_trabajador_jefe'] ?? null;
                 $p['id_vehiculo'] = $v['id_vehiculo'] ?? null;
                 $p['placa'] = $v['placa'] ?? null;
@@ -160,6 +171,7 @@ if (isPostRequest()) {
             $puestoModel->setIdPuesto($idPuesto);
             $ordenModel->setEstadoOrden($estadoIni);
             $ordenModel->setFallaReportada($falla);
+            $ordenModel->setFechaIngreso(inputPost('fecha_ingreso', ''));
             if ($idJefe !== '') {
                 $trabModel->setIdTrabajador($idJefe);
                 $trabModel->Transaccion(['peticion' => 'validar_activo']);
@@ -315,6 +327,7 @@ if (isPostRequest()) {
             $ordenModel->setIdOrden(inputPost('id_orden'));
             $ordenModel->setEstadoOrden(inputPost('estado_orden', 'En_Diagnostico'));
             $ordenModel->setDiagnosticoTecnico(inputPost('diagnostico_tecnico'));
+            $ordenModel->setFechaIngreso(inputPost('fecha_ingreso', ''));
 
             ejecutarTransaccion($ordenModel, 'actualizar_avance', [
                 'modulo'   => 'OCUP',

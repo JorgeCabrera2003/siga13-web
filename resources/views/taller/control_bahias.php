@@ -87,10 +87,6 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
             </div>
 
             <div class="d-flex align-items-center gap-2 s13-bahias-btns">
-                <button type="button" id="btnRefrescarMapa" class="btn s13-btn-secondary s13-btn-compact flex-fill" title="Actualizar">
-                    <i class="bi bi-arrow-clockwise"></i><span>Actualizar</span>
-                </button>
-
                 <a href="<?= pageUrl('PuestoTaller') ?>" class="btn s13-btn-secondary s13-btn-compact flex-fill" title="Puestos">
                     <i class="bi bi-sliders"></i><span>Puestos</span>
                 </a>
@@ -184,21 +180,37 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
             <input type="hidden" id="adv_id_puesto">
             <div>
                 <label for="adv_estado_orden" class="form-label fw-semibold small mb-1">Estado del trabajo</label>
-                <select id="adv_estado_orden" class="form-select">
-                    <option value="Recepcionada">Recepcionada (en espera)</option>
-                    <option value="En_Diagnostico">En Diagnóstico Técnico</option>
-                    <option value="Presupuestada">Presupuestada</option>
-                    <option value="En_Reparacion">En Reparación</option>
-                    <option value="Listo_Entrega">Listo para Entregar</option>
-                </select>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-flag" aria-hidden="true"></i></span>
+                    <select id="adv_estado_orden" class="form-select">
+                        <option value="Recepcionada">Recepcionada (en espera)</option>
+                        <option value="En_Diagnostico">En Diagnóstico Técnico</option>
+                        <option value="Presupuestada">Presupuestada</option>
+                        <option value="En_Reparacion">En Reparación</option>
+                        <option value="Listo_Entrega">Listo para Entregar</option>
+                    </select>
+                </div>
             </div>
             <div>
                 <label for="adv_mecanico" class="form-label fw-semibold small mb-1">Mecánico responsable</label>
-                <select id="adv_mecanico" class="form-select"></select>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-wrench-adjustable" aria-hidden="true"></i></span>
+                    <select id="adv_mecanico" class="form-select"></select>
+                </div>
+            </div>
+            <div>
+                <label for="adv_fecha_ingreso" class="form-label fw-semibold small mb-1">Fecha de ingreso al taller</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+                    <input type="date" id="adv_fecha_ingreso" class="form-control" max="<?= date('Y-m-d') ?>">
+                </div>
             </div>
             <div>
                 <label for="adv_diagnostico" class="form-label fw-semibold small mb-1">Nota técnica <span class="s13-muted fw-normal">(opcional)</span></label>
-                <textarea id="adv_diagnostico" class="form-control" rows="2" maxlength="800" placeholder="Ej. Pastillas delanteras listas."></textarea>
+                <div class="input-group s13-input-group-top">
+                    <span class="input-group-text"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i></span>
+                    <textarea id="adv_diagnostico" class="form-control" rows="2" maxlength="800" placeholder="Ej. Pastillas delanteras listas."></textarea>
+                </div>
             </div>
             <?php if ($canEdit): ?>
             <button type="submit" class="btn s13-btn-primary w-100" style="min-height: 48px;">
@@ -338,10 +350,10 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 
                     <div class="row g-3">
                         <div class="col-12 col-sm-6">
-                            <label for="est_mecanico" class="form-label fw-semibold">Mecánico <span class="s13-muted fw-normal">(opcional)</span></label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-wrench-adjustable" aria-hidden="true"></i></span>
-                                <select id="est_mecanico" name="id_trabajador_jefe" class="form-select"></select>
+                            <label for="est_fecha_ingreso" class="form-label fw-semibold">Fecha de ingreso <span class="s13-req">*</span></label>
+                            <div class="input-group has-validation">
+                                <span class="input-group-text"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+                                <input type="date" id="est_fecha_ingreso" name="fecha_ingreso" class="form-control" max="<?= date('Y-m-d') ?>" value="<?= date('Y-m-d') ?>" required>
                             </div>
                         </div>
                         <div class="col-12 col-sm-6">
@@ -353,6 +365,13 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
                                     <option value="Recepcionada">En Espera</option>
                                     <option value="En_Reparacion">En Reparación</option>
                                 </select>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <label for="est_mecanico" class="form-label fw-semibold">Mecánico responsable <span class="s13-muted fw-normal">(opcional)</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-wrench-adjustable" aria-hidden="true"></i></span>
+                                <select id="est_mecanico" name="id_trabajador_jefe" class="form-select"></select>
                             </div>
                         </div>
                         <div class="col-12">

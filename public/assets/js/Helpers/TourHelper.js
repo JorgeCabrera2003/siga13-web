@@ -358,11 +358,11 @@ const SIMULACIONES_MODULO = {
                     },
                 },
                 {
-                    element: '#btnRefrescarMapa',
+                    element: '#galponGrid, .s13-parking-stall.is-occupied',
                     popover: {
                         title: '3. En tablet o teléfono: "Mover de Puesto"',
-                        description: 'En pantallas táctiles, solo toca el carro para abrir su panel lateral y pulsa "Mover de Puesto" y luego toca el destino libre.',
-                        side: 'bottom',
+                        description: 'En pantallas táctiles, solo toca el carro para abrir su panel lateral, pulsa "Mover de Puesto" y luego toca el destino libre.',
+                        side: 'top',
                     },
                     onHighlightStarted: () => limpiarTargets(),
                 },

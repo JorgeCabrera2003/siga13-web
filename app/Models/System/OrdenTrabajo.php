@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
 use InvalidArgumentException;
+use DateTimeImmutable;
 use RuntimeException;
 
 /**
@@ -30,6 +31,7 @@ final class OrdenTrabajo extends Database
     private string $estadoSalida = 'Entregada';
     private string $fallaReportada = '';
     private string $diagnosticoTecnico = '';
+    private string $fechaIngreso = '';
 
     public function setIdOrden(string $val): void { $this->idOrden = $this->validarPatron($val, 'id', 'Orden de trabajo'); }
     public function setIdVehiculo(string $val): void { $this->idVehiculo = $this->validarPatron($val, 'id', 'Vehículo'); }
@@ -69,6 +71,37 @@ final class OrdenTrabajo extends Database
     public function setDiagnosticoTecnico(string $val): void
     {
         $this->diagnosticoTecnico = mb_substr(trim(strip_tags($val)), 0, 800);
+    }
+
+    public function setFechaIngreso(string $val): void
+    {
+        $clean = trim($val);
+        if ($clean === '') {
+            $this->fechaIngreso = '';
+            return;
+        }
+
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $clean) === 1) {
+            $dt = DateTimeImmutable::createFromFormat('!Y-m-d', $clean);
+            if (!$dt || $dt->format('Y-m-d') !== $clean) {
+                throw new InvalidArgumentException('La fecha de ingreso no es válida.');
+            }
+            $hoy = date('Y-m-d');
+            if ($clean > $hoy) {
+                throw new InvalidArgumentException('La fecha de ingreso no puede ser futura.');
+            }
+            $this->fechaIngreso = $clean === $hoy ? ($clean . ' ' . date('H:i:s')) : ($clean . ' 08:00:00');
+            return;
+        }
+
+        $dt = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $clean);
+        if (!$dt || $dt->format('Y-m-d H:i:s') !== $clean) {
+            throw new InvalidArgumentException('Formato de fecha de ingreso no válido.');
+        }
+        if ($dt->format('Y-m-d') > date('Y-m-d')) {
+            throw new InvalidArgumentException('La fecha de ingreso no puede ser futura.');
+        }
+        $this->fechaIngreso = $clean;
     }
 
     public function Transaccion(array $peticion): array
@@ -182,19 +215,21 @@ final class OrdenTrabajo extends Database
         $pdo = $this->LlamarConexion('system');
         $idOrden = self::generarId('ORDE');
         $codOrden = 'OT-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+        $fechaIng = $this->fechaIngreso !== '' ? $this->fechaIngreso : date('Y-m-d H:i:s');
 
         $pdo->prepare(
             'INSERT INTO orden_trabajo (id_orden, codigo_orden, id_vehiculo, id_cliente, id_puesto, id_trabajador_jefe, falla_reportada, estado_orden, fecha_ingreso)
-             VALUES (:id, :cod, :veh, :cli, :puesto, :mec, :falla, :est, NOW())'
+             VALUES (:id, :cod, :veh, :cli, :puesto, :mec, :falla, :est, :fecha_ing)'
         )->execute([
-            ':id'     => $idOrden,
-            ':cod'    => $codOrden,
-            ':veh'    => $this->idVehiculo,
-            ':cli'    => $this->idCliente,
-            ':puesto' => $this->idPuesto,
-            ':mec'    => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
-            ':falla'  => $this->fallaReportada,
-            ':est'    => $this->estadoOrden,
+            ':id'        => $idOrden,
+            ':cod'       => $codOrden,
+            ':veh'       => $this->idVehiculo,
+            ':cli'       => $this->idCliente,
+            ':puesto'    => $this->idPuesto,
+            ':mec'       => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
+            ':falla'     => $this->fallaReportada,
+            ':est'       => $this->estadoOrden,
+            ':fecha_ing' => $fechaIng,
         ]);
         $this->DestruirConexion();
 
@@ -220,16 +255,23 @@ final class OrdenTrabajo extends Database
             throw new RuntimeException('La orden ya fue cerrada o no existe.');
         }
 
-        $pdo->prepare(
-            'UPDATE orden_trabajo
-             SET estado_orden = :est, id_trabajador_jefe = :mec, diagnostico_tecnico = :diag
-             WHERE id_orden = :id'
-        )->execute([
+        $params = [
             ':est'  => $this->estadoOrden,
             ':mec'  => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
             ':diag' => $this->diagnosticoTecnico !== '' ? $this->diagnosticoTecnico : null,
             ':id'   => $this->idOrden,
-        ]);
+        ];
+        $sqlFecha = '';
+        if ($this->fechaIngreso !== '') {
+            $sqlFecha = ', fecha_ingreso = :fecha_ing';
+            $params[':fecha_ing'] = $this->fechaIngreso;
+        }
+
+        $pdo->prepare(
+            "UPDATE orden_trabajo
+             SET estado_orden = :est, id_trabajador_jefe = :mec, diagnostico_tecnico = :diag{$sqlFecha}
+             WHERE id_orden = :id"
+        )->execute($params);
         $this->DestruirConexion();
 
         return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Avance del vehículo actualizado.', 'data' => ['id_orden' => $this->idOrden]];
