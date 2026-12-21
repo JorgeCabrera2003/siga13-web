@@ -82,9 +82,15 @@ final class Backup extends Database
         };
     }
 
+    private function basePath(): string
+    {
+        return defined('BASE_PATH') ? BASE_PATH : dirname(__DIR__, 3);
+    }
+
     private function backupDir(): string
     {
-        $dir = BASE_PATH . DS . 'storage' . DS . 'backups';
+        $ds = defined('DS') ? DS : DIRECTORY_SEPARATOR;
+        $dir = $this->basePath() . $ds . 'storage' . $ds . 'backups';
         if (!is_dir($dir) && !@mkdir($dir, 0775, true) && !is_dir($dir)) {
             throw new RuntimeException('No se pudo preparar la carpeta de respaldos.');
         }
@@ -164,7 +170,8 @@ final class Backup extends Database
         $stamp = date('Ymd_His');
         $nombreArchivo = "SIGA13_{$alcance}_{$stamp}_{$id}.zip";
         $rutaRelativa = self::DIR_RELATIVA . '/' . $nombreArchivo;
-        $rutaDestino = $dir . DS . $nombreArchivo;
+        $ds = defined('DS') ? DS : DIRECTORY_SEPARATOR;
+        $rutaDestino = $dir . $ds . $nombreArchivo;
         $rutaTempZip = $rutaDestino . '.tmp';
 
         $usuarioActual = $_SESSION['user'] ?? null;
@@ -309,8 +316,9 @@ final class Backup extends Database
             : 'completo';
         $incluyeMedia = !empty($manifest['incluye_media']) ? 1 : 0;
         $nombreArchivo = 'SIGA13_subido_' . date('Ymd_His') . "_{$id}.zip";
+        $ds = defined('DS') ? DS : DIRECTORY_SEPARATOR;
         $rutaRelativa = self::DIR_RELATIVA . '/' . $nombreArchivo;
-        $rutaDestino = $dir . DS . $nombreArchivo;
+        $rutaDestino = $dir . $ds . $nombreArchivo;
 
         if (!@move_uploaded_file($tmpPath, $rutaDestino) && !@copy($tmpPath, $rutaDestino)) {
             throw new RuntimeException('No se pudo almacenar el archivo de respaldo subido.');
@@ -530,8 +538,9 @@ final class Backup extends Database
 
     private function resolverRutaSegura(string $nombreArchivo): string
     {
+        $ds = defined('DS') ? DS : DIRECTORY_SEPARATOR;
         $baseName = basename($nombreArchivo);
-        return $this->backupDir() . DS . $baseName;
+        return $this->backupDir() . $ds . $baseName;
     }
 
     private function detectarBinario(array $candidatos): ?string
@@ -622,7 +631,8 @@ final class Backup extends Database
     /** @return array{0:int, 1:int} */
     private function agregarCarpetaUploadsAlZip(ZipArchive $zip): array
     {
-        $uploadsDir = BASE_PATH . DS . 'public' . DS . 'uploads';
+        $ds = defined('DS') ? DS : DIRECTORY_SEPARATOR;
+        $uploadsDir = $this->basePath() . $ds . 'public' . $ds . 'uploads';
         if (!is_dir($uploadsDir)) {
             return [0, 0];
         }
@@ -719,7 +729,8 @@ final class Backup extends Database
 
     private function restaurarUploadsDesdeZip(ZipArchive $zip): void
     {
-        $uploadsBase = BASE_PATH . DS . 'public' . DS . 'uploads';
+        $ds = defined('DS') ? DS : DIRECTORY_SEPARATOR;
+        $uploadsBase = $this->basePath() . $ds . 'public' . $ds . 'uploads';
         if (!is_dir($uploadsBase)) {
             @mkdir($uploadsBase, 0775, true);
         }
@@ -733,7 +744,7 @@ final class Backup extends Database
             if ($rel === '' || $rel === '.gitkeep') {
                 continue;
             }
-            $destino = $uploadsBase . DS . str_replace('/', DS, $rel);
+            $destino = $uploadsBase . $ds . str_replace('/', $ds, $rel);
             $dirDestino = dirname($destino);
             if (!is_dir($dirDestino)) {
                 @mkdir($dirDestino, 0775, true);
@@ -747,6 +758,7 @@ final class Backup extends Database
 
     private function reconciliarCatalogoEnDisco(): void
     {
+        $ds = defined('DS') ? DS : DIRECTORY_SEPARATOR;
         $dir = $this->backupDir();
         $pdo = $this->LlamarConexion('security');
         $ins = $pdo->prepare(
@@ -755,7 +767,7 @@ final class Backup extends Database
              VALUES (:id, :nom, :ruta, :alc, :med, :tam, :sha, :nota, :ori, :tag, :cre)'
         );
 
-        foreach (glob($dir . DS . '*.zip') ?: [] as $zipFile) {
+        foreach (glob($dir . $ds . '*.zip') ?: [] as $zipFile) {
             $nombre = basename($zipFile);
             $zip = new ZipArchive();
             if ($zip->open($zipFile) !== true) {
@@ -787,7 +799,7 @@ final class Backup extends Database
         $rows = $pdo->query('SELECT id_respaldo, nombre_archivo FROM respaldo')->fetchAll();
         $del = $pdo->prepare('DELETE FROM respaldo WHERE id_respaldo = :id');
         foreach ($rows as $r) {
-            if (!is_file($dir . DS . basename((string) $r['nombre_archivo']))) {
+            if (!is_file($dir . $ds . basename((string) $r['nombre_archivo']))) {
                 $del->execute([':id' => $r['id_respaldo']]);
             }
         }
