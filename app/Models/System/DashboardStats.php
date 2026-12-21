@@ -18,11 +18,12 @@ final class DashboardStats extends Database
 
     private function obtenerResumen(): array
     {
+        $tasaModel = new TasaBcv();
+        $tasaRes = $tasaModel->Transaccion(['peticion' => 'vigente', 'auto_sync' => true]);
+        $tasa = $tasaRes['data'] ?? ['tasa_bs_por_usd' => 0, 'tasa_usdt' => null, 'fecha_vigencia' => date('Y-m-d'), 'fuente' => 'N/D'];
+
         $sysPdo = $this->LlamarConexion('system');
         $secPdo = $this->LlamarConexion('security');
-
-        $tasa = $sysPdo->query('SELECT tasa_bs_por_usd, fecha_vigencia, fuente FROM tasa_bcv ORDER BY fecha_vigencia DESC LIMIT 1')->fetch()
-            ?: ['tasa_bs_por_usd' => 0, 'fecha_vigencia' => date('Y-m-d'), 'fuente' => 'N/D'];
 
         $data = [
             'tasa_bcv'               => $tasa,

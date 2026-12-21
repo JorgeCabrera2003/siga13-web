@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
 
 use App\Core\Migrator;
+use App\Models\System\TasaBcv;
 
 $command = $argv[1] ?? 'migrate';
 $arg = $argv[2] ?? '';
@@ -63,6 +64,11 @@ try {
                 echo "Seeder ejecutado: {$row['seeder']} ({$row['registros']} registros procesados)\n";
             }
         })(),
+        'tasas:sync' => (static function (): void {
+            $tasa = new TasaBcv();
+            $res = $tasa->Transaccion(['peticion' => 'sincronizar_api']);
+            echo ($res['mensaje'] ?? 'Tasas sincronizadas.') . "\n";
+        })(),
         default => throw new InvalidArgumentException(
             "Comandos disponibles:\n"
             . "  php bin/siga migrate\n"
@@ -71,6 +77,7 @@ try {
             . "  php bin/siga make:seeder <NombreSeeder>\n"
             . "  php bin/siga make:factory <NombreFactory>\n"
             . "  php bin/siga db:seed [--real|--test|--class=NombreSeeder]\n"
+            . "  php bin/siga tasas:sync\n"
         ),
     };
     exit(0);

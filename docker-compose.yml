@@ -85,6 +85,37 @@ services:
     networks:
       - siga13-net
 
+  tasas-cron:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: siga13-tasas-cron
+    restart: unless-stopped
+    environment:
+      TZ: America/Caracas
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: ${DB_USER:-root}
+      DB_PASS: ${DB_PASS:-root}
+      DB_NAME_SECURITY: ${DB_NAME_SECURITY:-siga13_seguridad}
+      DB_NAME_SYSTEM: ${DB_NAME_SYSTEM:-siga13_sistema}
+    volumes:
+      - .:/var/www/html
+    command: >
+      sh -c "while true; do
+        HM=$$(date +%H%M);
+        if [ \"$$HM\" = \"0905\" ] || [ \"$$HM\" = \"1705\" ]; then
+          php /var/www/html/bin/siga tasas:sync || true;
+          sleep 65;
+        fi;
+        sleep 30;
+      done"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - siga13-net
+
 networks:
   siga13-net:
     name: siga13-net

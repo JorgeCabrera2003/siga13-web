@@ -1,0 +1,125 @@
+import {
+    listarTasas,
+    sincronizarTasasApi,
+    registrarTasaManual,
+} from '../Controllers/TasaBcvController.js';
+import { mostrarToast, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
+
+const VENTANA_BADGE = {
+    MANANA: '<span class="badge bg-info-subtle text-info-emphasis">Mañana (09:05 a.m.)</span>',
+    TARDE: '<span class="badge bg-primary-subtle text-primary-emphasis">Tarde (05:05 p.m.)</span>',
+    MANUAL: '<span class="badge bg-secondary-subtle text-secondary-emphasis">Manual</span>',
+};
+
+function fmtBs(val) {
+    const n = Number(val);
+    if (!Number.isFinite(n) || n <= 0) return '—';
+    return `Bs ${n.toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+}
+
+$(() => {
+    const $tabla = $('#tablaTasas');
+    if (!$tabla.length) return;
+
+    const modalEl = document.getElementById('modalTasaManual');
+    const modalManual = modalEl ? new bootstrap.Modal(modalEl) : null;
+
+    let tasaBcvActual = 0;
+    let tasaUsdtActual = 0;
+    let dtInstance = null;
+
+    function recalcular() {
+        const usd = Math.max(0, Number($('#calcMontoUsd').val()) || 0);
+        $('#calcResBcv').text(tasaBcvActual > 0 ? fmtBs(usd * tasaBcvActual) : 'Sin tasa BCV');
+        $('#calcResUsdt').text(tasaUsdtActual > 0 ? fmtBs(usd * tasaUsdtActual) : 'Sin tasa USDT');
+    }
+
+    function actualizarKpis(ultima) {
+        if (!ultima) return;
+        tasaBcvActual = Number(ultima.tasa_bs_por_usd) || 0;
+        tasaUsdtActual = Number(ultima.tasa_usdt) || 0;
+        $('#kpiTasaBcv').text(fmtBs(tasaBcvActual));
+        $('#kpiFechaBcv').text(`Vigencia: ${ultima.fecha_vigencia || '—'}`);
+        $('#kpiTasaUsdt').text(tasaUsdtActual > 0 ? fmtBs(tasaUsdtActual) : 'No disponible');
+        $('#kpiFuenteUsdt').text(ultima.fuente || 'Referencia mercado cripto');
+        recalcular();
+    }
+
+    function renderFila(r) {
+        return `<tr>
+            <td><span class="fw-semibold">${escapeHtml(r.fecha_vigencia || '')}</span></td>
+            <td class="text-end"><span class="fw-bold text-primary">${escapeHtml(fmtBs(r.tasa_bs_por_usd))}</span></td>
+            <td class="text-end"><span class="fw-semibold">${escapeHtml(fmtBs(r.tasa_usdt))}</span></td>
+            <td>${VENTANA_BADGE[r.ventana_actualizacion] || VENTANA_BADGE.MANUAL}</td>
+            <td><span class="small s13-muted">${escapeHtml(r.fuente || '')}</span></td>
+        </tr>`;
+    }
+
+    async function cargarTasas() {
+        showTableSkeleton($tabla, 5, 5);
+        const res = await listarTasas();
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo cargar el historial de tasas.', 'error');
+            return;
+        }
+        const rows = Array.isArray(res.data) ? res.data : [];
+        if (rows.length) actualizarKpis(rows[0]);
+
+        dtInstance = renderDataTable('#tablaTasas', rows, renderFila, {
+            order: [[0, 'desc']],
+            externalSearchSelector: '#filtroTasas',
+        });
+    }
+
+    $('#calcMontoUsd').on('input', recalcular);
+
+    $('#btnSyncTasas').on('click', async function () {
+        const $btn = $(this);
+        $btn.prop('disabled', true);
+        $btn.find('.s13-btn-label').addClass('d-none');
+        $btn.find('.s13-btn-spinner').removeClass('d-none');
+        try {
+            const res = await sincronizarTasasApi();
+            if (!res.ok) {
+                mostrarToast(res.mensaje || 'No se pudo consultar la API de tasas.', 'error');
+                return;
+            }
+            mostrarToast(res.mensaje || 'Tasas actualizadas correctamente.', 'success');
+            await cargarTasas();
+        } finally {
+            $btn.prop('disabled', false);
+            $btn.find('.s13-btn-label').removeClass('d-none');
+            $btn.find('.s13-btn-spinner').addClass('d-none');
+        }
+    });
+
+    $('#btnManualTasa').on('click', () => {
+        if (tasaBcvActual > 0) $('#man_bcv').val(tasaBcvActual);
+        if (tasaUsdtActual > 0) $('#man_usdt').val(tasaUsdtActual);
+        modalManual?.show();
+    });
+
+    $('#formTasaManual').on('submit', async function (e) {
+        e.preventDefault();
+        const bcv = Number($('#man_bcv').val());
+        if (!Number.isFinite(bcv) || bcv <= 0) {
+            mostrarToast('Ingresa un valor válido mayor a cero para la tasa BCV.', 'warning');
+            return;
+        }
+        const res = await registrarTasaManual({
+            fecha_vigencia: $('#man_fecha').val(),
+            tasa_bs_por_usd: $('#man_bcv').val(),
+            tasa_usdt: $('#man_usdt').val(),
+        });
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo guardar la tasa manual.', 'error');
+            return;
+        }
+        mostrarToast(res.mensaje || 'Tasa guardada.', 'success');
+        modalManual?.hide();
+        await cargarTasas();
+    });
+
+    cargarTasas();
+});

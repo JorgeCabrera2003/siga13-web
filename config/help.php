@@ -88,6 +88,24 @@ return [
                 ],
             ],
         ],
+        'TasaBcv' => [
+            'titulo'    => 'Tasa BCV y Divisas',
+            'icono'     => 'bi-graph-up-arrow',
+            'resumen'   => 'Consulta la tasa oficial BCV y USDT actualizadas 2 veces al día (09:05 a.m. y 05:05 p.m. hora Venezuela) y calcula montos al instante.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Cómo usar Tasa BCV y Calculadora',
+                    'icono'         => 'bi-calculator',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Usa la calculadora para convertir USD/USDT a bolívares al instante o actualiza las tasas manualmente.',
+                    'tour_page'     => 'TasaBcv',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Entendido',
+                ],
+            ],
+        ],
         'Perfil' => [
             'titulo'    => 'Mi Perfil de Usuario',
             'icono'     => 'bi-person-badge',

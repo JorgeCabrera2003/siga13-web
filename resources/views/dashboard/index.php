@@ -5,9 +5,12 @@
         <div class="s13-kpi-card royal h-100">
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
-                    <div class="small text-muted fw-semibold mb-1">Dólar BCV de Hoy</div>
+                    <div class="small s13-muted fw-semibold mb-1">Dólar BCV de Hoy</div>
                     <div class="h4 fw-bold mb-1">Bs <?= number_format((float) $resumen['tasa_bcv']['tasa_bs_por_usd'], 2, ',', '.') ?></div>
-                    <div class="small text-muted">Vigente: <?= e(formatearFecha((string) $resumen['tasa_bcv']['fecha_vigencia'], 'd/m/Y')) ?></div>
+                    <?php if (!empty($resumen['tasa_bcv']['tasa_usdt'])): ?>
+                    <div class="small fw-semibold mb-1">USDT: Bs <?= number_format((float) $resumen['tasa_bcv']['tasa_usdt'], 2, ',', '.') ?></div>
+                    <?php endif; ?>
+                    <a href="<?= pageUrl('TasaBcv') ?>" class="small text-decoration-none fw-semibold s13-inline-link">Ver tasas y calculadora →</a>
                 </div>
                 <span class="s13-kpi-icon royal"><i class="bi bi-currency-exchange"></i></span>
             </div>
