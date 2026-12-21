@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Models\System;
 
 use App\Core\Database;
+use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
-use InvalidArgumentException;
-use PDO;
 
+/**
+ * Modelo dueño exclusivo de la tabla siga13_sistema.categoria_repuesto (SRP).
+ */
 final class CategoriaRepuesto extends Database
 {
+    use CrudEntityTrait;
     use IdGeneratorTrait;
     use ValidationTrait;
 
@@ -30,12 +33,13 @@ final class CategoriaRepuesto extends Database
     public function Transaccion(array $peticion): array
     {
         return match ($peticion['peticion'] ?? '') {
-            'listar'    => $this->listar(),
-            'obtener'   => $this->obtenerPorId(),
-            'registrar' => $this->registrar(),
-            'modificar' => $this->modificar(),
-            'eliminar'  => $this->eliminar(),
-            default     => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
+            'listar'        => $this->listar(),
+            'contar_activos'=> $this->contarActivos(),
+            'obtener'       => $this->obtenerPorId(),
+            'registrar'     => $this->registrar(),
+            'modificar'     => $this->modificar(),
+            'eliminar'      => $this->eliminar(),
+            default         => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
         };
     }
 
@@ -52,10 +56,18 @@ final class CategoriaRepuesto extends Database
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
     }
 
+    private function contarActivos(): array
+    {
+        $pdo = $this->LlamarConexion('system');
+        $total = (int) $pdo->query('SELECT COUNT(*) FROM categoria_repuesto WHERE estado = 1 AND eliminado_en IS NULL')->fetchColumn();
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => ['total' => $total]];
+    }
+
     private function obtenerPorId(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $row = $this->buscarActivo($pdo, $this->id);
+        $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $row];
     }
@@ -63,7 +75,11 @@ final class CategoriaRepuesto extends Database
     private function registrar(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $this->verificarNombreUnico($pdo, $this->nombre);
+        $this->asegurarValorUnicoTabla(
+            $pdo, 'categoria_repuesto', 'nombre_categoria', $this->nombre, 'id_categoria', '',
+            'Ya existe un grupo con ese nombre.',
+            'Ya existe un grupo con ese nombre en la Papelera de Reciclaje. Restáuralo desde ahí o usa otro nombre.'
+        );
 
         $this->id = self::generarId('CATR');
         $pdo->prepare(
@@ -76,7 +92,7 @@ final class CategoriaRepuesto extends Database
             ':desc'   => $this->descripcion !== '' ? $this->descripcion : null,
         ]);
 
-        $row = $this->buscarActivo($pdo, $this->id);
+        $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'Grupo de repuestos');
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Grupo registrado correctamente.', 'data' => $row];
     }
@@ -84,8 +100,12 @@ final class CategoriaRepuesto extends Database
     private function modificar(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $this->buscarActivo($pdo, $this->id);
-        $this->verificarNombreUnico($pdo, $this->nombre, $this->id);
+        $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
+        $this->asegurarValorUnicoTabla(
+            $pdo, 'categoria_repuesto', 'nombre_categoria', $this->nombre, 'id_categoria', $this->id,
+            'Ya existe un grupo con ese nombre.',
+            'Ya existe un grupo con ese nombre en la Papelera de Reciclaje. Restáuralo desde ahí o usa otro nombre.'
+        );
 
         $pdo->prepare(
             'UPDATE categoria_repuesto
@@ -99,7 +119,7 @@ final class CategoriaRepuesto extends Database
             ':estado' => $this->estado,
         ]);
 
-        $row = $this->buscarActivo($pdo, $this->id);
+        $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Grupo actualizado correctamente.', 'data' => $row];
     }
@@ -107,49 +127,15 @@ final class CategoriaRepuesto extends Database
     private function eliminar(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $row = $this->buscarActivo($pdo, $this->id);
-
-        $usuarioElimina = $_SESSION['user']['username'] ?? 'sistema';
-        $pdo->prepare(
-            'UPDATE categoria_repuesto
-             SET eliminado_en = NOW(), eliminado_por = :usu, estado = 0
-             WHERE id_categoria = :id AND eliminado_en IS NULL'
-        )->execute([
-            ':id'  => $this->id,
-            ':usu' => substr((string) $usuarioElimina, 0, 35),
-        ]);
-
+        $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
+        $this->marcarEliminacionLogicaTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, true);
         $this->DestruirConexion();
+
         return [
             'ok'        => true,
             'resultado' => 200,
             'mensaje'   => "Grupo \"{$row['nombre_categoria']}\" enviado a la papelera.",
             'data'      => ['id_categoria' => $this->id],
         ];
-    }
-
-    private function buscarActivo(PDO $pdo, string $id): array
-    {
-        $stmt = $pdo->prepare('SELECT * FROM categoria_repuesto WHERE id_categoria = :id AND eliminado_en IS NULL LIMIT 1');
-        $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch();
-        if (!$row) {
-            throw new InvalidArgumentException('No se encontró ese grupo de repuestos.');
-        }
-        return $row;
-    }
-
-    private function verificarNombreUnico(PDO $pdo, string $nombre, ?string $excludeId = null): void
-    {
-        $stmt = $pdo->prepare('SELECT id_categoria, eliminado_en FROM categoria_repuesto WHERE nombre_categoria = :nom LIMIT 1');
-        $stmt->execute([':nom' => $nombre]);
-        $dup = $stmt->fetch();
-        if (!$dup || ($excludeId !== null && $dup['id_categoria'] === $excludeId)) {
-            return;
-        }
-        if ($dup['eliminado_en'] !== null) {
-            throw new InvalidArgumentException("El grupo \"{$nombre}\" está en la Papelera de Reciclaje. Puedes restaurarlo desde allí.");
-        }
-        throw new InvalidArgumentException("Ya existe un grupo llamado \"{$nombre}\".");
     }
 }

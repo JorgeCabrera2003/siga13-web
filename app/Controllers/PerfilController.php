@@ -3,7 +3,9 @@
 declare(strict_types=1);
 
 use App\Models\Security\Imagen;
+use App\Models\Security\Rol;
 use App\Models\Security\Usuario;
+use App\Models\System\Trabajador;
 
 verificarSesion();
 
@@ -14,13 +16,13 @@ if (isPostRequest()) {
     $peticion = inputPost('peticion');
 
     try {
-        $model = new Usuario();
-        $model->setIdUsuario($idUsuario);
+        $usuModel = new Usuario();
+        $usuModel->setIdUsuario($idUsuario);
 
         if ($peticion === 'actualizar_perfil') {
-            $model->setNombreCompleto(inputPost('nombre_completo'));
-            $model->setCorreo(inputPost('correo'));
-            $res = $model->Transaccion(['peticion' => 'actualizar_perfil']);
+            $usuModel->setNombreCompleto(inputPost('nombre_completo'));
+            $usuModel->setCorreo(inputPost('correo'));
+            $res = $usuModel->Transaccion(['peticion' => 'actualizar_perfil']);
             if (!empty($res['ok'])) {
                 $_SESSION['user']['nombre_completo'] = $res['data']['nombre_completo'];
                 $_SESSION['user']['correo'] = $res['data']['correo'];
@@ -35,9 +37,9 @@ if (isPostRequest()) {
             if ($confirmar !== '' && $nueva !== $confirmar) {
                 jsonError('La nueva contraseña y su confirmación no coinciden.', 422);
             }
-            $model->setPasswordActual(inputPost('password_actual'));
-            $model->setPasswordNueva($nueva);
-            $res = $model->Transaccion(['peticion' => 'cambiar_password']);
+            $usuModel->setPasswordActual(inputPost('password_actual'));
+            $usuModel->setPasswordNueva($nueva);
+            $res = $usuModel->Transaccion(['peticion' => 'cambiar_password']);
             if (!empty($res['ok'])) {
                 registrarBitacora('SEGU', 'MODIFICAR', 'usuario', $idUsuario, ['accion' => 'cambio_clave']);
             }
@@ -53,32 +55,60 @@ if (isPostRequest()) {
                 ($objetivo === 'empleado' ? 'Foto de Ficha — ' : 'Foto de Perfil — ') . ($user['nombre_completo'] ?? 'Personal')
             );
             $imgRes = $imgModel->Transaccion(['peticion' => 'registrar_subida']);
+            $idImg = (string) $imgRes['data']['id_imagen'];
+            $urlAcceso = (string) $imgRes['data']['url_acceso'];
 
-            $model->setIdImagen((string) $imgRes['data']['id_imagen']);
-            $model->setObjetivoFoto($objetivo);
-            $res = $model->Transaccion(['peticion' => 'actualizar_foto']);
+            $usuRow = $usuModel->Transaccion(['peticion' => 'obtener'])['data'];
 
-            if (!empty($res['ok'])) {
-                if (in_array($objetivo, ['usuario', 'ambos'], true)) {
-                    $_SESSION['user']['foto_url'] = $imgRes['data']['url_acceso'];
-                }
-                $res['data']['foto_url_completa'] = BASE_URL . ltrim((string) $imgRes['data']['url_acceso'], '/');
-                registrarBitacora('SEGU', 'MODIFICAR', 'usuario_imagen', $idUsuario, $res['data']);
+            if (in_array($objetivo, ['usuario', 'ambos'], true)) {
+                $usuModel->setIdImagen($idImg);
+                $usuModel->Transaccion(['peticion' => 'actualizar_foto']);
+                $_SESSION['user']['foto_url'] = $urlAcceso;
             }
-            jsonResponse($res, (int) ($res['resultado'] ?? 200));
+            if (in_array($objetivo, ['empleado', 'ambos'], true) && !empty($usuRow['id_trabajador'])) {
+                $trabModel = new Trabajador();
+                $trabModel->setIdTrabajador((string) $usuRow['id_trabajador']);
+                $trabModel->setIdImagen($idImg);
+                $trabModel->Transaccion(['peticion' => 'actualizar_foto']);
+            }
+
+            $payload = [
+                'id_imagen'         => $idImg,
+                'foto_url'          => $urlAcceso,
+                'foto_url_completa' => BASE_URL . ltrim($urlAcceso, '/'),
+                'objetivo'          => $objetivo,
+            ];
+            registrarBitacora('SEGU', 'MODIFICAR', 'usuario_imagen', $idUsuario, $payload);
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 200,
+                'mensaje'   => match ($objetivo) {
+                    'usuario'  => 'Foto de perfil de usuario actualizada.',
+                    'empleado' => 'Foto de la ficha de empleado actualizada.',
+                    default    => 'Foto de usuario y ficha de empleado actualizada.',
+                },
+                'data' => $payload,
+            ]);
         }
 
         if ($peticion === 'quitar_foto') {
             $objetivo = inputPost('objetivo', 'ambos');
-            $model->setObjetivoFoto($objetivo);
-            $res = $model->Transaccion(['peticion' => 'quitar_foto']);
-            if (!empty($res['ok'])) {
-                if (in_array($objetivo, ['usuario', 'ambos'], true)) {
-                    $_SESSION['user']['foto_url'] = null;
-                }
-                registrarBitacora('SEGU', 'MODIFICAR', 'usuario_imagen', $idUsuario, ['accion' => 'quitar_foto', 'objetivo' => $objetivo]);
+            $usuRow = $usuModel->Transaccion(['peticion' => 'obtener'])['data'];
+
+            if (in_array($objetivo, ['usuario', 'ambos'], true)) {
+                $usuModel->setIdImagen(null);
+                $usuModel->Transaccion(['peticion' => 'actualizar_foto']);
+                $_SESSION['user']['foto_url'] = null;
             }
-            jsonResponse($res, (int) ($res['resultado'] ?? 200));
+            if (in_array($objetivo, ['empleado', 'ambos'], true) && !empty($usuRow['id_trabajador'])) {
+                $trabModel = new Trabajador();
+                $trabModel->setIdTrabajador((string) $usuRow['id_trabajador']);
+                $trabModel->setIdImagen(null);
+                $trabModel->Transaccion(['peticion' => 'actualizar_foto']);
+            }
+
+            registrarBitacora('SEGU', 'MODIFICAR', 'usuario_imagen', $idUsuario, ['accion' => 'quitar_foto', 'objetivo' => $objetivo]);
+            jsonResponse(['ok' => true, 'resultado' => 200, 'mensaje' => 'Foto eliminada del perfil.', 'data' => ['objetivo' => $objetivo]]);
         }
 
         jsonError('Petición no válida.', 400);
@@ -87,13 +117,30 @@ if (isPostRequest()) {
     }
 }
 
-$model = new Usuario();
-$model->setIdUsuario($idUsuario);
-$resPerfil = $model->Transaccion(['peticion' => 'obtener_perfil']);
+$usuModel = new Usuario();
+$usuModel->setIdUsuario($idUsuario);
+$perfil = $usuModel->Transaccion(['peticion' => 'obtener'])['data'];
+
+$rolModel = new Rol();
+$rolModel->setIdRol((string) $perfil['id_rol']);
+$rolInfo = $rolModel->Transaccion(['peticion' => 'obtener'])['data'];
+
+$imgUrls = (new Imagen())->Transaccion(['peticion' => 'mapa_urls'])['data'] ?? [];
+$perfil['nombre_rol'] = $rolInfo['nombre_rol'];
+$perfil['rol_descripcion'] = $rolInfo['descripcion'] ?? '';
+$perfil['foto_url'] = !empty($perfil['id_imagen']) ? ($imgUrls[(string) $perfil['id_imagen']] ?? null) : null;
+
+$empleado = null;
+if (!empty($perfil['id_trabajador'])) {
+    $trabModel = new Trabajador();
+    $trabModel->setIdTrabajador((string) $perfil['id_trabajador']);
+    $empleado = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+    $empleado['foto_url'] = !empty($empleado['id_imagen']) ? ($imgUrls[(string) $empleado['id_imagen']] ?? null) : null;
+}
 
 renderView('auth/perfil', [
-    'perfil'     => $resPerfil['data']['usuario'],
-    'empleado'   => $resPerfil['data']['empleado'],
+    'perfil'     => $perfil,
+    'empleado'   => $empleado,
     'permisos'   => $user['permisos'] ?? [],
     'activePage' => 'Perfil',
     'pageTitle'  => 'Mi Perfil de Usuario',

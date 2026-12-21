@@ -42,6 +42,10 @@ final class Imagen extends Database
     private string $filtroEstado = 'activas';
     private string $accionManipular = 'rotar_der';
     private int $maxDim = 512;
+    /** @var array<string, true> */
+    private array $idsUsoUsuario = [];
+    /** @var array<string, true> */
+    private array $idsUsoEmpleado = [];
 
     /** @param array<string, mixed> $file */
     public function setArchivo(array $file): void
@@ -111,11 +115,24 @@ final class Imagen extends Database
         $this->maxDim = max(256, min(1600, $val));
     }
 
+    /** @param array<int, string> $ids */
+    public function setIdsUsoUsuario(array $ids): void
+    {
+        $this->idsUsoUsuario = array_fill_keys(array_map('strval', $ids), true);
+    }
+
+    /** @param array<int, string> $ids */
+    public function setIdsUsoEmpleado(array $ids): void
+    {
+        $this->idsUsoEmpleado = array_fill_keys(array_map('strval', $ids), true);
+    }
+
     public function Transaccion(array $peticion): array
     {
         return match ($peticion['peticion'] ?? '') {
             'listar'              => $this->listar(),
             'obtener'             => $this->obtenerPorId(),
+            'mapa_urls'           => $this->mapaUrls(),
             'registrar_subida'    => $this->registrarSubida(),
             'modificar'           => $this->modificar(),
             'manipular'           => $this->manipular(),
@@ -135,21 +152,34 @@ final class Imagen extends Database
             default    => 'WHERE eliminado_en IS NULL',
         };
 
-        $sysDb = preg_replace('/[^a-zA-Z0-9_]/', '', self::env('DB_NAME_SYSTEM', 'siga13_sistema')) ?: 'siga13_sistema';
         $rows = $pdo->query(
-            "SELECT i.id_imagen, i.titulo, i.categoria_media, i.descripcion, i.proveedor_almacenamiento, i.url_acceso, i.mime_type, i.peso_bytes, i.fecha_subida, i.eliminado_en, i.eliminado_por,
-                    EXISTS(SELECT 1 FROM usuario u WHERE u.id_imagen = i.id_imagen) AS en_uso_usuario,
-                    EXISTS(SELECT 1 FROM `{$sysDb}`.`trabajador` t WHERE t.id_imagen = i.id_imagen) AS en_uso_empleado
-             FROM imagen i {$where}
-             ORDER BY i.fecha_subida DESC"
+            "SELECT id_imagen, titulo, categoria_media, descripcion, proveedor_almacenamiento, url_acceso, mime_type, peso_bytes, fecha_subida, eliminado_en, eliminado_por
+             FROM imagen {$where}
+             ORDER BY fecha_subida DESC"
         )->fetchAll();
 
         foreach ($rows as &$r) {
+            $idImg = (string) $r['id_imagen'];
+            $r['en_uso_usuario'] = isset($this->idsUsoUsuario[$idImg]) ? 1 : 0;
+            $r['en_uso_empleado'] = isset($this->idsUsoEmpleado[$idImg]) ? 1 : 0;
             $r = $this->enriquecerUrls($r);
         }
 
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
+    }
+
+    private function mapaUrls(): array
+    {
+        $pdo = $this->LlamarConexion('security');
+        $rows = $pdo->query('SELECT id_imagen, url_acceso FROM imagen WHERE eliminado_en IS NULL')->fetchAll();
+        $this->DestruirConexion();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $map[(string) $r['id_imagen']] = (string) $r['url_acceso'];
+        }
+        return ['ok' => true, 'resultado' => 200, 'data' => $map];
     }
 
     private function obtenerPorId(): array
@@ -454,19 +484,15 @@ final class Imagen extends Database
 
     private function buscarRegistro(PDO $pdo, string $id, bool $soloActivas): array
     {
-        $sysDb = preg_replace('/[^a-zA-Z0-9_]/', '', self::env('DB_NAME_SYSTEM', 'siga13_sistema')) ?: 'siga13_sistema';
-        $cond = $soloActivas ? 'AND i.eliminado_en IS NULL' : '';
-        $stmt = $pdo->prepare(
-            "SELECT i.*,
-                    EXISTS(SELECT 1 FROM usuario u WHERE u.id_imagen = i.id_imagen) AS en_uso_usuario,
-                    EXISTS(SELECT 1 FROM `{$sysDb}`.`trabajador` t WHERE t.id_imagen = i.id_imagen) AS en_uso_empleado
-             FROM imagen i WHERE i.id_imagen = :id {$cond} LIMIT 1"
-        );
+        $cond = $soloActivas ? 'AND eliminado_en IS NULL' : '';
+        $stmt = $pdo->prepare("SELECT * FROM imagen WHERE id_imagen = :id {$cond} LIMIT 1");
         $stmt->execute([':id' => $id]);
         $row = $stmt->fetch();
         if (!$row) {
-            throw new InvalidArgumentException('Imagen no encontrada.');
+            throw new \RuntimeException('Imagen no encontrada.');
         }
+        $row['en_uso_usuario'] = isset($this->idsUsoUsuario[(string) $row['id_imagen']]) ? 1 : 0;
+        $row['en_uso_empleado'] = isset($this->idsUsoEmpleado[(string) $row['id_imagen']]) ? 1 : 0;
         return $row;
     }
 

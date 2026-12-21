@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\System\OrdenTrabajo;
 use App\Models\System\PuestoTaller;
 
 verificarSesion();
@@ -17,15 +18,32 @@ if (isPostRequest()) {
     ]);
 
     try {
-        $model = new PuestoTaller();
+        $puestoModel = new PuestoTaller();
+        $ordenModel = new OrdenTrabajo();
 
         if ($peticion === 'listar') {
-            ejecutarTransaccion($model, 'listar');
+            $puestos = $puestoModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
+            $conteos = $ordenModel->Transaccion(['peticion' => 'conteos_por_puesto'])['data'] ?? [];
+            foreach ($puestos as &$p) {
+                $p['vehiculos_activos'] = $conteos[(string) $p['id_puesto']] ?? 0;
+            }
+            unset($p);
+            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $puestos]);
         }
 
-        if (in_array($peticion, ['obtener', 'eliminar'], true)) {
-            $model->setIdPuesto(inputPost('id_puesto'));
-            ejecutarTransaccion($model, $peticion, [
+        if ($peticion === 'obtener') {
+            $puestoModel->setIdPuesto(inputPost('id_puesto'));
+            ejecutarTransaccion($puestoModel, 'obtener');
+        }
+
+        if ($peticion === 'eliminar') {
+            $idPuesto = inputPost('id_puesto');
+            $puestoModel->setIdPuesto($idPuesto);
+            $conteos = $ordenModel->Transaccion(['peticion' => 'conteos_por_puesto'])['data'] ?? [];
+            if (($conteos[$idPuesto] ?? 0) > 0) {
+                jsonError('Este puesto tiene un vehículo estacionado actualmente. Libéralo primero en Control de Bahías.', 409);
+            }
+            ejecutarTransaccion($puestoModel, 'eliminar', [
                 'modulo'   => 'PUES',
                 'tabla'    => 'puesto_taller',
                 'pk'       => 'id_puesto',
@@ -34,9 +52,19 @@ if (isPostRequest()) {
         }
 
         if ($peticion === 'cambiar_estado_fisico') {
-            $model->setIdPuesto(inputPost('id_puesto'));
-            $model->setEstadoFisico(inputPost('estado_fisico', 'Disponible'));
-            ejecutarTransaccion($model, 'cambiar_estado_fisico', [
+            $idPuesto = inputPost('id_puesto');
+            $estadoFisico = inputPost('estado_fisico', 'Disponible');
+            $puestoModel->setIdPuesto($idPuesto);
+            $puestoModel->setEstadoFisico($estadoFisico);
+
+            if ($estadoFisico !== 'Disponible') {
+                $conteos = $ordenModel->Transaccion(['peticion' => 'conteos_por_puesto'])['data'] ?? [];
+                if (($conteos[$idPuesto] ?? 0) > 0) {
+                    jsonError('Saca primero el vehículo de esta bahía antes de ponerla en mantenimiento.', 409);
+                }
+            }
+
+            ejecutarTransaccion($puestoModel, 'cambiar_estado_fisico', [
                 'modulo'   => 'PUES',
                 'tabla'    => 'puesto_taller',
                 'pk'       => 'id_puesto',
@@ -46,17 +74,17 @@ if (isPostRequest()) {
 
         if (in_array($peticion, ['registrar', 'modificar'], true)) {
             if ($peticion === 'modificar') {
-                $model->setIdPuesto(inputPost('id_puesto'));
+                $puestoModel->setIdPuesto(inputPost('id_puesto'));
             }
-            $model->setCodigoPuesto(inputPost('codigo_puesto'));
-            $model->setNombrePuesto(inputPost('nombre_puesto'));
-            $model->setZona(inputPost('zona', 'Galpon'));
-            $model->setEspecialidad(inputPost('especialidad_sugerida'));
-            $model->setPosX((int) inputPost('pos_x', '1'));
-            $model->setPosY((int) inputPost('pos_y', '1'));
-            $model->setEstadoFisico(inputPost('estado_fisico', 'Disponible'));
+            $puestoModel->setCodigoPuesto(inputPost('codigo_puesto'));
+            $puestoModel->setNombrePuesto(inputPost('nombre_puesto'));
+            $puestoModel->setZona(inputPost('zona', 'Galpon'));
+            $puestoModel->setEspecialidadSugerida(inputPost('especialidad_sugerida'));
+            $puestoModel->setPosX((int) inputPost('pos_x', '1'));
+            $puestoModel->setPosY((int) inputPost('pos_y', '1'));
+            $puestoModel->setEstadoFisico(inputPost('estado_fisico', 'Disponible'));
 
-            ejecutarTransaccion($model, $peticion, [
+            ejecutarTransaccion($puestoModel, $peticion, [
                 'modulo'   => 'PUES',
                 'tabla'    => 'puesto_taller',
                 'pk'       => 'id_puesto',

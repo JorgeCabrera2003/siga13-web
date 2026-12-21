@@ -5,19 +5,20 @@ declare(strict_types=1);
 namespace App\Models\Security;
 
 use App\Core\Database;
+use App\Traits\CrudEntityTrait;
 use App\Traits\ValidationTrait;
 use InvalidArgumentException;
-use RuntimeException;
 
 /**
- * Modelo de consulta inmutable de Bitácora y Auditoría del sistema.
+ * Modelo dueño exclusivo de la tabla siga13_seguridad.bitacora (SRP).
  */
 final class Bitacora extends Database
 {
+    use CrudEntityTrait;
     use ValidationTrait;
 
     private string $idBitacora = '';
-    private string $codigoModulo = '';
+    private string $idModulo = '';
     private string $accion = '';
     private string $fechaDesde = '';
     private string $fechaHasta = '';
@@ -27,17 +28,10 @@ final class Bitacora extends Database
         $this->idBitacora = $this->validarPatron($val, 'id', 'Movimiento de bitácora');
     }
 
-    public function setCodigoModulo(string $val): void
+    public function setIdModulo(string $val): void
     {
-        $val = strtoupper(trim($val));
-        if ($val === '') {
-            $this->codigoModulo = '';
-            return;
-        }
-        if (!preg_match('/^[A-Z0-9]{2,10}$/', $val)) {
-            throw new InvalidArgumentException('El código de módulo para filtrar no es válido.');
-        }
-        $this->codigoModulo = $val;
+        $val = trim($val);
+        $this->idModulo = $val !== '' ? $this->validarPatron($val, 'id', 'Módulo') : '';
     }
 
     public function setAccion(string $val): void
@@ -91,41 +85,34 @@ final class Bitacora extends Database
         }
 
         $pdo = $this->LlamarConexion('security');
-
         $where = [];
         $params = [];
 
-        if ($this->codigoModulo !== '') {
-            $where[] = 'm.codigo_modulo = :mod';
-            $params[':mod'] = $this->codigoModulo;
+        if ($this->idModulo !== '') {
+            $where[] = 'id_modulo = :mod';
+            $params[':mod'] = $this->idModulo;
         }
         if ($this->accion !== '') {
-            $where[] = 'UPPER(b.accion) = :acc';
+            $where[] = 'UPPER(accion) = :acc';
             $params[':acc'] = $this->accion;
         }
         if ($this->fechaDesde !== '') {
-            $where[] = 'DATE(b.fecha_evento) >= :fdesde';
+            $where[] = 'DATE(fecha_evento) >= :fdesde';
             $params[':fdesde'] = $this->fechaDesde;
         }
         if ($this->fechaHasta !== '') {
-            $where[] = 'DATE(b.fecha_evento) <= :fhasta';
+            $where[] = 'DATE(fecha_evento) <= :fhasta';
             $params[':fhasta'] = $this->fechaHasta;
         }
 
         $sqlWhere = $where !== [] ? ('WHERE ' . implode(' AND ', $where)) : '';
 
         $stmt = $pdo->prepare(
-            "SELECT b.id_bitacora, b.accion, b.tabla_afectada, b.id_registro, b.ip_origen, b.fecha_evento,
-                    b.detalle_json,
-                    u.username, u.nombre_completo,
-                    r.nombre_rol,
-                    m.codigo_modulo, m.nombre_modulo
-             FROM bitacora b
-             INNER JOIN usuario u ON u.id_usuario = b.id_usuario
-             INNER JOIN rol r ON r.id_rol = u.id_rol
-             INNER JOIN modulo m ON m.id_modulo = b.id_modulo
+            "SELECT id_bitacora, id_usuario, id_modulo, codigo_transaccion, tabla_afectada, id_registro,
+                    accion, detalle_json, ip_origen, fecha_evento
+             FROM bitacora
              {$sqlWhere}
-             ORDER BY b.fecha_evento DESC
+             ORDER BY fecha_evento DESC
              LIMIT 300"
         );
         $stmt->execute($params);
@@ -146,15 +133,9 @@ final class Bitacora extends Database
              FROM bitacora"
         )->fetch() ?: ['total_eventos' => 0, 'accesos_hoy' => 0, 'cambios_hoy' => 0, 'usuarios_hoy' => 0];
 
-        $modulos = $pdo->query(
-            'SELECT codigo_modulo, nombre_modulo FROM modulo WHERE estado = 1 ORDER BY orden ASC, nombre_modulo ASC'
-        )->fetchAll();
-
-        $acciones = $pdo->query(
-            'SELECT DISTINCT UPPER(accion) AS accion FROM bitacora ORDER BY accion ASC'
-        )->fetchAll(\PDO::FETCH_COLUMN);
-
+        $acciones = $pdo->query('SELECT DISTINCT UPPER(accion) AS accion FROM bitacora ORDER BY accion ASC')->fetchAll(\PDO::FETCH_COLUMN);
         $this->DestruirConexion();
+
         return [
             'ok'        => true,
             'resultado' => 200,
@@ -166,8 +147,7 @@ final class Bitacora extends Database
                     'cambios_hoy'   => (int) ($resumen['cambios_hoy'] ?? 0),
                     'usuarios_hoy'  => (int) ($resumen['usuarios_hoy'] ?? 0),
                 ],
-                'modulos'  => $modulos,
-                'acciones' => $acciones,
+                'acciones' => $acciones ?: [],
             ],
         ];
     }
@@ -175,25 +155,8 @@ final class Bitacora extends Database
     private function obtenerPorId(): array
     {
         $pdo = $this->LlamarConexion('security');
-        $stmt = $pdo->prepare(
-            'SELECT b.id_bitacora, b.codigo_transaccion, b.tabla_afectada, b.id_registro, b.accion,
-                    b.detalle_json, b.ip_origen, b.fecha_evento,
-                    u.username, u.nombre_completo, u.correo,
-                    r.nombre_rol,
-                    m.codigo_modulo, m.nombre_modulo
-             FROM bitacora b
-             INNER JOIN usuario u ON u.id_usuario = b.id_usuario
-             INNER JOIN rol r ON r.id_rol = u.id_rol
-             INNER JOIN modulo m ON m.id_modulo = b.id_modulo
-             WHERE b.id_bitacora = :id LIMIT 1'
-        );
-        $stmt->execute([':id' => $this->idBitacora]);
-        $row = $stmt->fetch();
+        $row = $this->buscarRegistroTabla($pdo, 'bitacora', 'id_bitacora', $this->idBitacora, 'Movimiento de bitácora', false);
         $this->DestruirConexion();
-
-        if (!$row) {
-            throw new RuntimeException('Movimiento de bitácora no encontrado.');
-        }
 
         $decoded = !empty($row['detalle_json']) ? json_decode((string) $row['detalle_json'], true) : null;
         $row['detalle'] = is_array($decoded) ? $decoded : null;

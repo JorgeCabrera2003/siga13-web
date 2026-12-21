@@ -2,7 +2,13 @@
 
 declare(strict_types=1);
 
-use App\Models\System\ControlBahias;
+use App\Core\Database;
+use App\Models\System\Cliente;
+use App\Models\System\MovimientoPuesto;
+use App\Models\System\OrdenTrabajo;
+use App\Models\System\PuestoTaller;
+use App\Models\System\Trabajador;
+use App\Models\System\Vehiculo;
 
 verificarSesion();
 requerirPermiso('OCUP', 'puede_ver', 'No tienes permiso para acceder al Control de Bahías.');
@@ -19,86 +25,367 @@ if (isPostRequest()) {
     ]);
 
     try {
-        $model = new ControlBahias();
+        $puestoModel = new PuestoTaller();
+        $ordenModel = new OrdenTrabajo();
+        $vehModel = new Vehiculo();
+        $cliModel = new Cliente();
+        $trabModel = new Trabajador();
+        $movModel = new MovimientoPuesto();
 
         if ($peticion === 'mapa') {
-            ejecutarTransaccion($model, 'mapa');
-        }
+            $puestos = $puestoModel->Transaccion(['peticion' => 'listar_mapa'])['data'] ?? [];
+            $ordenesActivas = $ordenModel->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
+            $vehMap = $vehModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $cliMap = $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $trabMap = $trabModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $puestoMap = $puestoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $ordCodMap = $ordenModel->Transaccion(['peticion' => 'mapa_codigos'])['data'] ?? [];
 
-        if ($peticion === 'ingresar') {
-            $model->setIdPuesto(inputPost('id_puesto'));
-            $model->setIdVehiculo(inputPost('id_vehiculo'));
-            $model->setIdTrabajadorJefe(inputPost('id_trabajador_jefe'));
-            $model->setEstadoOrden(inputPost('estado_orden', 'En_Diagnostico'));
-            $model->setFallaReportada(inputPost('falla_reportada'));
-            ejecutarTransaccion($model, 'ingresar', [
-                'modulo'   => 'OCUP',
-                'tabla'    => 'movimiento_puesto',
-                'pk'       => 'id_orden',
-                'acciones' => ['ingresar'],
+            $ordPorPuesto = [];
+            $vehEnTaller = [];
+            foreach ($ordenesActivas as $o) {
+                if (!empty($o['id_puesto'])) {
+                    $ordPorPuesto[(string) $o['id_puesto']] = $o;
+                }
+                $vehEnTaller[(string) $o['id_vehiculo']] = true;
+            }
+
+            $resumen = [
+                'libres_galpon'   => 0,
+                'ocupados_galpon' => 0,
+                'total_galpon'    => 0,
+                'libres_frente'   => 0,
+                'ocupados_frente' => 0,
+                'total_frente'    => 0,
+                'mantenimiento'   => 0,
+            ];
+
+            foreach ($puestos as &$p) {
+                $ord = $ordPorPuesto[(string) $p['id_puesto']] ?? null;
+                $v = $ord ? ($vehMap[(string) $ord['id_vehiculo']] ?? []) : [];
+                $c = $ord ? ($cliMap[(string) $ord['id_cliente']] ?? []) : [];
+                $t = ($ord && !empty($ord['id_trabajador_jefe'])) ? ($trabMap[(string) $ord['id_trabajador_jefe']] ?? []) : [];
+
+                $p['id_orden'] = $ord['id_orden'] ?? null;
+                $p['codigo_orden'] = $ord['codigo_orden'] ?? null;
+                $p['estado_orden'] = $ord['estado_orden'] ?? null;
+                $p['falla_reportada'] = $ord['falla_reportada'] ?? null;
+                $p['diagnostico_tecnico'] = $ord['diagnostico_tecnico'] ?? null;
+                $p['fecha_ingreso'] = $ord['fecha_ingreso'] ?? null;
+                $p['id_trabajador_jefe'] = $ord['id_trabajador_jefe'] ?? null;
+                $p['id_vehiculo'] = $v['id_vehiculo'] ?? null;
+                $p['placa'] = $v['placa'] ?? null;
+                $p['marca'] = $v['marca'] ?? null;
+                $p['modelo'] = $v['modelo'] ?? null;
+                $p['anio'] = $v['anio'] ?? null;
+                $p['color'] = $v['color'] ?? null;
+                $p['kilometraje_actual'] = $v['kilometraje_actual'] ?? null;
+                $p['id_cliente'] = $c['id_cliente'] ?? null;
+                $p['cliente_nombre'] = $c['nombre_razon_social'] ?? null;
+                $p['cliente_telefono'] = $c['telefono_whatsapp'] ?? null;
+                $p['mecanico_nombre'] = $t['nombre_completo'] ?? null;
+
+                $ocupado = !empty($p['id_orden']);
+                $mant = $p['estado_fisico'] === 'Mantenimiento';
+                if ($mant) {
+                    $resumen['mantenimiento']++;
+                }
+                if ($p['zona'] === 'Espera_Frente') {
+                    $resumen['total_frente']++;
+                    if (!$mant) {
+                        $ocupado ? $resumen['ocupados_frente']++ : $resumen['libres_frente']++;
+                    }
+                } else {
+                    $resumen['total_galpon']++;
+                    if (!$mant) {
+                        $ocupado ? $resumen['ocupados_galpon']++ : $resumen['libres_galpon']++;
+                    }
+                }
+            }
+            unset($p);
+
+            $vehiculosActivos = $vehModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $vehiculosDisp = [];
+            foreach ($vehiculosActivos as $va) {
+                if (isset($vehEnTaller[(string) $va['id_vehiculo']])) {
+                    continue;
+                }
+                $c = $cliMap[(string) $va['id_cliente']] ?? [];
+                $va['cliente_nombre'] = $c['nombre_razon_social'] ?? 'Cliente';
+                $va['cliente_telefono'] = $c['telefono_whatsapp'] ?? '';
+                $vehiculosDisp[] = $va;
+            }
+
+            $mecanicos = $trabModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $movRaw = $movModel->Transaccion(['peticion' => 'ultimos'])['data'] ?? [];
+            $movimientos = [];
+            foreach ($movRaw as $mv) {
+                $v = $vehMap[(string) $mv['id_vehiculo']] ?? [];
+                $po = !empty($mv['id_puesto_origen']) ? ($puestoMap[(string) $mv['id_puesto_origen']] ?? []) : [];
+                $pd = !empty($mv['id_puesto_destino']) ? ($puestoMap[(string) $mv['id_puesto_destino']] ?? []) : [];
+                $movimientos[] = [
+                    'id_movimiento'    => $mv['id_movimiento'],
+                    'tipo_movimiento'  => $mv['tipo_movimiento'],
+                    'motivo'           => $mv['motivo'],
+                    'fecha_movimiento' => $mv['fecha_movimiento'],
+                    'placa'            => $v['placa'] ?? '',
+                    'marca'            => $v['marca'] ?? '',
+                    'modelo'           => $v['modelo'] ?? '',
+                    'color'            => $v['color'] ?? '',
+                    'puesto_origen'    => $po['codigo_puesto'] ?? null,
+                    'puesto_destino'   => $pd['codigo_puesto'] ?? null,
+                    'codigo_orden'     => !empty($mv['id_orden']) ? ($ordCodMap[(string) $mv['id_orden']] ?? null) : null,
+                ];
+            }
+
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 200,
+                'data'      => [
+                    'puestos'               => $puestos,
+                    'vehiculos_disponibles' => $vehiculosDisp,
+                    'mecanicos'             => $mecanicos,
+                    'movimientos'           => $movimientos,
+                    'resumen'               => $resumen,
+                ],
             ]);
         }
 
-        if ($peticion === 'ingresar_rapido') {
-            $model->setIdPuesto(inputPost('id_puesto'));
-            $model->setDatosRapidos($_POST);
-            $model->setIdTrabajadorJefe(inputPost('id_trabajador_jefe'));
-            $model->setEstadoOrden(inputPost('estado_orden', 'Recepcionada'));
-            $model->setFallaReportada(inputPost('falla_reportada'));
-            ejecutarTransaccion($model, 'ingresar_rapido', [
-                'modulo'   => 'OCUP',
-                'tabla'    => 'movimiento_puesto',
-                'pk'       => 'id_orden',
-                'acciones' => ['ingresar_rapido'],
-            ]);
+        if (in_array($peticion, ['ingresar', 'ingresar_rapido'], true)) {
+            $idPuesto = inputPost('id_puesto');
+            $idJefe = inputPost('id_trabajador_jefe');
+            $estadoIni = inputPost('estado_orden', $peticion === 'ingresar_rapido' ? 'Recepcionada' : 'En_Diagnostico');
+            $falla = inputPost('falla_reportada');
+
+            $puestoModel->setIdPuesto($idPuesto);
+            $ordenModel->setEstadoOrden($estadoIni);
+            $ordenModel->setFallaReportada($falla);
+            if ($idJefe !== '') {
+                $trabModel->setIdTrabajador($idJefe);
+                $trabModel->Transaccion(['peticion' => 'validar_activo']);
+                $ordenModel->setIdTrabajadorJefe($idJefe);
+            }
+
+            $sysPdo = Database::getConnection('system');
+            $sysPdo->beginTransaction();
+            try {
+                $puesto = $puestoModel->Transaccion(['peticion' => 'bloquear_disponible'])['data'];
+                $ordenModel->setIdPuesto($idPuesto);
+                if ($ordenModel->Transaccion(['peticion' => 'obtener_activa_puesto'])['data'] !== null) {
+                    throw new RuntimeException("El puesto {$puesto['codigo_puesto']} ya está ocupado por otro vehículo.");
+                }
+
+                if ($peticion === 'ingresar_rapido') {
+                    $vehModel->setPlaca(inputPost('placa'));
+                    $vehExistente = $vehModel->Transaccion(['peticion' => 'buscar_por_placa'])['data'];
+                    if ($vehExistente) {
+                        $idCliente = (string) $vehExistente['id_cliente'];
+                        $idVehiculo = (string) $vehExistente['id_vehiculo'];
+                    } else {
+                        $cliModel->setCedulaRif(inputPost('cedula_rif'));
+                        $cliModel->setNombreRazonSocial(inputPost('nombre_cliente'));
+                        $cliModel->setTelefonoWhatsapp(inputPost('telefono_whatsapp'));
+                        $idCliente = (string) $cliModel->Transaccion(['peticion' => 'buscar_o_registrar'])['data']['id_cliente'];
+
+                        $vehModel->setIdCliente($idCliente);
+                        $vehModel->setMarca(inputPost('marca'));
+                        $vehModel->setModelo(inputPost('modelo'));
+                        $vehModel->setAnio((int) inputPost('anio', date('Y')));
+                        $vehModel->setColor(inputPost('color', 'Blanco'));
+                        $vehModel->setKilometraje((int) inputPost('kilometraje_actual', '0'));
+                        $idVehiculo = (string) $vehModel->Transaccion(['peticion' => 'registrar'])['data']['id_vehiculo'];
+                    }
+                } else {
+                    $vehModel->setIdVehiculo(inputPost('id_vehiculo'));
+                    $vRow = $vehModel->Transaccion(['peticion' => 'validar_activo'])['data'];
+                    $idVehiculo = (string) $vRow['id_vehiculo'];
+                    $idCliente = (string) $vRow['id_cliente'];
+                }
+
+                $ordenModel->setIdVehiculo($idVehiculo);
+                $ordAct = $ordenModel->Transaccion(['peticion' => 'obtener_activa_vehiculo'])['data'];
+                if ($ordAct) {
+                    $pMap = $puestoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+                    $codOcc = $pMap[(string) ($ordAct['id_puesto'] ?? '')]['codigo_puesto'] ?? 'otra orden activa';
+                    throw new RuntimeException("Este vehículo ya se encuentra dentro del taller ({$codOcc}).");
+                }
+
+                $ordenModel->setIdCliente($idCliente);
+                if ($puesto['zona'] === 'Espera_Frente') {
+                    $ordenModel->setEstadoOrden('Recepcionada');
+                }
+                $ordRes = $ordenModel->Transaccion(['peticion' => 'registrar'])['data'];
+
+                $movModel->setIdOrden((string) $ordRes['id_orden']);
+                $movModel->setIdVehiculo($idVehiculo);
+                $movModel->setIdPuestoOrigen(null);
+                $movModel->setIdPuestoDestino($idPuesto);
+                $movModel->setTipoMovimiento('INGRESO');
+                $movModel->setMotivo("Ingreso directo a {$puesto['codigo_puesto']}");
+                $movModel->Transaccion(['peticion' => 'registrar']);
+
+                $sysPdo->commit();
+            } catch (Throwable $txErr) {
+                if ($sysPdo->inTransaction()) {
+                    $sysPdo->rollBack();
+                }
+                throw $txErr;
+            }
+
+            $payload = ['id_orden' => $ordRes['id_orden'], 'id_puesto' => $idPuesto];
+            registrarBitacora('OCUP', $peticion, 'movimiento_puesto', (string) $ordRes['id_orden'], $payload);
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 201,
+                'mensaje'   => "Vehículo estacionado en {$puesto['codigo_puesto']} ({$ordRes['codigo_orden']}).",
+                'data'      => $payload,
+            ], 201);
         }
 
         if ($peticion === 'trasladar') {
-            $model->setIdOrden(inputPost('id_orden'));
-            $model->setIdPuesto(inputPost('id_puesto_origen'));
-            $model->setIdPuestoDestino(inputPost('id_puesto_destino'));
-            $model->setMotivo(inputPost('motivo'));
-            ejecutarTransaccion($model, 'trasladar', [
-                'modulo'   => 'OCUP',
-                'tabla'    => 'movimiento_puesto',
-                'pk'       => 'id_orden',
-                'acciones' => ['trasladar'],
+            $idOrden = inputPost('id_orden');
+            $idOrigInput = inputPost('id_puesto_origen');
+            $idDestino = inputPost('id_puesto_destino');
+            if ($idOrigInput === $idDestino) {
+                jsonError('Selecciona un puesto destino diferente al actual.', 422);
+            }
+
+            $ordenModel->setIdOrden($idOrden);
+            $puestoModel->setIdPuesto($idDestino);
+
+            $sysPdo = Database::getConnection('system');
+            $sysPdo->beginTransaction();
+            try {
+                $ord = $ordenModel->Transaccion(['peticion' => 'obtener_activa_bloqueo'])['data'];
+                $destino = $puestoModel->Transaccion(['peticion' => 'bloquear_disponible'])['data'];
+
+                $ordenModel->setIdPuesto($idDestino);
+                if ($ordenModel->Transaccion(['peticion' => 'obtener_activa_puesto'])['data'] !== null) {
+                    throw new RuntimeException("El puesto {$destino['codigo_puesto']} ya está ocupado por otro vehículo.");
+                }
+
+                $origenId = (string) ($ord['id_puesto'] ?: $idOrigInput);
+                $pMap = $puestoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+                $origenCod = (string) ($pMap[$origenId]['codigo_puesto'] ?? 'previo');
+
+                $nuevoEstado = ($ord['estado_orden'] === 'Recepcionada' && $destino['zona'] === 'Galpon')
+                    ? 'En_Diagnostico'
+                    : (string) $ord['estado_orden'];
+
+                $ordenModel->setIdPuestoDestino($idDestino);
+                $ordenModel->setEstadoOrden($nuevoEstado);
+                $ordenModel->Transaccion(['peticion' => 'trasladar']);
+
+                $motivoRaw = trim(strip_tags(inputPost('motivo')));
+                $motivo = $motivoRaw !== '' ? mb_substr($motivoRaw, 0, 180) : "Traslado de {$origenCod} a {$destino['codigo_puesto']}";
+
+                $movModel->setIdOrden($idOrden);
+                $movModel->setIdVehiculo((string) $ord['id_vehiculo']);
+                $movModel->setIdPuestoOrigen($origenId);
+                $movModel->setIdPuestoDestino($idDestino);
+                $movModel->setTipoMovimiento('TRASLADO');
+                $movModel->setMotivo($motivo);
+                $movModel->Transaccion(['peticion' => 'registrar']);
+
+                $sysPdo->commit();
+            } catch (Throwable $txErr) {
+                if ($sysPdo->inTransaction()) {
+                    $sysPdo->rollBack();
+                }
+                throw $txErr;
+            }
+
+            $payload = ['id_orden' => $idOrden, 'id_puesto_origen' => $origenId, 'id_puesto_destino' => $idDestino];
+            registrarBitacora('OCUP', 'trasladar', 'movimiento_puesto', $idOrden, $payload);
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 200,
+                'mensaje'   => "Vehículo trasladado de {$origenCod} a {$destino['codigo_puesto']}.",
+                'data'      => $payload,
             ]);
         }
 
         if ($peticion === 'actualizar_orden') {
-            $model->setIdOrden(inputPost('id_orden'));
-            $model->setEstadoOrden(inputPost('estado_orden', 'En_Diagnostico'));
-            $model->setIdTrabajadorJefe(inputPost('id_trabajador_jefe'));
-            $model->setDiagnosticoTecnico(inputPost('diagnostico_tecnico'));
-            ejecutarTransaccion($model, 'actualizar_orden', [
+            $idJefe = inputPost('id_trabajador_jefe');
+            if ($idJefe !== '') {
+                $trabModel->setIdTrabajador($idJefe);
+                $trabModel->Transaccion(['peticion' => 'validar_activo']);
+                $ordenModel->setIdTrabajadorJefe($idJefe);
+            }
+            $ordenModel->setIdOrden(inputPost('id_orden'));
+            $ordenModel->setEstadoOrden(inputPost('estado_orden', 'En_Diagnostico'));
+            $ordenModel->setDiagnosticoTecnico(inputPost('diagnostico_tecnico'));
+
+            ejecutarTransaccion($ordenModel, 'actualizar_avance', [
                 'modulo'   => 'OCUP',
                 'tabla'    => 'orden_trabajo',
                 'pk'       => 'id_orden',
-                'acciones' => ['actualizar_orden'],
+                'acciones' => ['actualizar_avance'],
             ]);
         }
 
         if ($peticion === 'liberar') {
-            $model->setIdOrden(inputPost('id_orden'));
-            $model->setEstadoSalida(inputPost('estado_salida', 'Entregada'));
-            $model->setMotivo(inputPost('motivo'));
-            ejecutarTransaccion($model, 'liberar', [
-                'modulo'   => 'OCUP',
-                'tabla'    => 'movimiento_puesto',
-                'pk'       => 'id_orden',
-                'acciones' => ['liberar'],
+            $idOrden = inputPost('id_orden');
+            $estadoSalida = inputPost('estado_salida', 'Entregada');
+            $ordenModel->setIdOrden($idOrden);
+            $ordenModel->setEstadoSalida($estadoSalida);
+
+            $sysPdo = Database::getConnection('system');
+            $sysPdo->beginTransaction();
+            try {
+                $ord = $ordenModel->Transaccion(['peticion' => 'obtener_activa_bloqueo'])['data'];
+                $pMap = $puestoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+                $puestoCod = (string) ($pMap[(string) $ord['id_puesto']]['codigo_puesto'] ?? 'taller');
+
+                $ordenModel->Transaccion(['peticion' => 'cerrar_salida']);
+
+                $motivoRaw = trim(strip_tags(inputPost('motivo')));
+                $motivo = $motivoRaw !== ''
+                    ? mb_substr($motivoRaw, 0, 180)
+                    : ($estadoSalida === 'Entregada' ? "Salida por entrega desde {$puestoCod}" : "Retiro del taller desde {$puestoCod}");
+
+                $movModel->setIdOrden($idOrden);
+                $movModel->setIdVehiculo((string) $ord['id_vehiculo']);
+                $movModel->setIdPuestoOrigen((string) $ord['id_puesto']);
+                $movModel->setIdPuestoDestino(null);
+                $movModel->setTipoMovimiento('SALIDA');
+                $movModel->setMotivo($motivo);
+                $movModel->Transaccion(['peticion' => 'registrar']);
+
+                $sysPdo->commit();
+            } catch (Throwable $txErr) {
+                if ($sysPdo->inTransaction()) {
+                    $sysPdo->rollBack();
+                }
+                throw $txErr;
+            }
+
+            $payload = ['id_orden' => $idOrden, 'id_puesto' => $ord['id_puesto']];
+            registrarBitacora('OCUP', 'liberar', 'movimiento_puesto', $idOrden, $payload);
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 200,
+                'mensaje'   => "Vehículo retirado de {$puestoCod}. El puesto quedó disponible.",
+                'data'      => $payload,
             ]);
         }
 
         if ($peticion === 'cambiar_estado_puesto') {
-            $model->setIdPuesto(inputPost('id_puesto'));
-            $model->setEstadoFisico(inputPost('estado_fisico', 'Disponible'));
-            ejecutarTransaccion($model, 'cambiar_estado_puesto', [
+            $idPuesto = inputPost('id_puesto');
+            $estadoFisico = inputPost('estado_fisico', 'Disponible');
+            if ($estadoFisico !== 'Disponible') {
+                $conteos = $ordenModel->Transaccion(['peticion' => 'conteos_por_puesto'])['data'] ?? [];
+                if (($conteos[$idPuesto] ?? 0) > 0) {
+                    jsonError('Saca primero el vehículo de esta bahía antes de ponerla en mantenimiento.', 409);
+                }
+            }
+            $puestoModel->setIdPuesto($idPuesto);
+            $puestoModel->setEstadoFisico($estadoFisico);
+            ejecutarTransaccion($puestoModel, 'cambiar_estado_fisico', [
                 'modulo'   => 'OCUP',
                 'tabla'    => 'puesto_taller',
                 'pk'       => 'id_puesto',
-                'acciones' => ['cambiar_estado_puesto'],
+                'acciones' => ['cambiar_estado_fisico'],
             ]);
         }
 

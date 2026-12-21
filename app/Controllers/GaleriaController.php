@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 use App\Models\Security\Imagen;
+use App\Models\Security\Usuario;
+use App\Models\System\Trabajador;
 
 verificarSesion();
 requerirPermiso('GALE', 'puede_ver', 'No tienes permiso para acceder a la Galería.');
@@ -20,6 +22,8 @@ if (isPostRequest()) {
 
     try {
         $model = new Imagen();
+        $model->setIdsUsoUsuario((new Usuario())->Transaccion(['peticion' => 'ids_imagenes_en_uso'])['data'] ?? []);
+        $model->setIdsUsoEmpleado((new Trabajador())->Transaccion(['peticion' => 'ids_imagenes_en_uso'])['data'] ?? []);
 
         if ($peticion === 'listar') {
             $model->setFiltroEstado(inputPost('estado_vista', 'activas'));

@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace App\Models\System;
 
 use App\Core\Database;
+use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
 use InvalidArgumentException;
-use PDO;
-use RuntimeException;
 
 /**
- * Modelo de Catálogo de Métodos de Pago (Bimoneda USD / Bs y Cashea).
+ * Modelo dueño exclusivo de la tabla siga13_sistema.metodo_pago (SRP).
  */
 final class MetodoPago extends Database
 {
+    use CrudEntityTrait;
     use IdGeneratorTrait;
     use ValidationTrait;
 
@@ -41,12 +41,13 @@ final class MetodoPago extends Database
     public function Transaccion(array $peticion): array
     {
         return match ($peticion['peticion'] ?? '') {
-            'listar'    => $this->listar(),
-            'obtener'   => $this->obtenerPorId(),
-            'registrar' => $this->registrar(),
-            'modificar' => $this->modificar(),
-            'eliminar'  => $this->eliminar(),
-            default     => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
+            'listar'        => $this->listar(),
+            'contar_activos'=> $this->contarActivos(),
+            'obtener'       => $this->obtenerPorId(),
+            'registrar'     => $this->registrar(),
+            'modificar'     => $this->modificar(),
+            'eliminar'      => $this->eliminar(),
+            default         => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
         };
     }
 
@@ -63,10 +64,18 @@ final class MetodoPago extends Database
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
     }
 
+    private function contarActivos(): array
+    {
+        $pdo = $this->LlamarConexion('system');
+        $total = (int) $pdo->query('SELECT COUNT(*) FROM metodo_pago WHERE estado = 1 AND eliminado_en IS NULL')->fetchColumn();
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => ['total' => $total]];
+    }
+
     private function obtenerPorId(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $row = $this->buscarActivo($pdo, $this->id);
+        $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $row];
     }
@@ -74,7 +83,11 @@ final class MetodoPago extends Database
     private function registrar(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $this->verificarNombreUnico($pdo, $this->nombre);
+        $this->asegurarValorUnicoTabla(
+            $pdo, 'metodo_pago', 'nombre', $this->nombre, 'id_metodo_pago', '',
+            'Ya existe un método de pago con ese nombre.',
+            'Ya existe un método de pago con ese nombre en la Papelera.'
+        );
 
         $this->id = self::generarId('MPAG');
         $pdo->prepare(
@@ -87,7 +100,7 @@ final class MetodoPago extends Database
             ':cred' => $this->esCreditoCuotas,
         ]);
 
-        $row = $this->buscarActivo($pdo, $this->id);
+        $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Método de pago registrado correctamente.', 'data' => $row];
     }
@@ -95,8 +108,12 @@ final class MetodoPago extends Database
     private function modificar(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $this->buscarActivo($pdo, $this->id);
-        $this->verificarNombreUnico($pdo, $this->nombre, $this->id);
+        $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
+        $this->asegurarValorUnicoTabla(
+            $pdo, 'metodo_pago', 'nombre', $this->nombre, 'id_metodo_pago', $this->id,
+            'Ya existe un método de pago con ese nombre.',
+            'Ya existe un método de pago con ese nombre en la Papelera.'
+        );
 
         $pdo->prepare(
             'UPDATE metodo_pago
@@ -110,7 +127,7 @@ final class MetodoPago extends Database
             ':est'  => $this->estado,
         ]);
 
-        $row = $this->buscarActivo($pdo, $this->id);
+        $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Método de pago actualizado correctamente.', 'data' => $row];
     }
@@ -118,56 +135,15 @@ final class MetodoPago extends Database
     private function eliminar(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $row = $this->buscarActivo($pdo, $this->id);
-
-        $usuarioElimina = $_SESSION['user']['username'] ?? 'sistema';
-        $pdo->prepare(
-            'UPDATE metodo_pago SET eliminado_en = NOW(), eliminado_por = :usu, estado = 0
-             WHERE id_metodo_pago = :id AND eliminado_en IS NULL'
-        )->execute([
-            ':id'  => $this->id,
-            ':usu' => substr((string) $usuarioElimina, 0, 35),
-        ]);
-
+        $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
+        $this->marcarEliminacionLogicaTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, true);
         $this->DestruirConexion();
+
         return [
             'ok'        => true,
             'resultado' => 200,
             'mensaje'   => "Método \"{$row['nombre']}\" enviado a la papelera.",
             'data'      => ['id_metodo_pago' => $this->id, 'nombre' => $row['nombre']],
         ];
-    }
-
-    private function buscarActivo(PDO $pdo, string $id): array
-    {
-        $stmt = $pdo->prepare(
-            'SELECT id_metodo_pago, nombre, moneda_base, es_credito_cuotas, estado
-             FROM metodo_pago WHERE id_metodo_pago = :id AND eliminado_en IS NULL LIMIT 1'
-        );
-        $stmt->execute([':id' => $id]);
-        $row = $stmt->fetch();
-        if (!$row) {
-            throw new RuntimeException('Método de pago no encontrado.');
-        }
-        return $row;
-    }
-
-    private function verificarNombreUnico(PDO $pdo, string $nombre, string $excluirId = ''): void
-    {
-        $sql = 'SELECT id_metodo_pago, eliminado_en FROM metodo_pago WHERE LOWER(nombre) = LOWER(:nom)';
-        $params = [':nom' => $nombre];
-        if ($excluirId !== '') {
-            $sql .= ' AND id_metodo_pago <> :id';
-            $params[':id'] = $excluirId;
-        }
-        $stmt = $pdo->prepare($sql . ' LIMIT 1');
-        $stmt->execute($params);
-        $dup = $stmt->fetch();
-        if ($dup) {
-            $msg = !empty($dup['eliminado_en'])
-                ? 'Ya existe un método de pago con ese nombre en la Papelera.'
-                : 'Ya existe un método de pago con ese nombre.';
-            throw new RuntimeException($msg);
-        }
     }
 }

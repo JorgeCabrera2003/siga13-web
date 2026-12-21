@@ -2,14 +2,70 @@
 
 declare(strict_types=1);
 
-use App\Models\System\DashboardStats;
+use App\Core\Migrator;
+use App\Models\System\CategoriaRepuesto;
+use App\Models\System\MetodoPago;
+use App\Models\System\OrdenTrabajo;
+use App\Models\System\PuestoTaller;
+use App\Models\System\TasaBcv;
+use App\Models\System\Vehiculo;
 
 verificarSesion();
 
-$res = (new DashboardStats())->Transaccion(['peticion' => 'resumen']);
+$tasa = (new TasaBcv())->Transaccion(['peticion' => 'vigente', 'auto_sync' => true])['data']
+    ?? ['tasa_bs_por_usd' => 0, 'tasa_usdt' => null, 'fecha_vigencia' => date('Y-m-d'), 'fuente' => 'N/D'];
+
+$categoriasActivas = (int) ((new CategoriaRepuesto())->Transaccion(['peticion' => 'contar_activos'])['data']['total'] ?? 0);
+$metodosPago = (int) ((new MetodoPago())->Transaccion(['peticion' => 'contar_activos'])['data']['total'] ?? 0);
+$puestosGalpon = (int) ((new PuestoTaller())->Transaccion(['peticion' => 'contar_galpon'])['data']['total'] ?? 0);
+
+$puestos = (new PuestoTaller())->Transaccion(['peticion' => 'listar_mapa'])['data'] ?? [];
+$ordenesActivas = (new OrdenTrabajo())->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
+$vehiculosMapa = (new Vehiculo())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+
+$ordPorPuesto = [];
+foreach ($ordenesActivas as $o) {
+    if (!empty($o['id_puesto'])) {
+        $ordPorPuesto[(string) $o['id_puesto']] = $o;
+    }
+}
+
+$ocupados = 0;
+$libres = 0;
+$mantenimiento = 0;
+foreach ($puestos as &$p) {
+    $ord = $ordPorPuesto[(string) $p['id_puesto']] ?? null;
+    $v = $ord ? ($vehiculosMapa[(string) $ord['id_vehiculo']] ?? []) : [];
+    $p['estado_orden'] = $ord['estado_orden'] ?? null;
+    $p['placa'] = $v['placa'] ?? null;
+    $p['marca'] = $v['marca'] ?? null;
+    $p['modelo'] = $v['modelo'] ?? null;
+
+    if (($p['estado_fisico'] ?? '') === 'Mantenimiento') {
+        $mantenimiento++;
+    } elseif (!empty($p['placa'])) {
+        $ocupados++;
+    } else {
+        $libres++;
+    }
+}
+unset($p);
+
+$migraciones = (new Migrator())->status();
+$migracionesEjecutadas = count(array_filter($migraciones, static fn(array $m): bool => ($m['estado'] ?? '') === 'EJECUTADA'));
 
 renderView('dashboard/index', [
-    'resumen'    => $res['data'],
+    'resumen'    => [
+        'tasa_bcv'               => $tasa,
+        'categorias_activas'     => $categoriasActivas,
+        'metodos_pago'           => $metodosPago,
+        'puestos_galpon'         => $puestosGalpon,
+        'puestos_ocupados'       => $ocupados,
+        'puestos_libres'         => $libres,
+        'puestos_mantenimiento'  => $mantenimiento,
+        'migraciones_ejecutadas' => $migracionesEjecutadas,
+        'puestos'                => $puestos,
+    ],
     'activePage' => 'Dashboard',
     'pageTitle'  => 'Dashboard General',
 ]);

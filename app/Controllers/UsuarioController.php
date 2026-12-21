@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Models\Security\Imagen;
+use App\Models\Security\Rol;
 use App\Models\Security\Usuario;
+use App\Models\System\Trabajador;
 
 verificarSesion();
 requerirPermiso('USUA', 'puede_ver', 'No tienes permiso para gestionar Usuarios del Sistema.');
@@ -16,15 +19,60 @@ if (isPostRequest()) {
     ]);
 
     try {
-        $model = new Usuario();
+        $usuModel = new Usuario();
+        $trabModel = new Trabajador();
+        $rolModel = new Rol();
 
-        if (in_array($peticion, ['listar_admin', 'empleados_disponibles'], true)) {
-            ejecutarTransaccion($model, $peticion);
+        if ($peticion === 'listar_admin') {
+            $usuarios = $usuModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
+            $rolesActivos = $rolModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $rolesMapa = $rolModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $trabMapa = $trabModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $imgUrls = (new Imagen())->Transaccion(['peticion' => 'mapa_urls'])['data'] ?? [];
+
+            foreach ($usuarios as &$u) {
+                $r = $rolesMapa[(string) $u['id_rol']] ?? [];
+                $t = $trabMapa[(string) $u['id_trabajador']] ?? [];
+                $u['nombre_rol'] = $r['nombre_rol'] ?? 'Sin rol';
+                $u['rol_oficial'] = $t['rol_oficial'] ?? 'Empleado';
+                $u['especialidad_principal'] = $t['especialidad_principal'] ?? '';
+                $u['foto_url'] = !empty($u['id_imagen']) ? ($imgUrls[(string) $u['id_imagen']] ?? null) : null;
+            }
+            unset($u);
+
+            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => ['usuarios' => $usuarios, 'roles' => $rolesActivos]]);
         }
 
-        if (in_array($peticion, ['obtener_admin', 'eliminar_admin'], true)) {
-            $model->setIdUsuario(inputPost('id_usuario'));
-            ejecutarTransaccion($model, $peticion, [
+        if ($peticion === 'empleados_disponibles') {
+            $activos = $trabModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $vinculados = array_flip($usuModel->Transaccion(['peticion' => 'trabajadores_vinculados'])['data'] ?? []);
+            $disponibles = array_values(array_filter(
+                $activos,
+                static fn(array $t): bool => !isset($vinculados[(string) $t['id_trabajador']])
+            ));
+            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $disponibles]);
+        }
+
+        if ($peticion === 'obtener_admin') {
+            $usuModel->setIdUsuario(inputPost('id_usuario'));
+            $u = $usuModel->Transaccion(['peticion' => 'obtener'])['data'];
+
+            $rolModel->setIdRol((string) $u['id_rol']);
+            $r = $rolModel->Transaccion(['peticion' => 'obtener'])['data'];
+            $u['nombre_rol'] = $r['nombre_rol'];
+
+            if (!empty($u['id_trabajador'])) {
+                $trabModel->setIdTrabajador((string) $u['id_trabajador']);
+                $t = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+                $u['rol_oficial'] = $t['rol_oficial'];
+                $u['especialidad_principal'] = $t['especialidad_principal'];
+            }
+            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $u]);
+        }
+
+        if ($peticion === 'eliminar_admin') {
+            $usuModel->setIdUsuario(inputPost('id_usuario'));
+            ejecutarTransaccion($usuModel, 'eliminar_admin', [
                 'modulo'   => 'USUA',
                 'tabla'    => 'usuario',
                 'pk'       => 'id_usuario',
@@ -38,19 +86,36 @@ if (isPostRequest()) {
             if ($conf !== '' && $pass !== $conf) {
                 jsonError('La contraseña y su confirmación no coinciden.', 422);
             }
-            $model->setIdTrabajador(inputPost('id_trabajador'));
-            $model->setIdRol(inputPost('id_rol'));
-            $model->setUsername(inputPost('username'));
-            $model->setNombreCompleto(inputPost('nombre_completo'));
-            $model->setCorreo(inputPost('correo'));
-            $model->setPassword($pass);
 
-            ejecutarTransaccion($model, 'registrar_admin', [
-                'modulo'   => 'USUA',
-                'tabla'    => 'usuario',
-                'pk'       => 'id_usuario',
-                'acciones' => ['registrar_admin'],
-            ]);
+            $idTrab = inputPost('id_trabajador');
+            $trabModel->setIdTrabajador($idTrab);
+            $trab = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+            if ((int) ($trab['estado'] ?? 0) !== 1) {
+                jsonError('El empleado seleccionado está inactivo.', 409);
+            }
+
+            $idRol = inputPost('id_rol');
+            $rolModel->setIdRol($idRol);
+            $rol = $rolModel->Transaccion(['peticion' => 'obtener'])['data'];
+            if ((int) ($rol['estado'] ?? 0) !== 1) {
+                jsonError('El rol seleccionado está suspendido.', 409);
+            }
+
+            $usuModel->setIdTrabajador($idTrab);
+            $usuModel->setCedula((string) $trab['cedula']);
+            $usuModel->setIdRol($idRol);
+            $usuModel->setUsername(inputPost('username'));
+            $usuModel->setNombreCompleto(inputPost('nombre_completo') ?: (string) $trab['nombre_completo']);
+            $usuModel->setCorreo(inputPost('correo'));
+            $usuModel->setPassword($pass);
+
+            $res = $usuModel->Transaccion(['peticion' => 'registrar']);
+            $nuevoId = (string) $res['data']['id_usuario'];
+            $trabModel->setIdUsuarioRef($nuevoId);
+            $trabModel->Transaccion(['peticion' => 'vincular_usuario']);
+
+            registrarBitacora('USUA', 'registrar_admin', 'usuario', $nuevoId, $res['data']);
+            jsonResponse($res, (int) ($res['resultado'] ?? 201));
         }
 
         if ($peticion === 'modificar_admin') {
@@ -59,17 +124,25 @@ if (isPostRequest()) {
             if ($passNueva !== '' && $conf !== '' && $passNueva !== $conf) {
                 jsonError('La nueva contraseña y su confirmación no coinciden.', 422);
             }
-            $model->setIdUsuario(inputPost('id_usuario'));
-            $model->setIdRol(inputPost('id_rol'));
-            $model->setUsername(inputPost('username'));
-            $model->setNombreCompleto(inputPost('nombre_completo'));
-            $model->setCorreo(inputPost('correo'));
-            $model->setEstado(inputPostInt('estado', 1));
-            if ($passNueva !== '') {
-                $model->setPasswordNueva($passNueva);
+
+            $idRol = inputPost('id_rol');
+            $rolModel->setIdRol($idRol);
+            $rol = $rolModel->Transaccion(['peticion' => 'obtener'])['data'];
+            if ((int) ($rol['estado'] ?? 0) !== 1) {
+                jsonError('El rol seleccionado está suspendido.', 409);
             }
 
-            ejecutarTransaccion($model, 'modificar_admin', [
+            $usuModel->setIdUsuario(inputPost('id_usuario'));
+            $usuModel->setIdRol($idRol);
+            $usuModel->setUsername(inputPost('username'));
+            $usuModel->setNombreCompleto(inputPost('nombre_completo'));
+            $usuModel->setCorreo(inputPost('correo'));
+            $usuModel->setEstado(inputPostInt('estado', 1));
+            if ($passNueva !== '') {
+                $usuModel->setPasswordNueva($passNueva);
+            }
+
+            ejecutarTransaccion($usuModel, 'modificar_admin', [
                 'modulo'   => 'USUA',
                 'tabla'    => 'usuario',
                 'pk'       => 'id_usuario',

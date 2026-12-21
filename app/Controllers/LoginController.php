@@ -2,6 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Models\Security\Imagen;
+use App\Models\Security\Modulo;
+use App\Models\Security\Permiso;
+use App\Models\Security\Rol;
+use App\Models\Security\Sesion;
 use App\Models\Security\Usuario;
 
 iniciarSesionSegura();
@@ -16,19 +21,62 @@ if (isPostRequest()) {
         $usuario = new Usuario();
         $usuario->setIdentificador(inputPost('identificador'));
         $usuario->setPassword(inputPost('password'));
-
         $res = $usuario->Transaccion(['peticion' => 'autenticar']);
-        $_SESSION['user'] = $res['datos'];
+        $userData = $res['data'];
 
-        registrarBitacora('SEGU', 'LOGIN', 'sesion', $res['datos']['id_usuario'], [
-            'username' => $res['datos']['username'],
-            'rol'      => $res['datos']['nombre_rol'],
+        // Orquestar Rol + Permisos + Módulo + Imagen + Sesión desde modelos dedicados
+        $rolModel = new Rol();
+        $rolModel->setIdRol((string) $userData['id_rol']);
+        $rolInfo = $rolModel->Transaccion(['peticion' => 'obtener'])['data'];
+        $userData['nombre_rol'] = $rolInfo['nombre_rol'];
+
+        $modulos = (new Modulo())->Transaccion(['peticion' => 'mapa_por_ids'])['data'] ?? [];
+        $permModel = new Permiso();
+        $permModel->setIdRol((string) $userData['id_rol']);
+        $permsPorMod = $permModel->Transaccion(['peticion' => 'listar_por_rol'])['data'] ?? [];
+
+        $permisos = [];
+        foreach ($modulos as $idMod => $mod) {
+            if ((int) ($mod['estado'] ?? 0) !== 1) {
+                continue;
+            }
+            $p = $permsPorMod[$idMod] ?? null;
+            if (!$p) {
+                continue;
+            }
+            $permisos[(string) $mod['codigo_modulo']] = [
+                'nombre'         => $mod['nombre_modulo'],
+                'ruta'           => $mod['ruta'],
+                'puede_ver'      => (int) $p['puede_ver'],
+                'puede_crear'    => (int) $p['puede_crear'],
+                'puede_editar'   => (int) $p['puede_editar'],
+                'puede_eliminar' => (int) $p['puede_eliminar'],
+            ];
+        }
+        $userData['permisos'] = $permisos;
+
+        $userData['foto_url'] = null;
+        if (!empty($userData['id_imagen'])) {
+            $imgUrls = (new Imagen())->Transaccion(['peticion' => 'mapa_urls'])['data'] ?? [];
+            $userData['foto_url'] = $imgUrls[(string) $userData['id_imagen']] ?? null;
+        }
+
+        $sesionModel = new Sesion();
+        $sesionModel->setIdUsuario((string) $userData['id_usuario']);
+        $sesRes = $sesionModel->Transaccion(['peticion' => 'abrir']);
+        $userData['token_hash'] = $sesRes['data']['token_hash'];
+
+        $_SESSION['user'] = $userData;
+
+        registrarBitacora('SEGU', 'LOGIN', 'sesion', (string) $userData['id_usuario'], [
+            'username' => $userData['username'],
+            'rol'      => $userData['nombre_rol'],
         ]);
 
         jsonResponse([
             'ok'        => true,
             'resultado' => 200,
-            'mensaje'   => 'Bienvenido a SIGA13, ' . $res['datos']['nombre_completo'],
+            'mensaje'   => 'Bienvenido a SIGA13, ' . $userData['nombre_completo'],
             'redirect'  => pageUrl('Dashboard'),
         ]);
     } catch (Throwable $e) {
