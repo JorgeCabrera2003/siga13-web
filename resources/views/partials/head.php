@@ -18,6 +18,9 @@
                 : pref;
             document.documentElement.setAttribute('data-bs-theme', resolved);
             document.documentElement.setAttribute('data-s13-theme-pref', pref);
+            if (localStorage.getItem('s13-sidebar-collapsed') === '1') {
+                document.documentElement.classList.add('s13-sidebar-collapsed');
+            }
         } catch (e) {}
     })();
     </script>

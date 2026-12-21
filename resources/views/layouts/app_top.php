@@ -22,10 +22,16 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
             <div class="s13-logo-frame">
                 <img src="<?= assetUrl('img/logo-auto2013.png') ?>" alt="Auto 2013" width="42" height="47">
             </div>
-            <div>
+            <div class="min-w-0">
                 <div class="fw-bold lh-1">SIGA13</div>
                 <small class="text-white-50">Auto 2013 C.A.</small>
             </div>
+            <button type="button" id="btnCerrarSidebarMovil"
+                    class="btn btn-sm btn-outline-light d-lg-none ms-auto d-inline-flex align-items-center justify-content-center p-0"
+                    style="width: 34px; height: 34px;"
+                    title="Cerrar menú" aria-label="Cerrar menú lateral">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
         </div>
 
         <div class="d-flex gap-1 mb-2" id="s13MenuControls">
@@ -92,10 +98,19 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
             </a>
         </div>
     </aside>
+    <div class="s13-sidebar-backdrop" id="s13SidebarBackdrop" aria-hidden="true"></div>
 
     <div class="s13-main">
         <header class="s13-topbar d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2">
+                <button type="button" id="btnToggleSidebar"
+                        class="btn btn-sm s13-topbar-btn s13-sidebar-toggle-btn flex-shrink-0"
+                        title="Ocultar o desplegar menú lateral"
+                        aria-label="Ocultar o desplegar menú lateral"
+                        aria-controls="s13Sidebar"
+                        aria-expanded="true">
+                    <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
+                </button>
                 <h1 class="h5 fw-bold mb-0"><?= e($pageTitle ?? 'Panel') ?></h1>
             </div>
 
