@@ -16,12 +16,17 @@ final class IdGeneratorAndValidationTest extends TestCase
 
     public function testGenerarIdCumpleNomenclaturaYLongitud(): void
     {
-        $id1 = self::generarId('CATR', null, 0);
-        $id2 = self::generarId('CATR', null, 1);
+        $id1 = self::generarId('CATR', 'admin', 0);
+        $id2 = self::generarId('CATR', 'admin', 1);
 
-        $this->assertStringStartsWith('CATR', $id1);
+        $this->assertStringStartsWith('CATR-ADMI-', $id1);
         $this->assertLessThanOrEqual(35, strlen($id1));
         $this->assertNotSame($id1, $id2);
+
+        $meta = self::descomponerId($id1);
+        $this->assertNotNull($meta);
+        $this->assertSame('CATR', $meta['prefijo']);
+        $this->assertSame('ADMI', $meta['usuario_tag']);
     }
 
     public function testGenerarIdPorEntidadResuelveConfiguradoYDinamico(): void

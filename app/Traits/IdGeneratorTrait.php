@@ -24,4 +24,9 @@ trait IdGeneratorTrait
     {
         return generarIdEntidad($entidad, $clave, $contador);
     }
+
+    public static function descomponerId(string $id): ?array
+    {
+        return descomponerIdNomenclatura($id);
+    }
 }

@@ -162,4 +162,153 @@ final class Migrator
 
         return $ran;
     }
+
+    public function createMigration(string $nombre): string
+    {
+        $slug = strtolower((string) preg_replace('/[^a-zA-Z0-9]+/', '_', trim($nombre)));
+        $slug = trim($slug, '_');
+        if ($slug === '') {
+            throw new RuntimeException('Debes indicar un nombre válido para la migración.');
+        }
+
+        if (!is_dir($this->migrationsDir)) {
+            mkdir($this->migrationsDir, 0775, true);
+        }
+
+        $filename = date('Y_m_d_His') . "_{$slug}.php";
+        $path = $this->migrationsDir . DIRECTORY_SEPARATOR . $filename;
+        $stub = <<<'PHP'
+<?php
+
+declare(strict_types=1);
+
+return new class {
+    public function up(PDO $securityPdo, PDO $systemPdo): void
+    {
+        // Migración inmutable: agrega aquí tus sentencias DDL/DML.
+    }
+};
+
+PHP;
+        file_put_contents($path, $stub);
+        return $path;
+    }
+
+    public function createSeeder(string $nombre): string
+    {
+        $class = preg_replace('/[^a-zA-Z0-9]/', '', ucwords(str_replace(['_', '-'], ' ', trim($nombre))));
+        if ($class === '' || $class === null) {
+            throw new RuntimeException('Debes indicar un nombre válido para el seeder (ej. RepuestoSeeder).');
+        }
+
+        $dir = dirname($this->migrationsDir) . DIRECTORY_SEPARATOR . 'seeders';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+
+        $path = $dir . DIRECTORY_SEPARATOR . "{$class}.php";
+        if (file_exists($path)) {
+            throw new RuntimeException("El seeder '{$class}' ya existe.");
+        }
+
+        $stub = <<<'PHP'
+<?php
+
+declare(strict_types=1);
+
+use App\Traits\IdGeneratorTrait;
+
+return new class {
+    use IdGeneratorTrait;
+
+    public function run(PDO $securityPdo, PDO $systemPdo): int
+    {
+        $insertados = 0;
+        // Implementa aquí la carga de datos y retorna la cantidad insertada.
+        return $insertados;
+    }
+};
+
+PHP;
+        file_put_contents($path, $stub);
+        return $path;
+    }
+
+    public function createFactory(string $nombre): string
+    {
+        $class = preg_replace('/[^a-zA-Z0-9]/', '', ucwords(str_replace(['_', '-'], ' ', trim($nombre))));
+        if ($class === '' || $class === null) {
+            throw new RuntimeException('Debes indicar un nombre válido para el factory (ej. ClienteFactory).');
+        }
+
+        $dir = dirname($this->migrationsDir) . DIRECTORY_SEPARATOR . 'factories';
+        if (!is_dir($dir)) {
+            mkdir($dir, 0775, true);
+        }
+
+        $path = $dir . DIRECTORY_SEPARATOR . "{$class}.php";
+        if (file_exists($path)) {
+            throw new RuntimeException("El factory '{$class}' ya existe.");
+        }
+
+        $stub = <<<'PHP'
+<?php
+
+declare(strict_types=1);
+
+use Faker\Factory as FakerFactory;
+
+return new class {
+    public function definition(int $index = 0, array $overrides = []): array
+    {
+        $faker = FakerFactory::create('es_VE');
+
+        return array_merge([
+            'id' => generarIdNomenclatura('ENT', null, $index),
+            'nombre' => $faker->name(),
+        ], $overrides);
+    }
+};
+
+PHP;
+        file_put_contents($path, $stub);
+        return $path;
+    }
+
+    /**
+     * Ejecuta seeders ('real', 'test', 'all' o clase específica).
+     *
+     * @return array<int, array{seeder:string, registros:int}>
+     */
+    public function seed(string $modo = 'all', ?string $clase = null): array
+    {
+        $this->ensureDatabasesAndHistoryTable();
+        $secPdo = Database::getConnection('security');
+        $sysPdo = Database::getConnection('system');
+        $seedersDir = dirname($this->migrationsDir) . DIRECTORY_SEPARATOR . 'seeders';
+
+        $targets = match (true) {
+            $clase !== null && $clase !== '' => [$clase],
+            $modo === 'real'                 => ['RealDataSeeder'],
+            $modo === 'test'                 => ['TestDataSeeder'],
+            default                          => ['RealDataSeeder', 'TestDataSeeder'],
+        };
+
+        $resultados = [];
+        foreach ($targets as $name) {
+            $name = preg_replace('/[^A-Za-z0-9_]/', '', $name) ?? '';
+            $file = $seedersDir . DIRECTORY_SEPARATOR . "{$name}.php";
+            if (!is_file($file)) {
+                throw new RuntimeException("Seeder no encontrado: {$name}.php");
+            }
+            $seederObj = require $file;
+            if (!is_object($seederObj) || !method_exists($seederObj, 'run')) {
+                throw new RuntimeException("El seeder '{$name}' debe retornar una clase anónima con el método run(PDO \$securityPdo, PDO \$systemPdo).");
+            }
+            $count = (int) $seederObj->run($secPdo, $sysPdo);
+            $resultados[] = ['seeder' => $name, 'registros' => $count];
+        }
+
+        return $resultados;
+    }
 }

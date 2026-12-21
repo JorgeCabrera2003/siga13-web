@@ -7,23 +7,66 @@ declare(strict_types=1);
  * nomenclatura de IDs, expresiones regulares, validación, formato y utilidades de vista.
  */
 
+function resolverTagUsuario(?string $clave = null): string
+{
+    if ($clave !== null && trim($clave) !== '') {
+        $limpia = preg_replace('/[^A-Za-z0-9]/', '', $clave) ?? '';
+        return str_pad(strtoupper(substr($limpia !== '' ? $limpia : 'USR', 0, 4)), 4, '0');
+    }
+
+    if (session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['user'])) {
+        $fuente = (string) ($_SESSION['user']['username'] ?? $_SESSION['user']['id_usuario'] ?? 'USR');
+        $limpia = preg_replace('/[^A-Za-z0-9]/', '', $fuente) ?? '';
+        return str_pad(strtoupper(substr($limpia !== '' ? $limpia : 'USR', 0, 4)), 4, '0');
+    }
+
+    return 'SYS0';
+}
+
+/**
+ * Nomenclatura trazable y anti-adivinanza (<= 33 caracteres, apta para VARCHAR(35)):
+ * PREF-USR4-YYYYMMDDHHMMSS-MS4R4
+ * - PREF: código de entidad (3-4 chars)
+ * - USR4: código del usuario que registra (auto-detectado de sesión o SYS0 en CLI)
+ * - YYYYMMDDHHMMSS: fecha y hora exacta al segundo
+ * - MS4R4: 4 dígitos de milisegundos+contador + 4 hex criptográficos (random_bytes)
+ */
 function generarIdNomenclatura(string $prefijo, ?string $clave = null, int $contador = 0): string
 {
     $prefijo = preg_replace('/[^A-Za-z0-9]/', '', $prefijo) ?? '';
-    $prefijo = strtoupper(substr(trim($prefijo), 0, 5));
+    $prefijo = strtoupper(substr(trim($prefijo), 0, 4));
+    if ($prefijo === '') {
+        $prefijo = 'ENT';
+    }
 
+    $tagUsuario = resolverTagUsuario($clave);
     $msRaw = number_format(microtime(true) * 1000, 0, '', '');
     $milisegundo = ((int) substr($msRaw, -4) + $contador) % 10000;
     $msStr = str_pad((string) $milisegundo, 4, '0', STR_PAD_LEFT);
+    $entropia = strtoupper(bin2hex(random_bytes(2)));
 
-    if ($clave === null || trim($clave) === '') {
-        $clave = substr($msRaw, -5);
-    } else {
-        $clave = preg_replace('/[^A-Za-z0-9]/', '', $clave) ?? '';
-        $clave = strtoupper(substr(trim($clave), 0, 5));
+    return "{$prefijo}-{$tagUsuario}-" . date('YmdHis') . "-{$msStr}{$entropia}";
+}
+
+/**
+ * Extrae metadatos de trazabilidad desde un ID generado con generarIdNomenclatura().
+ *
+ * @return array{prefijo:string, usuario_tag:string, fecha_hora:string, secuencia:string, entropia:string}|null
+ */
+function descomponerIdNomenclatura(string $id): ?array
+{
+    if (!preg_match('/^([A-Z0-9]{2,4})-([A-Z0-9]{4})-(\d{14})-(\d{4})([A-F0-9]{4})$/', $id, $m)) {
+        return null;
     }
 
-    return $prefijo . $clave . date('YmdHis') . $msStr;
+    return [
+        'prefijo'     => $m[1],
+        'usuario_tag' => $m[2],
+        'fecha_hora'  => substr($m[3], 0, 4) . '-' . substr($m[3], 4, 2) . '-' . substr($m[3], 6, 2)
+            . ' ' . substr($m[3], 8, 2) . ':' . substr($m[3], 10, 2) . ':' . substr($m[3], 12, 2),
+        'secuencia'   => $m[4],
+        'entropia'    => $m[5],
+    ];
 }
 
 function resolverPrefijoEntidad(string $entidad): string
