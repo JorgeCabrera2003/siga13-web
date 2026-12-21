@@ -61,7 +61,7 @@
         <div class="s13-login-box">
             <header class="mb-4">
                 <h2 class="s13-login-title mb-1">Bienvenido al Sistema</h2>
-                <p class="text-muted small mb-0">Ingresa tus datos para acceder al taller y tienda.</p>
+                <p class="s13-muted small mb-0">Ingresa tus datos para acceder al taller y tienda.</p>
             </header>
 
             <div id="loginAlert" class="alert d-none" role="alert" aria-live="polite"></div>
@@ -70,7 +70,7 @@
                 <div class="mb-3">
                     <label for="identificador" class="form-label fw-semibold small">Usuario o Correo</label>
                     <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-person-badge"></i></span>
+                        <span class="input-group-text"><i class="bi bi-person-badge"></i></span>
                         <input type="text" class="form-control" id="identificador" name="identificador"
                                placeholder="Ej. gerente o auto2013ca@gmail.com" maxlength="80" required autofocus>
                     </div>
@@ -80,10 +80,10 @@
                 <div class="mb-2">
                     <label for="password" class="form-label fw-semibold small">Contraseña</label>
                     <div class="input-group">
-                        <span class="input-group-text bg-light"><i class="bi bi-shield-lock"></i></span>
+                        <span class="input-group-text"><i class="bi bi-shield-lock"></i></span>
                         <input type="password" class="form-control" id="password" name="password"
                                placeholder="Tu clave de acceso" maxlength="100" required>
-                        <button class="btn btn-outline-secondary" type="button" id="btnTogglePass"
+                        <button class="btn s13-btn-secondary" type="button" id="btnTogglePass"
                                 title="Mostrar u ocultar contraseña" aria-label="Mostrar u ocultar contraseña" aria-pressed="false">
                             <i class="bi bi-eye"></i>
                         </button>
@@ -105,7 +105,7 @@
                 </button>
             </form>
 
-            <footer class="mt-4 pt-3 border-top small text-muted d-flex justify-content-between align-items-center">
+            <footer class="mt-4 pt-3 border-top small s13-muted d-flex justify-content-between align-items-center" style="border-color: var(--s13-border) !important;">
                 <span><i class="bi bi-shield-check me-1 text-success"></i>Acceso seguro</span>
                 <span>Auto 2013 C.A.</span>
             </footer>
@@ -121,13 +121,13 @@
                 'idTitulo' => 'modalAyudaAccesoTitulo',
                 'titulo'   => '¿Problemas para ingresar?',
             ]); ?>
-            <div class="modal-body small text-muted">
+            <div class="modal-body small s13-muted">
                 <p class="mb-2">
-                    <strong class="text-dark"><i class="bi bi-key me-1 text-primary"></i>¿Olvidaste tu contraseña o clave de acceso?</strong><br>
-                    Por seguridad del taller, el restablecimiento de claves lo realiza directamente el <strong>Gerente General</strong> desde el módulo de usuarios.
+                    <strong style="color: var(--s13-ink);"><i class="bi bi-key me-1 text-primary"></i>¿Olvidaste tu contraseña o clave de acceso?</strong><br>
+                    Por seguridad del taller, el restablecimiento de claves lo realiza directamente el <strong style="color: var(--s13-ink);">Gerente General</strong> desde el módulo de usuarios.
                 </p>
                 <p class="mb-0">
-                    <strong class="text-dark"><i class="bi bi-person-plus me-1 text-primary"></i>¿Aún no tienes usuario?</strong><br>
+                    <strong style="color: var(--s13-ink);"><i class="bi bi-person-plus me-1 text-primary"></i>¿Aún no tienes usuario?</strong><br>
                     Solicita tu usuario asignado en administración para acceder según tu rol en el taller.
                 </p>
             </div>

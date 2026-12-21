@@ -1,10 +1,10 @@
 <?php renderBlock('layouts/app_top', ['activePage' => 'Notificacion', 'pageTitle' => 'Centro de Notificaciones']); ?>
 
 <section class="card border-0 shadow-sm" aria-label="Listado de notificaciones">
-    <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
             <h2 class="h6 fw-bold mb-0"><i class="bi bi-bell me-2 text-primary"></i>Tus Avisos y Notificaciones</h2>
-            <small class="text-muted">Tienes <strong id="notifPageUnread"><?= (int) $noLeidas ?></strong> avisos sin leer.</small>
+            <small class="s13-muted">Tienes <strong id="notifPageUnread"><?= (int) $noLeidas ?></strong> avisos sin leer.</small>
         </div>
         <button type="button" id="btnNotifPageMarcarTodas" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-check2-all me-1"></i>Marcar todas como leídas
