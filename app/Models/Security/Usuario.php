@@ -115,7 +115,8 @@ final class Usuario extends Database
     {
         $secPdo = $this->LlamarConexion('security');
         $stmt = $secPdo->prepare(
-            'SELECT u.id_usuario, u.id_trabajador, u.cedula, u.nombre_completo, u.username, u.correo, u.estado, u.ultimo_acceso, u.creado_en, r.nombre_rol
+            'SELECT u.id_usuario, u.id_trabajador, u.cedula, u.nombre_completo, u.username, u.correo, u.estado, u.ultimo_acceso, u.creado_en,
+                    r.nombre_rol, r.descripcion AS rol_descripcion
              FROM usuario u INNER JOIN rol r ON r.id_rol = u.id_rol
              WHERE u.id_usuario = :id LIMIT 1'
         );

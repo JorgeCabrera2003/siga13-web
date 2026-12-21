@@ -51,6 +51,7 @@ $resPerfil = $model->Transaccion(['peticion' => 'obtener_perfil']);
 renderView('auth/perfil', [
     'perfil'     => $resPerfil['data']['usuario'],
     'empleado'   => $resPerfil['data']['empleado'],
+    'permisos'   => $user['permisos'] ?? [],
     'activePage' => 'Perfil',
     'pageTitle'  => 'Mi Perfil de Usuario',
 ]);

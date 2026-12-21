@@ -326,30 +326,60 @@ function getSteps(page, mode) {
     }
 
     if (page === 'Perfil') {
+        const activarTab = (btnSelector) => {
+            const el = document.querySelector(btnSelector);
+            if (el) bootstrap.Tab.getOrCreateInstance(el).show();
+        };
+
+        if (mode === 'empleado') {
+            return [
+                {
+                    element: '#tabPerfilResumen',
+                    popover: { title: 'Resumen y Empleado de Origen', description: 'Todo usuario nace de un empleado del taller. Datos como cédula, usuario y cargo oficial son de solo lectura por seguridad.', side: 'top' },
+                    onHighlightStarted: () => activarTab('#tabBtnResumen'),
+                },
+            ];
+        }
+        if (mode === 'datos') {
+            return [
+                {
+                    element: '#formPerfilDatos',
+                    popover: { title: 'Editar Nombre y Correo', description: 'Aquí actualizas únicamente tu nombre visible y correo. La cédula y el usuario permanecen protegidos.', side: 'top' },
+                    onHighlightStarted: () => activarTab('#tabBtnDatos'),
+                },
+            ];
+        }
+        if (mode === 'rol') {
+            return [
+                {
+                    element: '#tabPerfilRol',
+                    popover: { title: 'Tu Rol y Permisos', description: 'Aquí ves con claridad qué módulos puedes consultar, registrar, editar o enviar a papelera.', side: 'top' },
+                    onHighlightStarted: () => activarTab('#tabBtnRol'),
+                },
+            ];
+        }
         if (mode === 'clave') {
             return [
                 {
                     element: '#pass_actual',
-                    popover: { title: '1. Tu contraseña actual', description: 'Escribe la clave con la que entraste hoy. Puedes usar el botón del ojo para comprobarla.', side: 'left' },
+                    popover: { title: '1. Cambiar contraseña', description: 'Ingresa tu clave actual y la nueva usando el botón del ojo para verificar lo que escribes.', side: 'bottom' },
+                    onHighlightStarted: () => activarTab('#tabBtnSeguridad'),
                 },
                 {
-                    element: '#pass_nueva',
-                    popover: { title: '2. Nueva contraseña', description: 'Escribe la nueva clave (mínimo 4 caracteres) y pulsa Actualizar Contraseña.', side: 'left' },
+                    element: '#tabPerfilApariencia',
+                    popover: { title: '2. Elegir apariencia', description: 'En la pestaña Apariencia eliges Modo Claro, Oscuro o Automático según tu Windows o teléfono.', side: 'top' },
+                    onHighlightStarted: () => activarTab('#tabBtnApariencia'),
                 },
             ];
         }
         return [
             {
-                element: 'section[aria-label="Resumen de usuario"]',
-                popover: { title: 'Tu identidad en SIGA13', description: 'Muestra tu usuario, rol, cédula y fecha de último ingreso.', side: 'right' },
+                element: 'section[aria-label="Portada de perfil"]',
+                popover: { title: 'Tu identidad principal', description: 'Muestra tu nombre, usuario, cargo oficial, cédula y estado de cuenta.', side: 'bottom' },
             },
             {
-                element: 'section[aria-label="Apariencia del sistema"]',
-                popover: { title: 'Modo Claro, Oscuro o Sistema', description: 'Personaliza los colores o deja que SIGA13 siga automáticamente el tema de Windows o tu teléfono.', side: 'top' },
-            },
-            {
-                element: '#formPerfilPassword',
-                popover: { title: 'Seguridad de tu clave', description: 'Aquí puedes actualizar tu contraseña cuando lo necesites.', side: 'left' },
+                element: '#perfilTabs',
+                popover: { title: 'Pestañas especializadas', description: 'Cambia fácilmente entre Resumen y Empleado, Editar Datos, Mi Rol, Seguridad y Apariencia.', side: 'bottom' },
             },
         ];
     }
