@@ -1,6 +1,11 @@
-import { actualizarPerfil, cambiarPassword } from '../Controllers/PerfilController.js';
+import {
+    actualizarPerfil,
+    cambiarPassword,
+    subirFotoPerfil,
+    quitarFotoPerfil,
+} from '../Controllers/PerfilController.js';
 import { validarCampo, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
-import { mostrarToast } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 
 $(() => {
     const $formDatos = $('#formPerfilDatos');
@@ -9,6 +14,16 @@ $(() => {
     const $inpCorreo = $('#perfil_correo');
     const $inpPassActual = $('#pass_actual');
     const $inpPassNueva = $('#pass_nueva');
+
+    // Modal de fotografía de usuario/empleado
+    const $modalFotoEl = $('#modalFotoPerfil');
+    const $formFoto = $('#formFotoPerfil');
+    const $inpFoto = $('#inpFotoArchivo');
+    const $inpObjetivo = $('#inpFotoObjetivo');
+    const $previewBox = $('#fotoPreviewBox');
+    const $btnSubirFoto = $('#btnSubirFoto');
+    const $btnQuitarFoto = $('#btnQuitarFoto');
+    const modalFoto = $modalFotoEl.length ? new bootstrap.Modal($modalFotoEl[0]) : null;
 
     $inpNombre.on('input', () => validarCampo($inpNombre, 'nombre_objeto', true));
     $inpCorreo.on('input', () => validarCampo($inpCorreo, 'correo', true));
@@ -20,6 +35,121 @@ $(() => {
         const isPass = $target.attr('type') === 'password';
         $target.attr('type', isPass ? 'text' : 'password');
         $(this).html(isPass ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>');
+    });
+
+    function aplicarFotoEnDom(urlCompleta, objetivo) {
+        const safeUrl = escapeHtml(urlCompleta);
+        if (objetivo === 'usuario' || objetivo === 'ambos') {
+            $('#perfilAvatarContainer').html(`<img src="${safeUrl}" alt="Foto de perfil">`);
+            $('#s13TopbarAvatar').html(`<img src="${safeUrl}" alt="Foto de usuario">`);
+        }
+        if (objetivo === 'empleado' || objetivo === 'ambos') {
+            const $emp = $('#empleadoFotoContainer');
+            if ($emp.length) {
+                $emp.html(`<img src="${safeUrl}" alt="Registro facial del empleado">`);
+                $emp.siblings().find('.fw-semibold').text('Foto facial cargada');
+            }
+        }
+        $btnQuitarFoto.removeClass('d-none');
+    }
+
+    function limpiarFotoEnDom(objetivo) {
+        if (objetivo === 'usuario' || objetivo === 'ambos') {
+            const iniPerfil = String($('#perfilAvatarContainer').data('iniciales') || 'US');
+            const iniTopbar = String($('#s13TopbarAvatar').data('iniciales') || 'US');
+            $('#perfilAvatarContainer').text(iniPerfil);
+            $('#s13TopbarAvatar').text(iniTopbar);
+        }
+        if (objetivo === 'empleado' || objetivo === 'ambos') {
+            const $emp = $('#empleadoFotoContainer');
+            if ($emp.length) {
+                $emp.html('<i class="bi bi-person-bounding-box fs-3 text-muted"></i>');
+                $emp.siblings().find('.fw-semibold').text('Sin foto registrada aún');
+            }
+        }
+        $previewBox.html('<i class="bi bi-person-bounding-box fs-1 text-muted"></i>');
+    }
+
+    $(document).on('click', '.s13-open-foto-modal', function () {
+        if (!modalFoto) return;
+        const obj = String($(this).data('objetivo') || 'ambos');
+        $formFoto[0].reset();
+        $inpObjetivo.val(obj);
+        const currentImg = obj === 'empleado'
+            ? $('#empleadoFotoContainer img').attr('src')
+            : $('#perfilAvatarContainer img').attr('src');
+        if (currentImg) {
+            $previewBox.html(`<img src="${escapeHtml(currentImg)}" alt="Vista previa">`);
+        } else {
+            $previewBox.html('<i class="bi bi-person-bounding-box fs-1 text-muted"></i>');
+        }
+        modalFoto.show();
+    });
+
+    $inpFoto.on('change', function () {
+        const file = this.files?.[0];
+        if (!file) return;
+
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+            mostrarToast('Solo se permiten imágenes JPG, PNG o WebP.', 'error');
+            $(this).val('');
+            return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+            mostrarToast('La imagen supera el máximo de 2 MB.', 'error');
+            $(this).val('');
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+            $previewBox.html(`<img src="${ev.target?.result}" alt="Vista previa">`);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    $formFoto.on('submit', async (e) => {
+        e.preventDefault();
+        const file = $inpFoto[0]?.files?.[0];
+        if (!file) {
+            mostrarToast('Selecciona primero una foto para subir.', 'warning');
+            return;
+        }
+
+        const fd = new FormData();
+        fd.append('peticion', 'subir_foto');
+        fd.append('foto', file);
+        fd.append('objetivo', String($inpObjetivo.val() || 'ambos'));
+
+        $btnSubirFoto.prop('disabled', true).find('.s13-btn-spinner').removeClass('d-none');
+        try {
+            const res = await subirFotoPerfil(fd);
+            mostrarToast(res.mensaje || (res.ok ? 'Foto actualizada.' : 'No se pudo subir la foto.'), res.ok ? 'success' : 'error');
+            if (res.ok && res.data?.foto_url_completa) {
+                aplicarFotoEnDom(res.data.foto_url_completa, res.data.objetivo || 'ambos');
+                modalFoto?.hide();
+            }
+        } finally {
+            $btnSubirFoto.prop('disabled', false).find('.s13-btn-spinner').addClass('d-none');
+        }
+    });
+
+    $btnQuitarFoto.on('click', async () => {
+        const obj = String($inpObjetivo.val() || 'ambos');
+        const ok = await confirmarAccion(
+            '¿Quitar fotografía?',
+            'Se mostrará el avatar con tus iniciales hasta que subas una nueva foto.',
+            'Sí, quitar',
+            'warning'
+        );
+        if (!ok) return;
+
+        const res = await quitarFotoPerfil(obj);
+        mostrarToast(res.mensaje || (res.ok ? 'Foto quitada.' : 'No se pudo quitar.'), res.ok ? 'success' : 'error');
+        if (res.ok) {
+            limpiarFotoEnDom(obj);
+            modalFoto?.hide();
+        }
     });
 
     $formDatos.on('submit', async (e) => {

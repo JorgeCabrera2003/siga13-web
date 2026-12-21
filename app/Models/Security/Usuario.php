@@ -21,6 +21,8 @@ final class Usuario extends Database
     private string $password = '';
     private string $passwordActual = '';
     private string $passwordNueva = '';
+    private string $idImagen = '';
+    private string $objetivoFoto = 'ambos';
     private string $tokenHash = '';
 
     public function setIdUsuario(string $val): void { $this->idUsuario = $this->validarPatron($val, 'id', 'Usuario'); }
@@ -30,6 +32,11 @@ final class Usuario extends Database
     public function setPassword(string $val): void { $this->password = $this->validarPatron($val, 'password', 'Contraseña'); }
     public function setPasswordActual(string $val): void { $this->passwordActual = $this->validarPatron($val, 'password', 'Contraseña actual'); }
     public function setPasswordNueva(string $val): void { $this->passwordNueva = $this->validarPatron($val, 'password', 'Nueva contraseña'); }
+    public function setIdImagen(string $val): void { $this->idImagen = $this->validarPatron($val, 'id', 'Imagen'); }
+    public function setObjetivoFoto(string $val): void
+    {
+        $this->objetivoFoto = in_array($val, ['ambos', 'usuario', 'empleado'], true) ? $val : 'ambos';
+    }
     public function setTokenHash(string $val): void { $this->tokenHash = trim($val); }
 
     public function Transaccion(array $peticion): array
@@ -40,6 +47,8 @@ final class Usuario extends Database
             'obtener_perfil'   => $this->obtenerPerfil(),
             'actualizar_perfil'=> $this->actualizarPerfil(),
             'cambiar_password' => $this->cambiarPassword(),
+            'actualizar_foto'  => $this->actualizarFoto(),
+            'quitar_foto'      => $this->quitarFoto(),
             default            => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
         };
     }
@@ -48,8 +57,11 @@ final class Usuario extends Database
     {
         $pdo = $this->LlamarConexion('security');
         $stmt = $pdo->prepare(
-            'SELECT u.id_usuario, u.id_rol, u.cedula, u.nombre_completo, u.username, u.correo, u.password_hash, u.estado, r.nombre_rol
-             FROM usuario u INNER JOIN rol r ON r.id_rol = u.id_rol
+            'SELECT u.id_usuario, u.id_rol, u.id_trabajador, u.id_imagen, u.cedula, u.nombre_completo, u.username, u.correo, u.password_hash, u.estado,
+                    r.nombre_rol, i.url_acceso AS foto_url
+             FROM usuario u
+             INNER JOIN rol r ON r.id_rol = u.id_rol
+             LEFT JOIN imagen i ON i.id_imagen = u.id_imagen
              WHERE (u.username = :id1 OR u.correo = :id2) LIMIT 1'
         );
         $stmt->execute([':id1' => $this->identificador, ':id2' => $this->identificador]);
@@ -115,9 +127,11 @@ final class Usuario extends Database
     {
         $secPdo = $this->LlamarConexion('security');
         $stmt = $secPdo->prepare(
-            'SELECT u.id_usuario, u.id_trabajador, u.cedula, u.nombre_completo, u.username, u.correo, u.estado, u.ultimo_acceso, u.creado_en,
-                    r.nombre_rol, r.descripcion AS rol_descripcion
-             FROM usuario u INNER JOIN rol r ON r.id_rol = u.id_rol
+            'SELECT u.id_usuario, u.id_trabajador, u.id_imagen, u.cedula, u.nombre_completo, u.username, u.correo, u.estado, u.ultimo_acceso, u.creado_en,
+                    r.nombre_rol, r.descripcion AS rol_descripcion, i.url_acceso AS foto_url
+             FROM usuario u
+             INNER JOIN rol r ON r.id_rol = u.id_rol
+             LEFT JOIN imagen i ON i.id_imagen = u.id_imagen
              WHERE u.id_usuario = :id LIMIT 1'
         );
         $stmt->execute([':id' => $this->idUsuario]);
@@ -129,10 +143,14 @@ final class Usuario extends Database
 
         $empleado = null;
         if (!empty($perfil['id_trabajador'])) {
+            $secDb = self::getSecurityDbName();
             $sysPdo = $this->LlamarConexion('system');
             $tStmt = $sysPdo->prepare(
-                'SELECT id_trabajador, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago
-                 FROM trabajador WHERE id_trabajador = :id LIMIT 1'
+                "SELECT t.id_trabajador, t.id_imagen, t.cedula, t.nombre_completo, t.rol_oficial, t.especialidad_principal, t.tipo_pago,
+                        ti.url_acceso AS foto_url
+                 FROM trabajador t
+                 LEFT JOIN `{$secDb}`.`imagen` ti ON ti.id_imagen = t.id_imagen
+                 WHERE t.id_trabajador = :id LIMIT 1"
             );
             $tStmt->execute([':id' => $perfil['id_trabajador']]);
             $empleado = $tStmt->fetch() ?: null;
@@ -180,5 +198,64 @@ final class Usuario extends Database
 
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Tu contraseña se cambió correctamente.'];
+    }
+
+    private function actualizarFoto(): array
+    {
+        $secPdo = $this->LlamarConexion('security');
+        $userRow = $this->assertRecordExists($secPdo, 'usuario', 'id_usuario', $this->idUsuario, 'Usuario');
+        $imgRow = $this->assertRecordExists($secPdo, 'imagen', 'id_imagen', $this->idImagen, 'Imagen');
+
+        if (in_array($this->objetivoFoto, ['usuario', 'ambos'], true)) {
+            $secPdo->prepare('UPDATE usuario SET id_imagen = :img WHERE id_usuario = :id')
+                ->execute([':img' => $this->idImagen, ':id' => $this->idUsuario]);
+        }
+
+        if (in_array($this->objetivoFoto, ['empleado', 'ambos'], true) && !empty($userRow['id_trabajador'])) {
+            $sysPdo = $this->LlamarConexion('system');
+            $sysPdo->prepare('UPDATE trabajador SET id_imagen = :img WHERE id_trabajador = :trab')
+                ->execute([':img' => $this->idImagen, ':trab' => $userRow['id_trabajador']]);
+        }
+
+        $this->DestruirConexion();
+        return [
+            'ok'        => true,
+            'resultado' => 200,
+            'mensaje'   => match ($this->objetivoFoto) {
+                'usuario'  => 'Foto de perfil de usuario actualizada.',
+                'empleado' => 'Foto de la ficha de empleado actualizada.',
+                default    => 'Foto de usuario y ficha de empleado actualizada.',
+            },
+            'data' => [
+                'id_imagen' => $this->idImagen,
+                'foto_url'  => $imgRow['url_acceso'],
+                'objetivo'  => $this->objetivoFoto,
+            ],
+        ];
+    }
+
+    private function quitarFoto(): array
+    {
+        $secPdo = $this->LlamarConexion('security');
+        $userRow = $this->assertRecordExists($secPdo, 'usuario', 'id_usuario', $this->idUsuario, 'Usuario');
+
+        if (in_array($this->objetivoFoto, ['usuario', 'ambos'], true)) {
+            $secPdo->prepare('UPDATE usuario SET id_imagen = NULL WHERE id_usuario = :id')
+                ->execute([':id' => $this->idUsuario]);
+        }
+
+        if (in_array($this->objetivoFoto, ['empleado', 'ambos'], true) && !empty($userRow['id_trabajador'])) {
+            $sysPdo = $this->LlamarConexion('system');
+            $sysPdo->prepare('UPDATE trabajador SET id_imagen = NULL WHERE id_trabajador = :trab')
+                ->execute([':trab' => $userRow['id_trabajador']]);
+        }
+
+        $this->DestruirConexion();
+        return [
+            'ok'        => true,
+            'resultado' => 200,
+            'mensaje'   => 'Foto eliminada del perfil.',
+            'data'      => ['objetivo' => $this->objetivoFoto],
+        ];
     }
 }

@@ -117,10 +117,10 @@ return [
                 ],
                 [
                     'id'            => 'datos',
-                    'titulo'        => 'Editar nombre y correo',
-                    'icono'         => 'bi-pencil-square',
+                    'titulo'        => 'Editar foto, nombre y correo',
+                    'icono'         => 'bi-camera',
                     'tono'          => 'success',
-                    'descripcion'   => 'Abre la pestaña de edición para actualizar tu nombre visible y correo electrónico.',
+                    'descripcion'   => 'Pulsa el ícono de cámara en tu avatar para subir tu foto de perfil/empleado, o edita tu nombre y correo.',
                     'tour_page'     => 'Perfil',
                     'tour_mode'     => 'datos',
                     'es_simulacion' => false,

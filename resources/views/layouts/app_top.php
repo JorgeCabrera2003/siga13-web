@@ -8,6 +8,7 @@ $nombreUsuario = (string) ($user['nombre_completo'] ?? 'Usuario');
 $username = (string) ($user['username'] ?? 'usuario');
 $nombreRol = (string) ($user['nombre_rol'] ?? 'Personal');
 $iniciales = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $username) ?: 'US', 0, 2));
+$fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['foto_url'], '/')) : '';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -124,7 +125,13 @@ $iniciales = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $username) ?: 'US
                 <div class="dropdown" id="s13UserMenuWrap">
                     <button type="button" id="s13UserDropdownBtn" class="btn btn-sm s13-topbar-btn dropdown-toggle"
                             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                        <span class="s13-avatar-badge"><?= e($iniciales) ?></span>
+                        <span class="s13-avatar-badge" id="s13TopbarAvatar" data-iniciales="<?= e($iniciales) ?>">
+                            <?php if ($fotoTopbarUrl !== ''): ?>
+                                <img src="<?= e($fotoTopbarUrl) ?>" alt="Foto de <?= e($username) ?>">
+                            <?php else: ?>
+                                <?= e($iniciales) ?>
+                            <?php endif; ?>
+                        </span>
                         <span class="text-truncate" style="max-width: 110px;"><?= e($username) ?></span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end shadow-sm s13-user-dropdown p-3" aria-labelledby="s13UserDropdownBtn">

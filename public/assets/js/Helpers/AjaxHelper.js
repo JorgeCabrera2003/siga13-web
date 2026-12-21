@@ -30,3 +30,28 @@ export function postForm(page, dataObj = {}) {
         });
     });
 }
+
+export function postMultipart(page, formData) {
+    return new Promise((resolve) => {
+        $.ajax({
+            url: `${window.BASE_URL}?page=${encodeURIComponent(page)}`,
+            type: 'POST',
+            dataType: 'json',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: (json) => resolve(json || { ok: true }),
+            error: (xhr) => {
+                const json = xhr.responseJSON || {
+                    ok: false,
+                    mensaje: 'No se pudo subir el archivo. Verifica el formato y tamaño.',
+                };
+                if (json.ok !== false) {
+                    json.ok = false;
+                }
+                resolve(json);
+            },
+        });
+    });
+}

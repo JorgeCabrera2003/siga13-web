@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Security\Imagen;
 use App\Models\Security\Usuario;
 
 verificarSesion();
@@ -34,6 +35,40 @@ if (isPostRequest()) {
             $res = $model->Transaccion(['peticion' => 'cambiar_password']);
             if (!empty($res['ok'])) {
                 registrarBitacora('SEGU', 'MODIFICAR', 'usuario', $idUsuario, ['accion' => 'cambio_clave']);
+            }
+            jsonResponse($res, (int) ($res['resultado'] ?? 200));
+        }
+
+        if ($peticion === 'subir_foto') {
+            $objetivo = inputPost('objetivo', 'ambos');
+            $imgModel = new Imagen();
+            $imgModel->setArchivo($_FILES['foto'] ?? []);
+            $imgModel->setCarpeta('perfiles');
+            $imgRes = $imgModel->Transaccion(['peticion' => 'registrar_subida']);
+
+            $model->setIdImagen((string) $imgRes['data']['id_imagen']);
+            $model->setObjetivoFoto($objetivo);
+            $res = $model->Transaccion(['peticion' => 'actualizar_foto']);
+
+            if (!empty($res['ok'])) {
+                if (in_array($objetivo, ['usuario', 'ambos'], true)) {
+                    $_SESSION['user']['foto_url'] = $imgRes['data']['url_acceso'];
+                }
+                $res['data']['foto_url_completa'] = BASE_URL . ltrim((string) $imgRes['data']['url_acceso'], '/');
+                registrarBitacora('SEGU', 'MODIFICAR', 'usuario_imagen', $idUsuario, $res['data']);
+            }
+            jsonResponse($res, (int) ($res['resultado'] ?? 200));
+        }
+
+        if ($peticion === 'quitar_foto') {
+            $objetivo = inputPost('objetivo', 'ambos');
+            $model->setObjetivoFoto($objetivo);
+            $res = $model->Transaccion(['peticion' => 'quitar_foto']);
+            if (!empty($res['ok'])) {
+                if (in_array($objetivo, ['usuario', 'ambos'], true)) {
+                    $_SESSION['user']['foto_url'] = null;
+                }
+                registrarBitacora('SEGU', 'MODIFICAR', 'usuario_imagen', $idUsuario, ['accion' => 'quitar_foto', 'objetivo' => $objetivo]);
             }
             jsonResponse($res, (int) ($res['resultado'] ?? 200));
         }

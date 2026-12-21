@@ -42,7 +42,12 @@ diagrams/
 __pycache__/
 *.py[cod]
 
-# Logs, cachés, cobertura y archivos del sistema operativo
+# Logs, cachés, cargas locales y archivos del sistema operativo
+/public/uploads/*
+!/public/uploads/.gitkeep
+!/public/uploads/perfiles/
+/public/uploads/perfiles/*
+!/public/uploads/perfiles/.gitkeep
 *.log
 *.tmp
 *.cache

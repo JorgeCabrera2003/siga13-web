@@ -2,6 +2,8 @@
 renderBlock('layouts/app_top', ['activePage' => 'Perfil', 'pageTitle' => 'Mi Perfil de Usuario']);
 
 $iniciales = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string) ($perfil['username'] ?? 'US')) ?: 'US', 0, 2));
+$fotoUsuarioUrl = !empty($perfil['foto_url']) ? (BASE_URL . ltrim((string) $perfil['foto_url'], '/')) : '';
+$fotoEmpleadoUrl = !empty($empleado['foto_url']) ? (BASE_URL . ltrim((string) $empleado['foto_url'], '/')) : '';
 $esActivo = (int) ($perfil['estado'] ?? 1) === 1;
 $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
     'gerencia'     => 'Gerencia',
@@ -17,7 +19,19 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
     <div class="card-body pt-0">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
             <div class="d-flex flex-wrap align-items-end gap-3">
-                <div class="s13-profile-avatar"><?= e($iniciales) ?></div>
+                <div class="s13-profile-avatar-wrap">
+                    <div class="s13-profile-avatar" id="perfilAvatarContainer" data-iniciales="<?= e($iniciales) ?>">
+                        <?php if ($fotoUsuarioUrl !== ''): ?>
+                            <img src="<?= e($fotoUsuarioUrl) ?>" alt="Foto de perfil">
+                        <?php else: ?>
+                            <?= e($iniciales) ?>
+                        <?php endif; ?>
+                    </div>
+                    <button type="button" class="s13-avatar-cam-btn s13-open-foto-modal" data-objetivo="ambos"
+                            title="Cambiar foto de perfil" aria-label="Cambiar foto de perfil">
+                        <i class="bi bi-camera-fill"></i>
+                    </button>
+                </div>
                 <div class="pt-2">
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <h2 class="h4 fw-bold mb-0" id="perfilHeroNombre"><?= e($perfil['nombre_completo'] ?? '') ?></h2>
@@ -105,6 +119,24 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
                         <?php if (empty($empleado)): ?>
                             <div class="text-muted small">No se encontró ficha de empleado vinculada.</div>
                         <?php else: ?>
+                            <div class="s13-locked-field d-flex flex-wrap align-items-center justify-content-between gap-3">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="s13-employee-photo" id="empleadoFotoContainer">
+                                        <?php if ($fotoEmpleadoUrl !== ''): ?>
+                                            <img src="<?= e($fotoEmpleadoUrl) ?>" alt="Registro facial del empleado">
+                                        <?php else: ?>
+                                            <i class="bi bi-person-bounding-box fs-3 text-muted"></i>
+                                        <?php endif; ?>
+                                    </div>
+                                    <div>
+                                        <div class="small text-muted">Registro fotográfico del empleado</div>
+                                        <div class="fw-semibold small"><?= $fotoEmpleadoUrl !== '' ? 'Foto facial cargada' : 'Sin foto registrada aún' ?></div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm s13-btn-secondary s13-open-foto-modal" data-objetivo="empleado">
+                                    <i class="bi bi-camera"></i><span>Foto de empleado</span>
+                                </button>
+                            </div>
                             <div class="s13-locked-field">
                                 <div class="small text-muted">Nombre en ficha de taller</div>
                                 <div class="fw-semibold"><?= e($empleado['nombre_completo']) ?></div>
@@ -292,6 +324,56 @@ $esquemaPago = match ($empleado['tipo_pago'] ?? '') {
             </div>
         </div>
     </section>
+</div>
+
+<!-- Modal para subir o cambiar foto de Usuario / Empleado -->
+<div class="modal fade" id="modalFotoPerfil" tabindex="-1" aria-labelledby="modalFotoPerfilTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 480px;">
+        <form id="formFotoPerfil" class="modal-content" enctype="multipart/form-data" novalidate>
+            <?php renderBlock('partials/modal_header', [
+                'idTitulo' => 'modalFotoPerfilTitulo',
+                'titulo'   => 'Actualizar Foto de Perfil',
+            ]); ?>
+            <div class="modal-body text-center">
+                <div class="s13-photo-preview mb-3 mx-auto" id="fotoPreviewBox">
+                    <?php if ($fotoUsuarioUrl !== ''): ?>
+                        <img src="<?= e($fotoUsuarioUrl) ?>" alt="Vista previa">
+                    <?php else: ?>
+                        <i class="bi bi-person-bounding-box fs-1 text-muted"></i>
+                    <?php endif; ?>
+                </div>
+
+                <div class="text-start mb-3">
+                    <label for="inpFotoArchivo" class="form-label fw-semibold small">Seleccionar fotografía *</label>
+                    <input type="file" class="form-control" id="inpFotoArchivo" name="foto" accept="image/jpeg,image/png,image/webp" required>
+                    <div class="form-text">Formatos JPG, PNG o WebP (máximo 2 MB). Sirve como registro visual en el sistema.</div>
+                </div>
+
+                <div class="text-start">
+                    <label for="inpFotoObjetivo" class="form-label fw-semibold small">¿Dónde guardar esta foto?</label>
+                    <select class="form-select" id="inpFotoObjetivo" name="objetivo">
+                        <option value="ambos">Usuario y Ficha de Empleado (Recomendado)</option>
+                        <option value="usuario">Solo en mi cuenta de usuario</option>
+                        <option value="empleado">Solo en mi ficha de empleado</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between gap-2">
+                <button type="button" id="btnQuitarFoto" class="btn btn-sm btn-outline-danger <?= ($fotoUsuarioUrl === '' && $fotoEmpleadoUrl === '') ? 'd-none' : '' ?>">
+                    <i class="bi bi-trash3 me-1"></i>Quitar foto
+                </button>
+                <div class="d-flex gap-2 ms-auto">
+                    <button type="button" class="btn s13-btn-secondary" data-bs-dismiss="modal">
+                        <i class="bi bi-x-lg"></i><span>Cancelar</span>
+                    </button>
+                    <button type="submit" id="btnSubirFoto" class="btn s13-btn-primary">
+                        <i class="bi bi-upload"></i><span class="s13-btn-label">Subir Foto</span>
+                        <span class="spinner-border spinner-border-sm d-none s13-btn-spinner" role="status" aria-hidden="true"></span>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
 </div>
 
 <script type="module" src="<?= assetUrl('js/Handlers/PerfilHandler.js') ?>"></script>
