@@ -48,7 +48,10 @@ if (isPostRequest()) {
             $objetivo = inputPost('objetivo', 'ambos');
             $imgModel = new Imagen();
             $imgModel->setArchivo($_FILES['foto'] ?? []);
-            $imgModel->setCarpeta('perfiles');
+            $imgModel->setCategoriaMedia($objetivo === 'empleado' ? 'empleado' : 'usuario', true);
+            $imgModel->setTitulo(
+                ($objetivo === 'empleado' ? 'Foto de Ficha — ' : 'Foto de Perfil — ') . ($user['nombre_completo'] ?? 'Personal')
+            );
             $imgRes = $imgModel->Transaccion(['peticion' => 'registrar_subida']);
 
             $model->setIdImagen((string) $imgRes['data']['id_imagen']);

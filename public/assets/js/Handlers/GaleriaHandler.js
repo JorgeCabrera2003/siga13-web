@@ -73,6 +73,7 @@ $(() => {
         const full = r.url_completa || thumb;
         const peso = formatearPeso(r.peso_bytes);
 
+        const esBloqueada = Boolean(r.bloqueada);
         const accionesHtml = !canWrite ? '' : (esPapelera ? `
             <button type="button" class="btn btn-sm s13-btn-secondary flex-fill js-gal-restaurar" data-id="${escapeHtml(r.id_imagen)}" title="Restaurar foto">
                 <i class="bi bi-arrow-counterclockwise"></i><span>Restaurar</span>
@@ -84,10 +85,20 @@ $(() => {
             <button type="button" class="btn btn-sm s13-btn-secondary flex-fill js-gal-editar" data-id="${escapeHtml(r.id_imagen)}" title="Editar datos o girar foto">
                 <i class="bi bi-pencil-square"></i><span>Editar</span>
             </button>
+            ${esBloqueada ? `
+            <button type="button" class="btn btn-sm s13-btn-secondary" disabled title="${escapeHtml(r.motivo_bloqueo || 'Imagen protegida por el sistema')}" aria-label="Imagen protegida">
+                <i class="bi bi-lock-fill text-warning"></i>
+            </button>
+            ` : `
             <button type="button" class="btn btn-sm btn-outline-danger js-gal-eliminar" data-id="${escapeHtml(r.id_imagen)}" title="Mover a papelera" aria-label="Mover a papelera">
                 <i class="bi bi-trash3"></i>
             </button>
+            `}
         `);
+
+        const badgeLock = esBloqueada
+            ? `<span class="s13-gallery-badge" style="left:auto;right:0.55rem;background:rgba(180,83,9,0.9);" title="${escapeHtml(r.motivo_bloqueo || 'Protegida')}"><i class="bi bi-lock-fill me-1"></i>Protegida</span>`
+            : '';
 
         return `
         <div class="col-12 col-sm-6 col-md-4 col-xl-3 js-gal-item" data-id="${escapeHtml(r.id_imagen)}">
@@ -99,6 +110,7 @@ $(() => {
                          alt="${escapeHtml(r.titulo || 'Foto de galería')}"
                          loading="lazy">
                     <span class="s13-gallery-badge">${escapeHtml(catTxt)}</span>
+                    ${badgeLock}
                 </button>
                 <div class="p-3 d-flex flex-column flex-grow-1">
                     <h3 class="h6 fw-bold mb-1 text-truncate" title="${escapeHtml(r.titulo || '')}">${escapeHtml(r.titulo || 'Foto sin título')}</h3>

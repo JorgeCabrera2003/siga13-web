@@ -135,10 +135,13 @@ final class Imagen extends Database
             default    => 'WHERE eliminado_en IS NULL',
         };
 
+        $sysDb = preg_replace('/[^a-zA-Z0-9_]/', '', self::env('DB_NAME_SYSTEM', 'siga13_sistema')) ?: 'siga13_sistema';
         $rows = $pdo->query(
-            "SELECT id_imagen, titulo, categoria_media, descripcion, proveedor_almacenamiento, url_acceso, mime_type, peso_bytes, fecha_subida, eliminado_en, eliminado_por
-             FROM imagen {$where}
-             ORDER BY fecha_subida DESC"
+            "SELECT i.id_imagen, i.titulo, i.categoria_media, i.descripcion, i.proveedor_almacenamiento, i.url_acceso, i.mime_type, i.peso_bytes, i.fecha_subida, i.eliminado_en, i.eliminado_por,
+                    EXISTS(SELECT 1 FROM usuario u WHERE u.id_imagen = i.id_imagen) AS en_uso_usuario,
+                    EXISTS(SELECT 1 FROM `{$sysDb}`.`trabajador` t WHERE t.id_imagen = i.id_imagen) AS en_uso_empleado
+             FROM imagen i {$where}
+             ORDER BY i.fecha_subida DESC"
         )->fetchAll();
 
         foreach ($rows as &$r) {
@@ -383,6 +386,10 @@ final class Imagen extends Database
     {
         $pdo = $this->LlamarConexion('security');
         $row = $this->buscarRegistro($pdo, $this->idImagen, true);
+        if ($motivo = $this->obtenerMotivoBloqueo($pdo, $row)) {
+            $this->DestruirConexion();
+            throw new InvalidArgumentException("No puedes enviar esta imagen a la papelera: {$motivo}.");
+        }
         $usuario = $_SESSION['user']['username'] ?? 'sistema';
 
         $pdo->prepare('UPDATE imagen SET eliminado_en = NOW(), eliminado_por = :u WHERE id_imagen = :id')
@@ -425,6 +432,10 @@ final class Imagen extends Database
     {
         $pdo = $this->LlamarConexion('security');
         $row = $this->buscarRegistro($pdo, $this->idImagen, false);
+        if ($motivo = $this->obtenerMotivoBloqueo($pdo, $row)) {
+            $this->DestruirConexion();
+            throw new InvalidArgumentException("No se puede borrar esta imagen: {$motivo}.");
+        }
         $absPath = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, (string) $row['url_acceso']);
 
         try {
@@ -443,8 +454,14 @@ final class Imagen extends Database
 
     private function buscarRegistro(PDO $pdo, string $id, bool $soloActivas): array
     {
-        $cond = $soloActivas ? 'AND eliminado_en IS NULL' : '';
-        $stmt = $pdo->prepare("SELECT * FROM imagen WHERE id_imagen = :id {$cond} LIMIT 1");
+        $sysDb = preg_replace('/[^a-zA-Z0-9_]/', '', self::env('DB_NAME_SYSTEM', 'siga13_sistema')) ?: 'siga13_sistema';
+        $cond = $soloActivas ? 'AND i.eliminado_en IS NULL' : '';
+        $stmt = $pdo->prepare(
+            "SELECT i.*,
+                    EXISTS(SELECT 1 FROM usuario u WHERE u.id_imagen = i.id_imagen) AS en_uso_usuario,
+                    EXISTS(SELECT 1 FROM `{$sysDb}`.`trabajador` t WHERE t.id_imagen = i.id_imagen) AS en_uso_empleado
+             FROM imagen i WHERE i.id_imagen = :id {$cond} LIMIT 1"
+        );
         $stmt->execute([':id' => $id]);
         $row = $stmt->fetch();
         if (!$row) {
@@ -453,12 +470,37 @@ final class Imagen extends Database
         return $row;
     }
 
+    private function obtenerMotivoBloqueo(PDO $pdo, array $row): ?string
+    {
+        if (!empty($row['en_uso_usuario'])) {
+            return 'está asignada como foto de perfil de un usuario';
+        }
+        if (!empty($row['en_uso_empleado'])) {
+            return 'está asignada en la ficha de un empleado';
+        }
+        if (($row['categoria_media'] ?? '') === 'branding') {
+            return 'es una imagen oficial de marca protegida por el sistema';
+        }
+        return null;
+    }
+
     private function enriquecerUrls(array $row): array
     {
         $rel = ltrim((string) ($row['url_acceso'] ?? ''), '/');
         $ver = '?v=' . strtotime((string) ($row['fecha_subida'] ?? 'now')) . '_' . (int) ($row['peso_bytes'] ?? 0);
         $directUrl = BASE_URL . $rel . $ver;
         $row['url_completa'] = $directUrl;
+
+        $motivo = null;
+        if (!empty($row['en_uso_usuario'])) {
+            $motivo = 'En uso en perfil de usuario';
+        } elseif (!empty($row['en_uso_empleado'])) {
+            $motivo = 'En uso en ficha de empleado';
+        } elseif (($row['categoria_media'] ?? '') === 'branding') {
+            $motivo = 'Imagen oficial del sistema';
+        }
+        $row['bloqueada'] = $motivo !== null;
+        $row['motivo_bloqueo'] = $motivo ?? '';
 
         // URLs vía microservicio Docker siga13-media (imgproxy) para web, móvil e IA
         $mediaPort = self::env('MEDIA_EXTERNAL_PORT', '8082');
