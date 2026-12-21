@@ -6,7 +6,7 @@ import {
     eliminarCategoria,
 } from '../Controllers/CategoriaRepuestoController.js';
 import { validarCampo, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
-import { mostrarToast, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable } from '../Helpers/DataTableHelper.js';
 
 $(() => {
@@ -96,7 +96,13 @@ $(() => {
     $tbody.on('click', '.btn-eliminar', async function () {
         const id = $(this).data('id');
         const nombre = $(this).data('nombre');
-        if (!confirm(`¿Seguro que deseas eliminar el grupo "${nombre}"?`)) return;
+        const confirmado = await confirmarAccion(
+            `¿Eliminar el grupo "${nombre}"?`,
+            'Esta acción quitará el grupo de la lista si no tiene repuestos asociados.',
+            'Sí, eliminar',
+            'warning'
+        );
+        if (!confirmado) return;
 
         const res = await eliminarCategoria(id);
         mostrarToast(res.mensaje || (res.ok ? 'Grupo eliminado.' : 'No se pudo eliminar.'), res.ok ? 'success' : 'error');

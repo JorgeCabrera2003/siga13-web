@@ -143,6 +143,7 @@
 <script>window.BASE_URL = <?= json_encode(BASE_URL, JSON_UNESCAPED_SLASHES) ?>;</script>
 <script src="<?= assetUrl('vendor/jquery/jquery.min.js') ?>"></script>
 <script src="<?= assetUrl('vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
+<script src="<?= assetUrl('vendor/sweetalert2/sweetalert2.all.min.js') ?>"></script>
 <script type="module" src="<?= assetUrl('js/Handlers/LoginHandler.js') ?>"></script>
 </body>
 </html>

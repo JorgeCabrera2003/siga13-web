@@ -29,7 +29,7 @@
 
         <?php if (!empty($empleado)): ?>
         <section class="card border-0 shadow-sm mb-4" aria-label="Ficha de empleado">
-            <div class="card-header bg-white fw-bold">
+            <div class="card-header fw-bold">
                 <i class="bi bi-person-vcard me-2 text-primary"></i>Ficha de Empleado Vinculada
             </div>
             <div class="card-body small">
@@ -50,7 +50,7 @@
         <?php endif; ?>
 
         <section class="card border-0 shadow-sm" aria-label="Apariencia del sistema">
-            <div class="card-header bg-white fw-bold">
+            <div class="card-header fw-bold">
                 <i class="bi bi-palette me-2 text-warning"></i>Apariencia del Sistema
             </div>
             <div class="card-body">
@@ -73,7 +73,7 @@
     <!-- Columna Derecha: Edición de Datos y Cambio de Contraseña -->
     <div class="col-12 col-lg-7">
         <section class="card border-0 shadow-sm mb-4" aria-label="Actualizar mis datos">
-            <div class="card-header bg-white fw-bold">
+            <div class="card-header fw-bold">
                 <i class="bi bi-pencil-square me-2 text-primary"></i>Actualizar Mis Datos
             </div>
             <div class="card-body">
@@ -98,7 +98,7 @@
         </section>
 
         <section class="card border-0 shadow-sm" aria-label="Cambiar contraseña">
-            <div class="card-header bg-white fw-bold">
+            <div class="card-header fw-bold">
                 <i class="bi bi-shield-lock me-2 text-danger"></i>Cambiar Contraseña
             </div>
             <div class="card-body">

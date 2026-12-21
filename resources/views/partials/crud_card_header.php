@@ -4,7 +4,7 @@
  * Parámetros: titulo, subtitulo, filtroId, filtroPlaceholder, puedeCrear, btnNuevoId, btnNuevoTexto
  */
 ?>
-<div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+<div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
     <div>
         <h2 class="h6 fw-bold mb-0"><?= e($titulo ?? '') ?></h2>
         <?php if (!empty($subtitulo)): ?>

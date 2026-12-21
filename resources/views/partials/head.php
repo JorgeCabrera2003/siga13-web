@@ -29,5 +29,6 @@
     <link rel="stylesheet" href="<?= assetUrl('vendor/datatables/dataTables.bootstrap5.min.css') ?>">
     <link rel="stylesheet" href="<?= assetUrl('vendor/driverjs/driver.css') ?>">
     <link rel="stylesheet" href="<?= assetUrl('vendor/animate/animate.min.css') ?>">
+    <link rel="stylesheet" href="<?= assetUrl('vendor/sweetalert2/sweetalert2.min.css') ?>">
     <link rel="stylesheet" href="<?= assetUrl('css/siga13.css') ?>">
 </head>

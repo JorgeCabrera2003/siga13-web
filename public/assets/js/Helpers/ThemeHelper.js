@@ -20,9 +20,7 @@ export function applyTheme(pref = 'auto', save = true) {
 
     $('.s13-theme-btn').each(function () {
         const isActive = $(this).data('themeValue') === normalized;
-        $(this)
-            .toggleClass('active btn-primary text-white', isActive)
-            .toggleClass('btn-outline-secondary', !isActive);
+        $(this).toggleClass('active', isActive).attr('aria-pressed', isActive ? 'true' : 'false');
     });
 }
 

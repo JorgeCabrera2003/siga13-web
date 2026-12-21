@@ -16,6 +16,7 @@ window.CURRENT_PAGE = <?= json_encode($activePage ?? 'Dashboard') ?>;
 <script src="<?= assetUrl('vendor/datatables/dataTables.min.js') ?>"></script>
 <script src="<?= assetUrl('vendor/datatables/dataTables.bootstrap5.min.js') ?>"></script>
 <script src="<?= assetUrl('vendor/driverjs/driver.js.iife.js') ?>"></script>
+<script src="<?= assetUrl('vendor/sweetalert2/sweetalert2.all.min.js') ?>"></script>
 <script type="module" src="<?= assetUrl('js/Handlers/LayoutHandler.js') ?>"></script>
 </body>
 </html>
