@@ -9,6 +9,7 @@ use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
 use InvalidArgumentException;
+use PDO;
 
 /**
  * Modelo dueño exclusivo de la tabla siga13_sistema.metodo_pago (SRP).
@@ -82,68 +83,68 @@ final class MetodoPago extends Database
 
     private function registrar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'metodo_pago', 'nombre', $this->nombre, 'id_metodo_pago', '',
-            'Ya existe un método de pago con ese nombre.',
-            'Ya existe un método de pago con ese nombre en la Papelera.'
-        );
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'metodo_pago', 'nombre', $this->nombre, 'id_metodo_pago', '',
+                'Ya existe un método de pago con ese nombre.',
+                'Ya existe un método de pago con ese nombre en la Papelera.'
+            );
 
-        $this->id = self::generarId('MPAG');
-        $pdo->prepare(
-            'INSERT INTO metodo_pago (id_metodo_pago, nombre, moneda_base, es_credito_cuotas, estado)
-             VALUES (:id, :nom, :mon, :cred, 1)'
-        )->execute([
-            ':id'   => $this->id,
-            ':nom'  => $this->nombre,
-            ':mon'  => $this->monedaBase,
-            ':cred' => $this->esCreditoCuotas,
-        ]);
+            $this->id = self::generarId('MPAG');
+            $pdo->prepare(
+                'INSERT INTO metodo_pago (id_metodo_pago, nombre, moneda_base, es_credito_cuotas, estado)
+                 VALUES (:id, :nom, :mon, :cred, 1)'
+            )->execute([
+                ':id'   => $this->id,
+                ':nom'  => $this->nombre,
+                ':mon'  => $this->monedaBase,
+                ':cred' => $this->esCreditoCuotas,
+            ]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Método de pago registrado correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
+            return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Método de pago registrado correctamente.', 'data' => $row];
+        });
     }
 
     private function modificar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'metodo_pago', 'nombre', $this->nombre, 'id_metodo_pago', $this->id,
-            'Ya existe un método de pago con ese nombre.',
-            'Ya existe un método de pago con ese nombre en la Papelera.'
-        );
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'metodo_pago', 'nombre', $this->nombre, 'id_metodo_pago', $this->id,
+                'Ya existe un método de pago con ese nombre.',
+                'Ya existe un método de pago con ese nombre en la Papelera.'
+            );
 
-        $pdo->prepare(
-            'UPDATE metodo_pago
-             SET nombre = :nom, moneda_base = :mon, es_credito_cuotas = :cred, estado = :est
-             WHERE id_metodo_pago = :id AND eliminado_en IS NULL'
-        )->execute([
-            ':id'   => $this->id,
-            ':nom'  => $this->nombre,
-            ':mon'  => $this->monedaBase,
-            ':cred' => $this->esCreditoCuotas,
-            ':est'  => $this->estado,
-        ]);
+            $pdo->prepare(
+                'UPDATE metodo_pago
+                 SET nombre = :nom, moneda_base = :mon, es_credito_cuotas = :cred, estado = :est
+                 WHERE id_metodo_pago = :id AND eliminado_en IS NULL'
+            )->execute([
+                ':id'   => $this->id,
+                ':nom'  => $this->nombre,
+                ':mon'  => $this->monedaBase,
+                ':cred' => $this->esCreditoCuotas,
+                ':est'  => $this->estado,
+            ]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Método de pago actualizado correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Método de pago actualizado correctamente.', 'data' => $row];
+        });
     }
 
     private function eliminar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
-        $this->marcarEliminacionLogicaTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, true);
-        $this->DestruirConexion();
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $row = $this->buscarRegistroTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, 'Método de pago');
+            $this->marcarEliminacionLogicaTabla($pdo, 'metodo_pago', 'id_metodo_pago', $this->id, true);
 
-        return [
-            'ok'        => true,
-            'resultado' => 200,
-            'mensaje'   => "Método \"{$row['nombre']}\" enviado a la papelera.",
-            'data'      => ['id_metodo_pago' => $this->id, 'nombre' => $row['nombre']],
-        ];
+            return [
+                'ok'        => true,
+                'resultado' => 200,
+                'mensaje'   => "Método \"{$row['nombre']}\" enviado a la papelera.",
+                'data'      => ['id_metodo_pago' => $this->id, 'nombre' => $row['nombre']],
+            ];
+        });
     }
 }

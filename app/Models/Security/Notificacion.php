@@ -7,6 +7,8 @@ namespace App\Models\Security;
 use App\Core\Database;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
+use PDO;
+use RuntimeException;
 
 final class Notificacion extends Database
 {
@@ -60,43 +62,42 @@ final class Notificacion extends Database
 
     private function marcarLeida(): array
     {
-        $pdo = $this->LlamarConexion('security');
-        $chk = $pdo->prepare('SELECT id_notificacion FROM notificacion WHERE id_notificacion = :id AND id_usuario = :usu LIMIT 1');
-        $chk->execute([':id' => $this->idNotificacion, ':usu' => $this->idUsuario]);
-        if (!$chk->fetch()) {
-            $this->DestruirConexion();
-            throw new \RuntimeException('La notificación solicitada no existe.');
-        }
-        $pdo->prepare('UPDATE notificacion SET leida = 1 WHERE id_notificacion = :id AND id_usuario = :usu')
-            ->execute([':id' => $this->idNotificacion, ':usu' => $this->idUsuario]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Notificación marcada como leída.'];
+        return $this->conTransaccion('security', function (PDO $pdo): array {
+            $chk = $pdo->prepare('SELECT id_notificacion FROM notificacion WHERE id_notificacion = :id AND id_usuario = :usu LIMIT 1');
+            $chk->execute([':id' => $this->idNotificacion, ':usu' => $this->idUsuario]);
+            if (!$chk->fetch()) {
+                throw new RuntimeException('La notificación solicitada no existe.');
+            }
+            $pdo->prepare('UPDATE notificacion SET leida = 1 WHERE id_notificacion = :id AND id_usuario = :usu')
+                ->execute([':id' => $this->idNotificacion, ':usu' => $this->idUsuario]);
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Notificación marcada como leída.'];
+        });
     }
 
     private function marcarTodasLeidas(): array
     {
-        $pdo = $this->LlamarConexion('security');
-        $pdo->prepare('UPDATE notificacion SET leida = 1 WHERE id_usuario = :usu AND leida = 0')
-            ->execute([':usu' => $this->idUsuario]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Todas las notificaciones fueron marcadas como leídas.'];
+        return $this->conTransaccion('security', function (PDO $pdo): array {
+            $pdo->prepare('UPDATE notificacion SET leida = 1 WHERE id_usuario = :usu AND leida = 0')
+                ->execute([':usu' => $this->idUsuario]);
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Todas las notificaciones fueron marcadas como leídas.'];
+        });
     }
 
     private function crear(): array
     {
-        $pdo = $this->LlamarConexion('security');
-        $id = self::generarId('NOTI');
-        $pdo->prepare(
-            'INSERT INTO notificacion (id_notificacion, id_usuario, titulo, mensaje, tipo, leida)
-             VALUES (:id, :usu, :tit, :msg, :tip, 0)'
-        )->execute([
-            ':id'  => $id,
-            ':usu' => $this->idUsuario,
-            ':tit' => $this->titulo,
-            ':msg' => $this->mensaje,
-            ':tip' => $this->tipo,
-        ]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'data' => ['id_notificacion' => $id]];
+        return $this->conTransaccion('security', function (PDO $pdo): array {
+            $id = self::generarId('NOTI');
+            $pdo->prepare(
+                'INSERT INTO notificacion (id_notificacion, id_usuario, titulo, mensaje, tipo, leida)
+                 VALUES (:id, :usu, :tit, :msg, :tip, 0)'
+            )->execute([
+                ':id'  => $id,
+                ':usu' => $this->idUsuario,
+                ':tit' => $this->titulo,
+                ':msg' => $this->mensaje,
+                ':tip' => $this->tipo,
+            ]);
+            return ['ok' => true, 'resultado' => 201, 'data' => ['id_notificacion' => $id]];
+        });
     }
 }

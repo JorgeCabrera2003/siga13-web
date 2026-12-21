@@ -6,7 +6,7 @@ import {
     modificarUsuario,
     eliminarUsuario,
 } from '../Controllers/UsuarioController.js';
-import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 function formatearUltimoAcceso(iso) {
@@ -232,36 +232,37 @@ $(() => {
         }
 
         const $btn = $('#btnGuardarUsuario');
-        $btn.prop('disabled', true).find('.s13-btn-spinner').removeClass('d-none');
+        setBotonCargando($btn, true);
+        try {
+            const payload = modo === 'modificar'
+                ? {
+                    id_usuario: $('#usu_id').val(),
+                    id_rol: $('#usu_rol').val(),
+                    nombre_completo: $('#usu_nombre').val().trim(),
+                    username: $('#usu_username').val().trim(),
+                    correo: $('#usu_correo').val().trim(),
+                    estado: $('#usu_estado').prop('disabled') ? '1' : ($('#usu_estado').val() || '1'),
+                    password_nueva: pass,
+                    password_confirmar: conf,
+                }
+                : {
+                    id_trabajador: $('#usu_trabajador').val(),
+                    id_rol: $('#usu_rol').val(),
+                    nombre_completo: $('#usu_nombre').val().trim(),
+                    username: $('#usu_username').val().trim(),
+                    correo: $('#usu_correo').val().trim(),
+                    password: pass,
+                    password_confirmar: conf,
+                };
 
-        const payload = modo === 'modificar'
-            ? {
-                id_usuario: $('#usu_id').val(),
-                id_rol: $('#usu_rol').val(),
-                nombre_completo: $('#usu_nombre').val().trim(),
-                username: $('#usu_username').val().trim(),
-                correo: $('#usu_correo').val().trim(),
-                estado: $('#usu_estado').prop('disabled') ? '1' : ($('#usu_estado').val() || '1'),
-                password_nueva: pass,
-                password_confirmar: conf,
+            const res = modo === 'modificar' ? await modificarUsuario(payload) : await registrarUsuario(payload);
+            mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Revisa los datos.'), res.ok ? 'success' : 'error');
+            if (res.ok) {
+                modal?.hide();
+                cargarUsuarios();
             }
-            : {
-                id_trabajador: $('#usu_trabajador').val(),
-                id_rol: $('#usu_rol').val(),
-                nombre_completo: $('#usu_nombre').val().trim(),
-                username: $('#usu_username').val().trim(),
-                correo: $('#usu_correo').val().trim(),
-                password: pass,
-                password_confirmar: conf,
-            };
-
-        const res = modo === 'modificar' ? await modificarUsuario(payload) : await registrarUsuario(payload);
-        $btn.prop('disabled', false).find('.s13-btn-spinner').addClass('d-none');
-
-        mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Revisa los datos.'), res.ok ? 'success' : 'error');
-        if (res.ok) {
-            modal?.hide();
-            cargarUsuarios();
+        } finally {
+            setBotonCargando($btn, false);
         }
     });
 

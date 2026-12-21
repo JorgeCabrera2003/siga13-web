@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
 use InvalidArgumentException;
+use PDO;
 use RuntimeException;
 
 /**
@@ -132,25 +133,25 @@ final class Vehiculo extends Database
 
     private function registrar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $id = self::generarId('VEHI');
-        $pdo->prepare(
-            'INSERT INTO vehiculo (id_vehiculo, id_cliente, placa, id_marca, marca, id_modelo, modelo, anio, color, tipo_combustible, kilometraje_actual, estado)
-             VALUES (:id, :cli, :pl, :idmar, :mar, :idmod, :mod, :anio, :col, :comb, :km, 1)'
-        )->execute([
-            ':id'    => $id,
-            ':cli'   => $this->idCliente,
-            ':pl'    => $this->placa,
-            ':idmar' => $this->idMarca,
-            ':mar'   => $this->marca,
-            ':idmod' => $this->idModelo,
-            ':mod'   => $this->modelo,
-            ':anio'  => $this->anio,
-            ':col'   => $this->color,
-            ':comb'  => 'Gasolina',
-            ':km'    => $this->kilometraje,
-        ]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'data' => ['id_vehiculo' => $id, 'id_cliente' => $this->idCliente]];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $id = self::generarId('VEHI');
+            $pdo->prepare(
+                'INSERT INTO vehiculo (id_vehiculo, id_cliente, placa, id_marca, marca, id_modelo, modelo, anio, color, tipo_combustible, kilometraje_actual, estado)
+                 VALUES (:id, :cli, :pl, :idmar, :mar, :idmod, :mod, :anio, :col, :comb, :km, 1)'
+            )->execute([
+                ':id'    => $id,
+                ':cli'   => $this->idCliente,
+                ':pl'    => $this->placa,
+                ':idmar' => $this->idMarca,
+                ':mar'   => $this->marca,
+                ':idmod' => $this->idModelo,
+                ':mod'   => $this->modelo,
+                ':anio'  => $this->anio,
+                ':col'   => $this->color,
+                ':comb'  => 'Gasolina',
+                ':km'    => $this->kilometraje,
+            ]);
+            return ['ok' => true, 'resultado' => 201, 'data' => ['id_vehiculo' => $id, 'id_cliente' => $this->idCliente]];
+        });
     }
 }

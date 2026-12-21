@@ -60,6 +60,19 @@ export async function confirmarAccion(titulo, texto = '', textoConfirmar = 'Sí,
     return Boolean(res.isConfirmed);
 }
 
+/**
+ * Alterna el estado visual de carga en botones con .s13-btn-spinner (DRY).
+ */
+export function setBotonCargando(btnEl, cargando = true, ocultarTexto = false) {
+    const $btn = $(btnEl);
+    if (!$btn.length) return;
+    $btn.prop('disabled', Boolean(cargando));
+    $btn.find('.s13-btn-spinner').toggleClass('d-none', !cargando);
+    if (ocultarTexto) {
+        $btn.find('.s13-btn-label').toggleClass('d-none', Boolean(cargando));
+    }
+}
+
 export function escapeHtml(str) {
     return String(str ?? '')
         .replace(/&/g, '&amp;')

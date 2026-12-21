@@ -1,57 +1,35 @@
 /**
  * Helper centralizado de peticiones AJAX con jQuery (DRY / SOLID).
  */
-export function postForm(page, dataObj = {}) {
-    const payload = {};
-    $.each(dataObj, (k, v) => {
-        if (v !== undefined && v !== null) {
-            payload[k] = v;
-        }
-    });
-
+function enviarAjax(stringPage, opcionesAjax, mensajeErrorRed) {
     return new Promise((resolve) => {
         $.ajax({
-            url: `${window.BASE_URL}?page=${encodeURIComponent(page)}`,
+            url: `${window.BASE_URL}?page=${encodeURIComponent(stringPage)}`,
             type: 'POST',
             dataType: 'json',
             headers: { 'X-Requested-With': 'XMLHttpRequest' },
-            data: payload,
+            ...opcionesAjax,
             success: (json) => resolve(json || { ok: true }),
             error: (xhr) => {
-                const json = xhr.responseJSON || {
-                    ok: false,
-                    mensaje: 'No se pudo completar la operación. Verifica tu conexión.',
-                };
-                if (json.ok !== false) {
-                    json.ok = false;
-                }
+                const json = xhr.responseJSON || { ok: false, mensaje: mensajeErrorRed };
+                if (json.ok !== false) json.ok = false;
                 resolve(json);
             },
         });
     });
 }
 
+export function postForm(page, dataObj = {}) {
+    const payload = Object.fromEntries(
+        Object.entries(dataObj).filter(([, v]) => v !== undefined && v !== null)
+    );
+    return enviarAjax(page, { data: payload }, 'No se pudo completar la operación. Verifica tu conexión.');
+}
+
 export function postMultipart(page, formData) {
-    return new Promise((resolve) => {
-        $.ajax({
-            url: `${window.BASE_URL}?page=${encodeURIComponent(page)}`,
-            type: 'POST',
-            dataType: 'json',
-            headers: { 'X-Requested-With': 'XMLHttpRequest' },
-            data: formData,
-            processData: false,
-            contentType: false,
-            success: (json) => resolve(json || { ok: true }),
-            error: (xhr) => {
-                const json = xhr.responseJSON || {
-                    ok: false,
-                    mensaje: 'No se pudo subir el archivo. Verifica el formato y tamaño.',
-                };
-                if (json.ok !== false) {
-                    json.ok = false;
-                }
-                resolve(json);
-            },
-        });
-    });
+    return enviarAjax(
+        page,
+        { data: formData, processData: false, contentType: false },
+        'No se pudo subir el archivo. Verifica el formato y tamaño.'
+    );
 }

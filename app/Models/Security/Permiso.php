@@ -106,55 +106,55 @@ final class Permiso extends Database
 
     private function guardarMatrizRol(): array
     {
-        $pdo = $this->LlamarConexion('security');
-        $modulosCriticos = ['DASH', 'ROLE', 'USUA', 'BITA', 'BACK'];
+        return $this->conTransaccion('security', function (PDO $pdo): array {
+            $modulosCriticos = ['DASH', 'ROLE', 'USUA', 'BITA', 'BACK'];
 
-        $stmtCheck = $pdo->prepare('SELECT id_permiso FROM permiso WHERE id_rol = :r AND id_modulo = :m LIMIT 1');
-        $stmtUpd = $pdo->prepare(
-            'UPDATE permiso SET puede_ver = :v, puede_crear = :c, puede_editar = :e, puede_eliminar = :d WHERE id_permiso = :id'
-        );
-        $stmtIns = $pdo->prepare(
-            'INSERT INTO permiso (id_permiso, id_rol, id_modulo, puede_ver, puede_crear, puede_editar, puede_eliminar)
-             VALUES (:id, :r, :m, :v, :c, :e, :d)'
-        );
+            $stmtCheck = $pdo->prepare('SELECT id_permiso FROM permiso WHERE id_rol = :r AND id_modulo = :m LIMIT 1');
+            $stmtUpd = $pdo->prepare(
+                'UPDATE permiso SET puede_ver = :v, puede_crear = :c, puede_editar = :e, puede_eliminar = :d WHERE id_permiso = :id'
+            );
+            $stmtIns = $pdo->prepare(
+                'INSERT INTO permiso (id_permiso, id_rol, id_modulo, puede_ver, puede_crear, puede_editar, puede_eliminar)
+                 VALUES (:id, :r, :m, :v, :c, :e, :d)'
+            );
 
-        foreach ($this->modulosCatalogo as $mod) {
-            $idMod = (string) $mod['id_modulo'];
-            $codMod = (string) $mod['codigo_modulo'];
-            $flags = $this->matrizInput[$idMod] ?? ['ver' => 0, 'crear' => 0, 'editar' => 0, 'eliminar' => 0];
+            foreach ($this->modulosCatalogo as $mod) {
+                $idMod = (string) $mod['id_modulo'];
+                $codMod = (string) $mod['codigo_modulo'];
+                $flags = $this->matrizInput[$idMod] ?? ['ver' => 0, 'crear' => 0, 'editar' => 0, 'eliminar' => 0];
 
-            if ($this->idRol === 'ROL-GER-001' && in_array($codMod, $modulosCriticos, true)) {
-                $flags = ['ver' => 1, 'crear' => 1, 'editar' => 1, 'eliminar' => 1];
+                if ($this->idRol === 'ROL-GER-001' && in_array($codMod, $modulosCriticos, true)) {
+                    $flags = ['ver' => 1, 'crear' => 1, 'editar' => 1, 'eliminar' => 1];
+                }
+                if ($flags['crear'] || $flags['editar'] || $flags['eliminar']) {
+                    $flags['ver'] = 1;
+                }
+
+                $stmtCheck->execute([':r' => $this->idRol, ':m' => $idMod]);
+                $existeId = $stmtCheck->fetchColumn();
+
+                if ($existeId) {
+                    $stmtUpd->execute([
+                        ':v'  => $flags['ver'],
+                        ':c'  => $flags['crear'],
+                        ':e'  => $flags['editar'],
+                        ':d'  => $flags['eliminar'],
+                        ':id' => $existeId,
+                    ]);
+                } else {
+                    $stmtIns->execute([
+                        ':id' => self::generarId('PERM'),
+                        ':r'  => $this->idRol,
+                        ':m'  => $idMod,
+                        ':v'  => $flags['ver'],
+                        ':c'  => $flags['crear'],
+                        ':e'  => $flags['editar'],
+                        ':d'  => $flags['eliminar'],
+                    ]);
+                }
             }
-            if ($flags['crear'] || $flags['editar'] || $flags['eliminar']) {
-                $flags['ver'] = 1;
-            }
 
-            $stmtCheck->execute([':r' => $this->idRol, ':m' => $idMod]);
-            $existeId = $stmtCheck->fetchColumn();
-
-            if ($existeId) {
-                $stmtUpd->execute([
-                    ':v'  => $flags['ver'],
-                    ':c'  => $flags['crear'],
-                    ':e'  => $flags['editar'],
-                    ':d'  => $flags['eliminar'],
-                    ':id' => $existeId,
-                ]);
-            } else {
-                $stmtIns->execute([
-                    ':id' => self::generarId('PERM'),
-                    ':r'  => $this->idRol,
-                    ':m'  => $idMod,
-                    ':v'  => $flags['ver'],
-                    ':c'  => $flags['crear'],
-                    ':e'  => $flags['editar'],
-                    ':d'  => $flags['eliminar'],
-                ]);
-            }
-        }
-
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200];
+            return ['ok' => true, 'resultado' => 200];
+        });
     }
 }

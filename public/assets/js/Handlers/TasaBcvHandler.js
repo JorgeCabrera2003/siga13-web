@@ -3,7 +3,7 @@ import {
     sincronizarTasasApi,
     registrarTasaManual,
 } from '../Controllers/TasaBcvController.js';
-import { mostrarToast, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 const VENTANA_BADGE = {
@@ -143,9 +143,7 @@ $(() => {
 
     $('#btnSyncTasas').on('click', async function () {
         const $btn = $(this);
-        $btn.prop('disabled', true);
-        $btn.find('.s13-btn-label').addClass('d-none');
-        $btn.find('.s13-btn-spinner').removeClass('d-none');
+        setBotonCargando($btn, true);
         try {
             const res = await sincronizarTasasApi();
             if (!res.ok) {
@@ -155,9 +153,7 @@ $(() => {
             mostrarToast(res.mensaje || 'Tasas actualizadas correctamente.', 'success');
             await cargarTasas();
         } finally {
-            $btn.prop('disabled', false);
-            $btn.find('.s13-btn-label').removeClass('d-none');
-            $btn.find('.s13-btn-spinner').addClass('d-none');
+            setBotonCargando($btn, false);
         }
     });
 

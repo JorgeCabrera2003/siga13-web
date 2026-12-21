@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
+use PDO;
 
 /**
  * Modelo dueño exclusivo de la tabla siga13_sistema.categoria_repuesto (SRP).
@@ -74,68 +75,68 @@ final class CategoriaRepuesto extends Database
 
     private function registrar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'categoria_repuesto', 'nombre_categoria', $this->nombre, 'id_categoria', '',
-            'Ya existe un grupo con ese nombre.',
-            'Ya existe un grupo con ese nombre en la Papelera de Reciclaje. Restáuralo desde ahí o usa otro nombre.'
-        );
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'categoria_repuesto', 'nombre_categoria', $this->nombre, 'id_categoria', '',
+                'Ya existe un grupo con ese nombre.',
+                'Ya existe un grupo con ese nombre en la Papelera de Reciclaje. Restáuralo desde ahí o usa otro nombre.'
+            );
 
-        $this->id = self::generarId('CATR');
-        $pdo->prepare(
-            'INSERT INTO categoria_repuesto (id_categoria, nombre_categoria, tipo, descripcion, estado)
-             VALUES (:id, :nombre, :tipo, :desc, 1)'
-        )->execute([
-            ':id'     => $this->id,
-            ':nombre' => $this->nombre,
-            ':tipo'   => $this->tipo,
-            ':desc'   => $this->descripcion !== '' ? $this->descripcion : null,
-        ]);
+            $this->id = self::generarId('CATR');
+            $pdo->prepare(
+                'INSERT INTO categoria_repuesto (id_categoria, nombre_categoria, tipo, descripcion, estado)
+                 VALUES (:id, :nombre, :tipo, :desc, 1)'
+            )->execute([
+                ':id'     => $this->id,
+                ':nombre' => $this->nombre,
+                ':tipo'   => $this->tipo,
+                ':desc'   => $this->descripcion !== '' ? $this->descripcion : null,
+            ]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'Grupo de repuestos');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Grupo registrado correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'Grupo de repuestos');
+            return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Grupo registrado correctamente.', 'data' => $row];
+        });
     }
 
     private function modificar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'categoria_repuesto', 'nombre_categoria', $this->nombre, 'id_categoria', $this->id,
-            'Ya existe un grupo con ese nombre.',
-            'Ya existe un grupo con ese nombre en la Papelera de Reciclaje. Restáuralo desde ahí o usa otro nombre.'
-        );
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'categoria_repuesto', 'nombre_categoria', $this->nombre, 'id_categoria', $this->id,
+                'Ya existe un grupo con ese nombre.',
+                'Ya existe un grupo con ese nombre en la Papelera de Reciclaje. Restáuralo desde ahí o usa otro nombre.'
+            );
 
-        $pdo->prepare(
-            'UPDATE categoria_repuesto
-             SET nombre_categoria = :nombre, tipo = :tipo, descripcion = :desc, estado = :estado
-             WHERE id_categoria = :id AND eliminado_en IS NULL'
-        )->execute([
-            ':id'     => $this->id,
-            ':nombre' => $this->nombre,
-            ':tipo'   => $this->tipo,
-            ':desc'   => $this->descripcion !== '' ? $this->descripcion : null,
-            ':estado' => $this->estado,
-        ]);
+            $pdo->prepare(
+                'UPDATE categoria_repuesto
+                 SET nombre_categoria = :nombre, tipo = :tipo, descripcion = :desc, estado = :estado
+                 WHERE id_categoria = :id AND eliminado_en IS NULL'
+            )->execute([
+                ':id'     => $this->id,
+                ':nombre' => $this->nombre,
+                ':tipo'   => $this->tipo,
+                ':desc'   => $this->descripcion !== '' ? $this->descripcion : null,
+                ':estado' => $this->estado,
+            ]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Grupo actualizado correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Grupo actualizado correctamente.', 'data' => $row];
+        });
     }
 
     private function eliminar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
-        $this->marcarEliminacionLogicaTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, true);
-        $this->DestruirConexion();
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $row = $this->buscarRegistroTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, 'No se encontró ese grupo de repuestos');
+            $this->marcarEliminacionLogicaTabla($pdo, 'categoria_repuesto', 'id_categoria', $this->id, true);
 
-        return [
-            'ok'        => true,
-            'resultado' => 200,
-            'mensaje'   => "Grupo \"{$row['nombre_categoria']}\" enviado a la papelera.",
-            'data'      => ['id_categoria' => $this->id],
-        ];
+            return [
+                'ok'        => true,
+                'resultado' => 200,
+                'mensaje'   => "Grupo \"{$row['nombre_categoria']}\" enviado a la papelera.",
+                'data'      => ['id_categoria' => $this->id],
+            ];
+        });
     }
 }

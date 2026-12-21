@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
+use PDO;
 use RuntimeException;
 
 /**
@@ -138,38 +139,38 @@ final class ModeloVehiculo extends Database
 
     private function registrar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->asegurarUnicoEnMarca($pdo);
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->asegurarUnicoEnMarca($pdo);
 
-        $this->id = self::generarIdPorEntidad('modelo_vehiculo');
-        $pdo->prepare('INSERT INTO modelo_vehiculo (id_modelo, id_marca, nombre_modelo, estado) VALUES (:id, :m, :nom, 1)')
-            ->execute([':id' => $this->id, ':m' => $this->idMarca, ':nom' => $this->nombreModelo]);
+            $this->id = self::generarIdPorEntidad('modelo_vehiculo');
+            $pdo->prepare('INSERT INTO modelo_vehiculo (id_modelo, id_marca, nombre_modelo, estado) VALUES (:id, :m, :nom, 1)')
+                ->execute([':id' => $this->id, ':m' => $this->idMarca, ':nom' => $this->nombreModelo]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, 'Modelo');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Modelo registrado correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, 'Modelo');
+            return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Modelo registrado correctamente.', 'data' => $row];
+        });
     }
 
     private function modificar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, 'Modelo no encontrado');
-        $this->asegurarUnicoEnMarca($pdo, $this->id);
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, 'Modelo no encontrado');
+            $this->asegurarUnicoEnMarca($pdo, $this->id);
 
-        $pdo->prepare('UPDATE modelo_vehiculo SET id_marca = :m, nombre_modelo = :nom, estado = :est WHERE id_modelo = :id AND eliminado_en IS NULL')
-            ->execute([':id' => $this->id, ':m' => $this->idMarca, ':nom' => $this->nombreModelo, ':est' => $this->estado]);
+            $pdo->prepare('UPDATE modelo_vehiculo SET id_marca = :m, nombre_modelo = :nom, estado = :est WHERE id_modelo = :id AND eliminado_en IS NULL')
+                ->execute([':id' => $this->id, ':m' => $this->idMarca, ':nom' => $this->nombreModelo, ':est' => $this->estado]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, 'Modelo');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Modelo actualizado correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, 'Modelo');
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Modelo actualizado correctamente.', 'data' => $row];
+        });
     }
 
     private function eliminar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, 'Modelo no encontrado');
-        $this->marcarEliminacionLogicaTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, true);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Modelo enviado a la Papelera.', 'data' => ['id_modelo' => $this->id]];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, 'Modelo no encontrado');
+            $this->marcarEliminacionLogicaTabla($pdo, 'modelo_vehiculo', 'id_modelo', $this->id, true);
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Modelo enviado a la Papelera.', 'data' => ['id_modelo' => $this->id]];
+        });
     }
 }

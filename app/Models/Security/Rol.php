@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
+use PDO;
 use RuntimeException;
 
 /**
@@ -91,52 +92,51 @@ final class Rol extends Database
 
     private function registrar(): array
     {
-        $pdo = $this->LlamarConexion('security');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'rol', 'nombre_rol', $this->nombreRol, 'id_rol', '',
-            'Ya existe un rol con ese nombre.',
-            'Ya existe un rol con ese nombre en la Papelera. Restáuralo o usa otro nombre.'
-        );
+        return $this->conTransaccion('security', function (PDO $pdo): array {
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'rol', 'nombre_rol', $this->nombreRol, 'id_rol', '',
+                'Ya existe un rol con ese nombre.',
+                'Ya existe un rol con ese nombre en la Papelera. Restáuralo o usa otro nombre.'
+            );
 
-        $this->idRol = self::generarId('ROL');
-        $pdo->prepare('INSERT INTO rol (id_rol, nombre_rol, descripcion, estado) VALUES (:id, :nom, :des, 1)')
-            ->execute([
-                ':id'  => $this->idRol,
-                ':nom' => $this->nombreRol,
-                ':des' => $this->descripcion !== '' ? $this->descripcion : null,
-            ]);
+            $this->idRol = self::generarId('ROL');
+            $pdo->prepare('INSERT INTO rol (id_rol, nombre_rol, descripcion, estado) VALUES (:id, :nom, :des, 1)')
+                ->execute([
+                    ':id'  => $this->idRol,
+                    ':nom' => $this->nombreRol,
+                    ':des' => $this->descripcion !== '' ? $this->descripcion : null,
+                ]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'rol', 'id_rol', $this->idRol, 'Rol');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Rol y permisos creados correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'rol', 'id_rol', $this->idRol, 'Rol');
+            return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Rol y permisos creados correctamente.', 'data' => $row];
+        });
     }
 
     private function modificar(): array
     {
-        $pdo = $this->LlamarConexion('security');
-        $this->buscarRegistroTabla($pdo, 'rol', 'id_rol', $this->idRol, 'Rol');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'rol', 'nombre_rol', $this->nombreRol, 'id_rol', $this->idRol,
-            'Ya existe un rol con ese nombre.',
-            'Ya existe un rol con ese nombre en la Papelera. Restáuralo o usa otro nombre.'
-        );
-
         if ($this->idRol === self::ROL_PRINCIPAL && $this->estado === 0) {
-            $this->DestruirConexion();
             throw new RuntimeException('El rol Gerente General es el control principal del taller y no puede desactivarse.');
         }
 
-        $pdo->prepare('UPDATE rol SET nombre_rol = :nom, descripcion = :des, estado = :est WHERE id_rol = :id AND eliminado_en IS NULL')
-            ->execute([
-                ':nom' => $this->nombreRol,
-                ':des' => $this->descripcion !== '' ? $this->descripcion : null,
-                ':est' => $this->estado,
-                ':id'  => $this->idRol,
-            ]);
+        return $this->conTransaccion('security', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'rol', 'id_rol', $this->idRol, 'Rol');
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'rol', 'nombre_rol', $this->nombreRol, 'id_rol', $this->idRol,
+                'Ya existe un rol con ese nombre.',
+                'Ya existe un rol con ese nombre en la Papelera. Restáuralo o usa otro nombre.'
+            );
 
-        $row = $this->buscarRegistroTabla($pdo, 'rol', 'id_rol', $this->idRol, 'Rol');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Rol y permisos actualizados correctamente.', 'data' => $row];
+            $pdo->prepare('UPDATE rol SET nombre_rol = :nom, descripcion = :des, estado = :est WHERE id_rol = :id AND eliminado_en IS NULL')
+                ->execute([
+                    ':nom' => $this->nombreRol,
+                    ':des' => $this->descripcion !== '' ? $this->descripcion : null,
+                    ':est' => $this->estado,
+                    ':id'  => $this->idRol,
+                ]);
+
+            $row = $this->buscarRegistroTabla($pdo, 'rol', 'id_rol', $this->idRol, 'Rol');
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Rol y permisos actualizados correctamente.', 'data' => $row];
+        });
     }
 
     private function eliminar(): array
@@ -145,16 +145,16 @@ final class Rol extends Database
             throw new RuntimeException('El rol Gerente General está protegido y no puede enviarse a la papelera.');
         }
 
-        $pdo = $this->LlamarConexion('security');
-        $row = $this->buscarRegistroTabla($pdo, 'rol', 'id_rol', $this->idRol, 'Rol');
-        $this->marcarEliminacionLogicaTabla($pdo, 'rol', 'id_rol', $this->idRol, true);
-        $this->DestruirConexion();
+        return $this->conTransaccion('security', function (PDO $pdo): array {
+            $row = $this->buscarRegistroTabla($pdo, 'rol', 'id_rol', $this->idRol, 'Rol');
+            $this->marcarEliminacionLogicaTabla($pdo, 'rol', 'id_rol', $this->idRol, true);
 
-        return [
-            'ok'        => true,
-            'resultado' => 200,
-            'mensaje'   => "Rol \"{$row['nombre_rol']}\" enviado a la papelera.",
-            'data'      => ['id_rol' => $this->idRol, 'nombre_rol' => $row['nombre_rol']],
-        ];
+            return [
+                'ok'        => true,
+                'resultado' => 200,
+                'mensaje'   => "Rol \"{$row['nombre_rol']}\" enviado a la papelera.",
+                'data'      => ['id_rol' => $this->idRol, 'nombre_rol' => $row['nombre_rol']],
+            ];
+        });
     }
 }

@@ -170,42 +170,21 @@ final class TasaBcv extends Database
             $usdt = $paralelo;
         }
 
-        $pdo = $this->LlamarConexion('system');
-        $idNuevo = self::generarId('BCV');
         $fuenteLabel = $usdt !== null ? 'DolarApi BCV + Binance USDT' : 'DolarApi BCV Oficial';
         $tsNow = $ahora->format('Y-m-d H:i:s');
 
-        $pdo->prepare(
-            'INSERT INTO tasa_bcv (id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, fuente, ventana_actualizacion, actualizado_en)
-             VALUES (:id, :fecha, :bcv, :usdt, :par, :fuente, :ventana, :act)
-             ON DUPLICATE KEY UPDATE
-                tasa_bs_por_usd = VALUES(tasa_bs_por_usd),
-                tasa_usdt = COALESCE(VALUES(tasa_usdt), tasa_usdt),
-                tasa_paralelo = COALESCE(VALUES(tasa_paralelo), tasa_paralelo),
-                fuente = VALUES(fuente),
-                ventana_actualizacion = VALUES(ventana_actualizacion),
-                actualizado_en = VALUES(actualizado_en)'
-        )->execute([
-            ':id'      => $idNuevo,
-            ':fecha'   => $hoy,
-            ':bcv'     => $bcv,
-            ':usdt'    => $usdt,
-            ':par'     => $paralelo,
-            ':fuente'  => $fuenteLabel,
-            ':ventana' => $ventana,
-            ':act'     => $tsNow,
-        ]);
-
-        $stmt = $pdo->prepare(
-            'SELECT id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, fuente, ventana_actualizacion, creado_en, actualizado_en
-             FROM tasa_bcv WHERE fecha_vigencia = :fecha LIMIT 1'
-        );
-        $stmt->execute([':fecha' => $hoy]);
-        $row = $stmt->fetch();
-        if ($row) {
-            $this->registrarSnapshotHistorico($pdo, $row, $tsNow);
-        }
-        $this->DestruirConexion();
+        $row = $this->conTransaccion('system', function (PDO $pdo) use ($hoy, $bcv, $usdt, $paralelo, $fuenteLabel, $ventana, $tsNow): ?array {
+            return $this->guardarTasaYHistorico($pdo, [
+                ':id'      => self::generarId('BCV'),
+                ':fecha'   => $hoy,
+                ':bcv'     => $bcv,
+                ':usdt'    => $usdt,
+                ':par'     => $paralelo,
+                ':fuente'  => $fuenteLabel,
+                ':ventana' => $ventana,
+                ':act'     => $tsNow,
+            ], $hoy, $tsNow);
+        });
 
         return [
             'ok'        => true,
@@ -225,38 +204,18 @@ final class TasaBcv extends Database
         $fecha = $this->fechaVigencia !== '' ? $this->fechaVigencia : $ahora->format('Y-m-d');
         $tsNow = $ahora->format('Y-m-d H:i:s');
 
-        $pdo = $this->LlamarConexion('system');
-        $idNuevo = self::generarId('BCV');
-
-        $pdo->prepare(
-            'INSERT INTO tasa_bcv (id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, fuente, ventana_actualizacion, actualizado_en)
-             VALUES (:id, :fecha, :bcv, :usdt, :fuente, :ventana, :act)
-             ON DUPLICATE KEY UPDATE
-                tasa_bs_por_usd = VALUES(tasa_bs_por_usd),
-                tasa_usdt = COALESCE(VALUES(tasa_usdt), tasa_usdt),
-                fuente = VALUES(fuente),
-                ventana_actualizacion = VALUES(ventana_actualizacion),
-                actualizado_en = VALUES(actualizado_en)'
-        )->execute([
-            ':id'      => $idNuevo,
-            ':fecha'   => $fecha,
-            ':bcv'     => $this->tasaBcv,
-            ':usdt'    => $this->tasaUsdt,
-            ':fuente'  => $this->fuente,
-            ':ventana' => 'MANUAL',
-            ':act'     => $tsNow,
-        ]);
-
-        $stmt = $pdo->prepare(
-            'SELECT id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, fuente, ventana_actualizacion, creado_en, actualizado_en
-             FROM tasa_bcv WHERE fecha_vigencia = :fecha LIMIT 1'
-        );
-        $stmt->execute([':fecha' => $fecha]);
-        $row = $stmt->fetch();
-        if ($row) {
-            $this->registrarSnapshotHistorico($pdo, $row, $tsNow);
-        }
-        $this->DestruirConexion();
+        $row = $this->conTransaccion('system', function (PDO $pdo) use ($fecha, $tsNow): ?array {
+            return $this->guardarTasaYHistorico($pdo, [
+                ':id'      => self::generarId('BCV'),
+                ':fecha'   => $fecha,
+                ':bcv'     => $this->tasaBcv,
+                ':usdt'    => $this->tasaUsdt,
+                ':par'     => null,
+                ':fuente'  => $this->fuente,
+                ':ventana' => 'MANUAL',
+                ':act'     => $tsNow,
+            ], $fecha, $tsNow);
+        });
 
         return [
             'ok'        => true,
@@ -264,6 +223,32 @@ final class TasaBcv extends Database
             'mensaje'   => 'Tasa guardada correctamente.',
             'data'      => $row,
         ];
+    }
+
+    private function guardarTasaYHistorico(PDO $pdo, array $params, string $fecha, string $tsNow): ?array
+    {
+        $pdo->prepare(
+            'INSERT INTO tasa_bcv (id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, fuente, ventana_actualizacion, actualizado_en)
+             VALUES (:id, :fecha, :bcv, :usdt, :par, :fuente, :ventana, :act)
+             ON DUPLICATE KEY UPDATE
+                tasa_bs_por_usd = VALUES(tasa_bs_por_usd),
+                tasa_usdt = COALESCE(VALUES(tasa_usdt), tasa_usdt),
+                tasa_paralelo = COALESCE(VALUES(tasa_paralelo), tasa_paralelo),
+                fuente = VALUES(fuente),
+                ventana_actualizacion = VALUES(ventana_actualizacion),
+                actualizado_en = VALUES(actualizado_en)'
+        )->execute($params);
+
+        $stmt = $pdo->prepare(
+            'SELECT id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, fuente, ventana_actualizacion, creado_en, actualizado_en
+             FROM tasa_bcv WHERE fecha_vigencia = :fecha LIMIT 1'
+        );
+        $stmt->execute([':fecha' => $fecha]);
+        $row = $stmt->fetch() ?: null;
+        if ($row) {
+            $this->registrarSnapshotHistorico($pdo, $row, $tsNow);
+        }
+        return $row;
     }
 
     private function registrarSnapshotHistorico(PDO $pdo, array $row, string $horaRegistro): void

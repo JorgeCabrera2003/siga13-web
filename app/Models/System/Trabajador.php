@@ -7,6 +7,7 @@ namespace App\Models\System;
 use App\Core\Database;
 use App\Traits\CrudEntityTrait;
 use App\Traits\ValidationTrait;
+use PDO;
 use RuntimeException;
 
 /**
@@ -120,33 +121,32 @@ final class Trabajador extends Database
 
     private function vincularUsuario(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $row = $this->buscarRegistroTabla($pdo, 'trabajador', 'id_trabajador', $this->idTrabajador, 'Empleado', false);
-        if ((int) $row['estado'] !== 1) {
-            $this->DestruirConexion();
-            throw new RuntimeException('El empleado seleccionado está inactivo.');
-        }
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $row = $this->buscarRegistroTabla($pdo, 'trabajador', 'id_trabajador', $this->idTrabajador, 'Empleado', false);
+            if ((int) $row['estado'] !== 1) {
+                throw new RuntimeException('El empleado seleccionado está inactivo.');
+            }
 
-        $pdo->prepare('UPDATE trabajador SET id_usuario_ref = :u WHERE id_trabajador = :t')
-            ->execute([':u' => $this->idUsuarioRef, ':t' => $this->idTrabajador]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'data' => $row];
+            $pdo->prepare('UPDATE trabajador SET id_usuario_ref = :u WHERE id_trabajador = :t')
+                ->execute([':u' => $this->idUsuarioRef, ':t' => $this->idTrabajador]);
+            return ['ok' => true, 'resultado' => 200, 'data' => $row];
+        });
     }
 
     private function actualizarFoto(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'trabajador', 'id_trabajador', $this->idTrabajador, 'Empleado', false);
-        $pdo->prepare('UPDATE trabajador SET id_imagen = :img WHERE id_trabajador = :t')
-            ->execute([':img' => $this->idImagen, ':t' => $this->idTrabajador]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'trabajador', 'id_trabajador', $this->idTrabajador, 'Empleado', false);
+            $pdo->prepare('UPDATE trabajador SET id_imagen = :img WHERE id_trabajador = :t')
+                ->execute([':img' => $this->idImagen, ':t' => $this->idTrabajador]);
+            return ['ok' => true, 'resultado' => 200];
+        });
     }
 
     private function idsImagenesEnUso(): array
     {
         $pdo = $this->LlamarConexion('system');
-        $ids = $pdo->query('SELECT DISTINCT id_imagen FROM trabajador WHERE id_imagen IS NOT NULL')->fetchAll(\PDO::FETCH_COLUMN);
+        $ids = $pdo->query('SELECT DISTINCT id_imagen FROM trabajador WHERE id_imagen IS NOT NULL')->fetchAll(PDO::FETCH_COLUMN);
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $ids ?: []];
     }

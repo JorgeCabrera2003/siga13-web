@@ -7,6 +7,7 @@ namespace App\Models\Security;
 use App\Core\Database;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
+use PDO;
 
 /**
  * Modelo dueño exclusivo de la tabla siga13_seguridad.sesion (SRP).
@@ -40,30 +41,30 @@ final class Sesion extends Database
 
     private function abrir(): array
     {
-        $tokenHash = hash('sha256', bin2hex(random_bytes(32)));
-        $pdo = $this->LlamarConexion('security');
-        $pdo->prepare(
-            'INSERT INTO sesion (id_sesion, id_usuario, token_hash, ip_origen, user_agent, fecha_inicio, expira_en, activa)
-             VALUES (:id, :usu, :tok, :ip, :ua, NOW(), DATE_ADD(NOW(), INTERVAL 8 HOUR), 1)'
-        )->execute([
-            ':id'  => self::generarId('SESI'),
-            ':usu' => $this->idUsuario,
-            ':tok' => $tokenHash,
-            ':ip'  => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
-            ':ua'  => substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? 'CLI'), 0, 250),
-        ]);
-        $this->DestruirConexion();
+        return $this->conTransaccion('security', function (PDO $pdo): array {
+            $tokenHash = hash('sha256', bin2hex(random_bytes(32)));
+            $pdo->prepare(
+                'INSERT INTO sesion (id_sesion, id_usuario, token_hash, ip_origen, user_agent, fecha_inicio, expira_en, activa)
+                 VALUES (:id, :usu, :tok, :ip, :ua, NOW(), DATE_ADD(NOW(), INTERVAL 8 HOUR), 1)'
+            )->execute([
+                ':id'  => self::generarId('SESI'),
+                ':usu' => $this->idUsuario,
+                ':tok' => $tokenHash,
+                ':ip'  => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+                ':ua'  => substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? 'CLI'), 0, 250),
+            ]);
 
-        return ['ok' => true, 'resultado' => 201, 'data' => ['token_hash' => $tokenHash]];
+            return ['ok' => true, 'resultado' => 201, 'data' => ['token_hash' => $tokenHash]];
+        });
     }
 
     private function cerrar(): array
     {
         if ($this->tokenHash !== '') {
-            $pdo = $this->LlamarConexion('security');
-            $pdo->prepare('UPDATE sesion SET activa = 0 WHERE token_hash = :tok')
-                ->execute([':tok' => $this->tokenHash]);
-            $this->DestruirConexion();
+            $this->conTransaccion('security', function (PDO $pdo): void {
+                $pdo->prepare('UPDATE sesion SET activa = 0 WHERE token_hash = :tok')
+                    ->execute([':tok' => $this->tokenHash]);
+            });
         }
         return ['ok' => true, 'resultado' => 200];
     }

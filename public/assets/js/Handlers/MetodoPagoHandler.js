@@ -5,7 +5,7 @@ import {
     modificarMetodoPago,
     eliminarMetodoPago,
 } from '../Controllers/MetodoPagoController.js';
-import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 $(() => {
@@ -106,23 +106,25 @@ $(() => {
             return;
         }
         const $btn = $('#btnGuardarMetodoPago');
-        $btn.prop('disabled', true).find('.s13-btn-spinner').removeClass('d-none');
+        setBotonCargando($btn, true);
+        try {
+            const modo = $('#mpag_modo').val();
+            const payload = {
+                id_metodo_pago: $('#mpag_id').val(),
+                nombre: $('#mpag_nombre').val().trim(),
+                moneda_base: $('#mpag_moneda').val(),
+                es_credito_cuotas: $('#mpag_credito').val(),
+                estado: $('#mpag_estado').val() || '1',
+            };
+            const res = modo === 'modificar' ? await modificarMetodoPago(payload) : await registrarMetodoPago(payload);
 
-        const modo = $('#mpag_modo').val();
-        const payload = {
-            id_metodo_pago: $('#mpag_id').val(),
-            nombre: $('#mpag_nombre').val().trim(),
-            moneda_base: $('#mpag_moneda').val(),
-            es_credito_cuotas: $('#mpag_credito').val(),
-            estado: $('#mpag_estado').val() || '1',
-        };
-        const res = modo === 'modificar' ? await modificarMetodoPago(payload) : await registrarMetodoPago(payload);
-        $btn.prop('disabled', false).find('.s13-btn-spinner').addClass('d-none');
-
-        mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Revisa los datos.'), res.ok ? 'success' : 'error');
-        if (res.ok) {
-            modal?.hide();
-            cargarMetodos();
+            mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Revisa los datos.'), res.ok ? 'success' : 'error');
+            if (res.ok) {
+                modal?.hide();
+                cargarMetodos();
+            }
+        } finally {
+            setBotonCargando($btn, false);
         }
     });
 

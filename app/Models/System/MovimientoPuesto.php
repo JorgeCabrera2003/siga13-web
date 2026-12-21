@@ -7,6 +7,7 @@ namespace App\Models\System;
 use App\Core\Database;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
+use PDO;
 
 /**
  * Modelo dueño exclusivo de la tabla siga13_sistema.movimiento_puesto (SRP).
@@ -50,24 +51,24 @@ final class MovimientoPuesto extends Database
 
     private function registrar(): array
     {
-        $idMov = self::generarId('MOVP');
-        $actor = $_SESSION['user']['id_usuario'] ?? null;
-        $pdo = $this->LlamarConexion('system');
-        $pdo->prepare(
-            'INSERT INTO movimiento_puesto (id_movimiento, id_orden, id_vehiculo, id_puesto_origen, id_puesto_destino, tipo_movimiento, motivo, id_usuario_registro)
-             VALUES (:id, :ord, :veh, :ori, :des, :tipo, :mot, :usr)'
-        )->execute([
-            ':id'   => $idMov,
-            ':ord'  => $this->idOrden !== '' ? $this->idOrden : null,
-            ':veh'  => $this->idVehiculo,
-            ':ori'  => $this->idPuestoOrigen,
-            ':des'  => $this->idPuestoDestino,
-            ':tipo' => $this->tipoMovimiento,
-            ':mot'  => $this->motivo,
-            ':usr'  => $actor,
-        ]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'data' => ['id_movimiento' => $idMov]];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $idMov = self::generarId('MOVP');
+            $actor = $_SESSION['user']['id_usuario'] ?? null;
+            $pdo->prepare(
+                'INSERT INTO movimiento_puesto (id_movimiento, id_orden, id_vehiculo, id_puesto_origen, id_puesto_destino, tipo_movimiento, motivo, id_usuario_registro)
+                 VALUES (:id, :ord, :veh, :ori, :des, :tipo, :mot, :usr)'
+            )->execute([
+                ':id'   => $idMov,
+                ':ord'  => $this->idOrden !== '' ? $this->idOrden : null,
+                ':veh'  => $this->idVehiculo,
+                ':ori'  => $this->idPuestoOrigen,
+                ':des'  => $this->idPuestoDestino,
+                ':tipo' => $this->tipoMovimiento,
+                ':mot'  => $this->motivo,
+                ':usr'  => $actor,
+            ]);
+            return ['ok' => true, 'resultado' => 201, 'data' => ['id_movimiento' => $idMov]];
+        });
     }
 
     private function ultimos(): array

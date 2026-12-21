@@ -213,9 +213,17 @@ if (isPostRequest()) {
                 $ordenModel->setIdTrabajadorJefe($idJefe);
             }
 
-            $sysPdo = Database::getConnection('system');
-            $sysPdo->beginTransaction();
-            try {
+            $resIngreso = Database::ejecutarEnTransaccion('system', function () use (
+                $peticion,
+                $idPuesto,
+                $puestoModel,
+                $ordenModel,
+                $vehModel,
+                $cliModel,
+                $marcaModel,
+                $modeloModel,
+                $movModel
+            ): array {
                 $puesto = $puestoModel->Transaccion(['peticion' => 'bloquear_disponible'])['data'];
                 $ordenModel->setIdPuesto($idPuesto);
                 if ($ordenModel->Transaccion(['peticion' => 'obtener_activa_puesto'])['data'] !== null) {
@@ -287,13 +295,11 @@ if (isPostRequest()) {
                 $movModel->setMotivo("Ingreso directo a {$puesto['codigo_puesto']}");
                 $movModel->Transaccion(['peticion' => 'registrar']);
 
-                $sysPdo->commit();
-            } catch (Throwable $txErr) {
-                if ($sysPdo->inTransaction()) {
-                    $sysPdo->rollBack();
-                }
-                throw $txErr;
-            }
+                return ['puesto' => $puesto, 'ordRes' => $ordRes];
+            });
+
+            $puesto = $resIngreso['puesto'];
+            $ordRes = $resIngreso['ordRes'];
 
             $payload = ['id_orden' => $ordRes['id_orden'], 'id_puesto' => $idPuesto];
             registrarBitacora('OCUP', $peticion, 'movimiento_puesto', (string) $ordRes['id_orden'], $payload);
@@ -316,9 +322,14 @@ if (isPostRequest()) {
             $ordenModel->setIdOrden($idOrden);
             $puestoModel->setIdPuesto($idDestino);
 
-            $sysPdo = Database::getConnection('system');
-            $sysPdo->beginTransaction();
-            try {
+            $resTraslado = Database::ejecutarEnTransaccion('system', function () use (
+                $ordenModel,
+                $puestoModel,
+                $movModel,
+                $idOrden,
+                $idOrigInput,
+                $idDestino
+            ): array {
                 $ord = $ordenModel->Transaccion(['peticion' => 'obtener_activa_bloqueo'])['data'];
                 $destino = $puestoModel->Transaccion(['peticion' => 'bloquear_disponible'])['data'];
 
@@ -350,13 +361,12 @@ if (isPostRequest()) {
                 $movModel->setMotivo($motivo);
                 $movModel->Transaccion(['peticion' => 'registrar']);
 
-                $sysPdo->commit();
-            } catch (Throwable $txErr) {
-                if ($sysPdo->inTransaction()) {
-                    $sysPdo->rollBack();
-                }
-                throw $txErr;
-            }
+                return ['destino' => $destino, 'origenId' => $origenId, 'origenCod' => $origenCod];
+            });
+
+            $destino = $resTraslado['destino'];
+            $origenId = $resTraslado['origenId'];
+            $origenCod = $resTraslado['origenCod'];
 
             $payload = ['id_orden' => $idOrden, 'id_puesto_origen' => $origenId, 'id_puesto_destino' => $idDestino];
             registrarBitacora('OCUP', 'trasladar', 'movimiento_puesto', $idOrden, $payload);
@@ -394,9 +404,13 @@ if (isPostRequest()) {
             $ordenModel->setIdOrden($idOrden);
             $ordenModel->setEstadoSalida($estadoSalida);
 
-            $sysPdo = Database::getConnection('system');
-            $sysPdo->beginTransaction();
-            try {
+            $resSalida = Database::ejecutarEnTransaccion('system', function () use (
+                $ordenModel,
+                $puestoModel,
+                $movModel,
+                $idOrden,
+                $estadoSalida
+            ): array {
                 $ord = $ordenModel->Transaccion(['peticion' => 'obtener_activa_bloqueo'])['data'];
                 $pMap = $puestoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
                 $puestoCod = (string) ($pMap[(string) $ord['id_puesto']]['codigo_puesto'] ?? 'taller');
@@ -416,13 +430,11 @@ if (isPostRequest()) {
                 $movModel->setMotivo($motivo);
                 $movModel->Transaccion(['peticion' => 'registrar']);
 
-                $sysPdo->commit();
-            } catch (Throwable $txErr) {
-                if ($sysPdo->inTransaction()) {
-                    $sysPdo->rollBack();
-                }
-                throw $txErr;
-            }
+                return ['ord' => $ord, 'puestoCod' => $puestoCod];
+            });
+
+            $ord = $resSalida['ord'];
+            $puestoCod = $resSalida['puestoCod'];
 
             $payload = ['id_orden' => $idOrden, 'id_puesto' => $ord['id_puesto']];
             registrarBitacora('OCUP', 'liberar', 'movimiento_puesto', $idOrden, $payload);

@@ -5,7 +5,7 @@ import {
     modificarRol,
     eliminarRol,
 } from '../Controllers/RolController.js';
-import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 $(() => {
@@ -192,24 +192,25 @@ $(() => {
         }
 
         const $btn = $('#btnGuardarRol');
-        $btn.prop('disabled', true).find('.s13-btn-spinner').removeClass('d-none');
+        setBotonCargando($btn, true);
+        try {
+            const modo = $('#rol_modo').val();
+            const payload = {
+                id_rol: $('#rol_id').val(),
+                nombre_rol: nom,
+                descripcion: $('#rol_descripcion').val().trim(),
+                estado: $('#rol_estado').prop('disabled') ? '1' : ($('#rol_estado').val() || '1'),
+                permisos: recolectarPermisos(),
+            };
 
-        const modo = $('#rol_modo').val();
-        const payload = {
-            id_rol: $('#rol_id').val(),
-            nombre_rol: nom,
-            descripcion: $('#rol_descripcion').val().trim(),
-            estado: $('#rol_estado').prop('disabled') ? '1' : ($('#rol_estado').val() || '1'),
-            permisos: recolectarPermisos(),
-        };
-
-        const res = modo === 'modificar' ? await modificarRol(payload) : await registrarRol(payload);
-        $btn.prop('disabled', false).find('.s13-btn-spinner').addClass('d-none');
-
-        mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Revisa los datos.'), res.ok ? 'success' : 'error');
-        if (res.ok) {
-            modal?.hide();
-            cargarRoles();
+            const res = modo === 'modificar' ? await modificarRol(payload) : await registrarRol(payload);
+            mostrarToast(res.mensaje || (res.ok ? 'Guardado.' : 'Revisa los datos.'), res.ok ? 'success' : 'error');
+            if (res.ok) {
+                modal?.hide();
+                cargarRoles();
+            }
+        } finally {
+            setBotonCargando($btn, false);
         }
     });
 

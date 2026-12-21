@@ -7,6 +7,7 @@ namespace App\Core;
 use Dotenv\Dotenv;
 use PDO;
 use PDOException;
+use Throwable;
 
 /**
  * Clase abstracta de conexión PDO dual (siga13_seguridad + siga13_sistema).
@@ -92,6 +93,57 @@ abstract class Database
             }
         }
         return self::$instances[$type];
+    }
+
+    /**
+     * Ejecuta una operación dentro de una transacción PDO atómica (beginTransaction / commit / rollBack).
+     * Si ya existe una transacción abierta en la conexión, participa en ella sin abrir otra.
+     *
+     * @template T
+     * @param callable(PDO): T $operacion
+     * @return T
+     */
+    public static function ejecutarEnTransaccion(string $type, callable $operacion): mixed
+    {
+        $pdo = self::getConnection($type);
+        $esRaiz = !$pdo->inTransaction();
+
+        if ($esRaiz) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            $resultado = $operacion($pdo);
+            if ($esRaiz && $pdo->inTransaction()) {
+                $pdo->commit();
+            }
+            return $resultado;
+        } catch (Throwable $e) {
+            if ($esRaiz && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * Atajo protegido para que los modelos ejecuten sus escrituras con commit/rollBack automático.
+     *
+     * @template T
+     * @param callable(PDO): T $operacion
+     * @return T
+     */
+    protected function conTransaccion(string $nombreBD, callable $operacion): mixed
+    {
+        return self::ejecutarEnTransaccion($nombreBD, function (PDO $pdo) use ($nombreBD, $operacion): mixed {
+            $this->pdo = $pdo;
+            $this->currentDbType = $nombreBD;
+            try {
+                return $operacion($pdo);
+            } finally {
+                $this->DestruirConexion();
+            }
+        });
     }
 
     protected function LlamarConexion(string $nombreBD = 'system', ?PDO &$pdo = null): PDO

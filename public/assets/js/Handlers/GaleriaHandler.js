@@ -11,6 +11,7 @@ import {
 import {
     mostrarToast,
     confirmarAccion,
+    setBotonCargando,
     escapeHtml,
 } from '../Helpers/MensajeriaHelper.js';
 
@@ -34,14 +35,6 @@ function formatearPeso(bytes) {
     if (n < 1024) return `${n} B`;
     if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`;
     return `${(n / 1048576).toFixed(2)} MB`;
-}
-
-function setBtnLoading($btn, loading) {
-    const $lbl = $btn.find('.s13-btn-label');
-    const $spn = $btn.find('.s13-btn-spinner');
-    $btn.prop('disabled', loading);
-    $lbl.toggleClass('d-none', loading);
-    $spn.toggleClass('d-none', !loading);
 }
 
 $(() => {
@@ -290,7 +283,7 @@ $(() => {
         }
 
         const $btn = $('#btnGuardarGaleria');
-        setBtnLoading($btn, true);
+        setBotonCargando($btn, true, true);
         try {
             const fd = new FormData(this);
             const res = modo === 'subir' ? await subirImagen(fd) : await modificarImagen(fd);
@@ -312,7 +305,7 @@ $(() => {
         } catch {
             mostrarToast('Ocurrió un error de conexión al guardar la imagen.', 'error');
         } finally {
-            setBtnLoading($btn, false);
+            setBotonCargando($btn, false, true);
         }
     });
 

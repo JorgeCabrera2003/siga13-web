@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
+use PDO;
 
 /**
  * Modelo dueño exclusivo de la tabla siga13_sistema.cliente (SRP).
@@ -75,27 +76,26 @@ final class Cliente extends Database
 
     private function buscarORegistrar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $stmt = $pdo->prepare('SELECT id_cliente FROM cliente WHERE cedula_rif = :ced LIMIT 1');
-        $stmt->execute([':ced' => $this->cedulaRif]);
-        if ($c = $stmt->fetch()) {
-            $this->DestruirConexion();
-            return ['ok' => true, 'resultado' => 200, 'data' => ['id_cliente' => (string) $c['id_cliente']]];
-        }
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $stmt = $pdo->prepare('SELECT id_cliente FROM cliente WHERE cedula_rif = :ced LIMIT 1');
+            $stmt->execute([':ced' => $this->cedulaRif]);
+            if ($c = $stmt->fetch()) {
+                return ['ok' => true, 'resultado' => 200, 'data' => ['id_cliente' => (string) $c['id_cliente']]];
+            }
 
-        $id = self::generarId('CLIE');
-        $pdo->prepare(
-            'INSERT INTO cliente (id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, estado)
-             VALUES (:id, :ced, :nom, :tel, :tipo, 1)'
-        )->execute([
-            ':id'   => $id,
-            ':ced'  => $this->cedulaRif,
-            ':nom'  => $this->nombreRazonSocial,
-            ':tel'  => $this->telefonoWhatsapp,
-            ':tipo' => $this->tipo,
-        ]);
-        $this->DestruirConexion();
+            $id = self::generarId('CLIE');
+            $pdo->prepare(
+                'INSERT INTO cliente (id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, estado)
+                 VALUES (:id, :ced, :nom, :tel, :tipo, 1)'
+            )->execute([
+                ':id'   => $id,
+                ':ced'  => $this->cedulaRif,
+                ':nom'  => $this->nombreRazonSocial,
+                ':tel'  => $this->telefonoWhatsapp,
+                ':tipo' => $this->tipo,
+            ]);
 
-        return ['ok' => true, 'resultado' => 201, 'data' => ['id_cliente' => $id]];
+            return ['ok' => true, 'resultado' => 201, 'data' => ['id_cliente' => $id]];
+        });
     }
 }

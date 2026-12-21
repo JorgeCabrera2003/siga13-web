@@ -7,7 +7,7 @@ import {
     limpiarBackupsAntiguos,
     urlDescargaBackup,
 } from '../Controllers/BackupController.js';
-import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 const ALCANCE_META = {
@@ -159,19 +159,20 @@ $(() => {
     $('#formCrearBackup').on('submit', async function (e) {
         e.preventDefault();
         const $btn = $('#btnConfirmarCrearBackup');
-        $btn.prop('disabled', true).find('.s13-btn-spinner').removeClass('d-none');
-
-        const res = await crearBackup({
-            alcance: $('#bk_alcance').val() || 'completo',
-            incluye_media: $('#bk_media').is(':checked') ? 1 : 0,
-            nota: $('#bk_nota').val().trim(),
-        });
-
-        $btn.prop('disabled', false).find('.s13-btn-spinner').addClass('d-none');
-        mostrarToast(res.mensaje || (res.ok ? 'Respaldo creado.' : 'No se pudo generar el respaldo.'), res.ok ? 'success' : 'error');
-        if (res.ok) {
-            modalCrear?.hide();
-            cargarBackups();
+        setBotonCargando($btn, true);
+        try {
+            const res = await crearBackup({
+                alcance: $('#bk_alcance').val() || 'completo',
+                incluye_media: $('#bk_media').is(':checked') ? 1 : 0,
+                nota: $('#bk_nota').val().trim(),
+            });
+            mostrarToast(res.mensaje || (res.ok ? 'Respaldo creado.' : 'No se pudo generar el respaldo.'), res.ok ? 'success' : 'error');
+            if (res.ok) {
+                modalCrear?.hide();
+                cargarBackups();
+            }
+        } finally {
+            setBotonCargando($btn, false);
         }
     });
 
@@ -184,15 +185,16 @@ $(() => {
             return;
         }
         const $btn = $('#btnConfirmarSubirBackup');
-        $btn.prop('disabled', true).find('.s13-btn-spinner').removeClass('d-none');
-
-        const res = await subirBackupZip(file, $('#bk_nota_subida').val().trim());
-        $btn.prop('disabled', false).find('.s13-btn-spinner').addClass('d-none');
-
-        mostrarToast(res.mensaje || (res.ok ? 'Copia cargada.' : 'Archivo inválido.'), res.ok ? 'success' : 'error');
-        if (res.ok) {
-            modalSubir?.hide();
-            cargarBackups();
+        setBotonCargando($btn, true);
+        try {
+            const res = await subirBackupZip(file, $('#bk_nota_subida').val().trim());
+            mostrarToast(res.mensaje || (res.ok ? 'Copia cargada.' : 'Archivo inválido.'), res.ok ? 'success' : 'error');
+            if (res.ok) {
+                modalSubir?.hide();
+                cargarBackups();
+            }
+        } finally {
+            setBotonCargando($btn, false);
         }
     });
 

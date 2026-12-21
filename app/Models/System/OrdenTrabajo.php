@@ -9,6 +9,7 @@ use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
 use InvalidArgumentException;
 use DateTimeImmutable;
+use PDO;
 use RuntimeException;
 
 /**
@@ -212,77 +213,76 @@ final class OrdenTrabajo extends Database
 
     private function registrar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $idOrden = self::generarId('ORDE');
-        $codOrden = 'OT-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
-        $fechaIng = $this->fechaIngreso !== '' ? $this->fechaIngreso : date('Y-m-d H:i:s');
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $idOrden = self::generarId('ORDE');
+            $codOrden = 'OT-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 5));
+            $fechaIng = $this->fechaIngreso !== '' ? $this->fechaIngreso : date('Y-m-d H:i:s');
 
-        $pdo->prepare(
-            'INSERT INTO orden_trabajo (id_orden, codigo_orden, id_vehiculo, id_cliente, id_puesto, id_trabajador_jefe, falla_reportada, estado_orden, fecha_ingreso)
-             VALUES (:id, :cod, :veh, :cli, :puesto, :mec, :falla, :est, :fecha_ing)'
-        )->execute([
-            ':id'        => $idOrden,
-            ':cod'       => $codOrden,
-            ':veh'       => $this->idVehiculo,
-            ':cli'       => $this->idCliente,
-            ':puesto'    => $this->idPuesto,
-            ':mec'       => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
-            ':falla'     => $this->fallaReportada,
-            ':est'       => $this->estadoOrden,
-            ':fecha_ing' => $fechaIng,
-        ]);
-        $this->DestruirConexion();
+            $pdo->prepare(
+                'INSERT INTO orden_trabajo (id_orden, codigo_orden, id_vehiculo, id_cliente, id_puesto, id_trabajador_jefe, falla_reportada, estado_orden, fecha_ingreso)
+                 VALUES (:id, :cod, :veh, :cli, :puesto, :mec, :falla, :est, :fecha_ing)'
+            )->execute([
+                ':id'        => $idOrden,
+                ':cod'       => $codOrden,
+                ':veh'       => $this->idVehiculo,
+                ':cli'       => $this->idCliente,
+                ':puesto'    => $this->idPuesto,
+                ':mec'       => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
+                ':falla'     => $this->fallaReportada,
+                ':est'       => $this->estadoOrden,
+                ':fecha_ing' => $fechaIng,
+            ]);
 
-        return ['ok' => true, 'resultado' => 201, 'data' => ['id_orden' => $idOrden, 'codigo_orden' => $codOrden]];
+            return ['ok' => true, 'resultado' => 201, 'data' => ['id_orden' => $idOrden, 'codigo_orden' => $codOrden]];
+        });
     }
 
     private function trasladar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $pdo->prepare('UPDATE orden_trabajo SET id_puesto = :dest, estado_orden = :est WHERE id_orden = :id')
-            ->execute([':dest' => $this->idPuestoDestino, ':est' => $this->estadoOrden, ':id' => $this->idOrden]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $pdo->prepare('UPDATE orden_trabajo SET id_puesto = :dest, estado_orden = :est WHERE id_orden = :id')
+                ->execute([':dest' => $this->idPuestoDestino, ':est' => $this->estadoOrden, ':id' => $this->idOrden]);
+            return ['ok' => true, 'resultado' => 200];
+        });
     }
 
     private function actualizarAvance(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $stmt = $pdo->prepare('SELECT id_orden FROM orden_trabajo WHERE id_orden = :id AND estado_orden IN ' . self::ESTADOS_ACTIVOS . ' LIMIT 1');
-        $stmt->execute([':id' => $this->idOrden]);
-        if (!$stmt->fetch()) {
-            $this->DestruirConexion();
-            throw new RuntimeException('La orden ya fue cerrada o no existe.');
-        }
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $stmt = $pdo->prepare('SELECT id_orden FROM orden_trabajo WHERE id_orden = :id AND estado_orden IN ' . self::ESTADOS_ACTIVOS . ' LIMIT 1');
+            $stmt->execute([':id' => $this->idOrden]);
+            if (!$stmt->fetch()) {
+                throw new RuntimeException('La orden ya fue cerrada o no existe.');
+            }
 
-        $params = [
-            ':est'  => $this->estadoOrden,
-            ':mec'  => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
-            ':diag' => $this->diagnosticoTecnico !== '' ? $this->diagnosticoTecnico : null,
-            ':id'   => $this->idOrden,
-        ];
-        $sqlFecha = '';
-        if ($this->fechaIngreso !== '') {
-            $sqlFecha = ', fecha_ingreso = :fecha_ing';
-            $params[':fecha_ing'] = $this->fechaIngreso;
-        }
+            $params = [
+                ':est'  => $this->estadoOrden,
+                ':mec'  => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
+                ':diag' => $this->diagnosticoTecnico !== '' ? $this->diagnosticoTecnico : null,
+                ':id'   => $this->idOrden,
+            ];
+            $sqlFecha = '';
+            if ($this->fechaIngreso !== '') {
+                $sqlFecha = ', fecha_ingreso = :fecha_ing';
+                $params[':fecha_ing'] = $this->fechaIngreso;
+            }
 
-        $pdo->prepare(
-            "UPDATE orden_trabajo
-             SET estado_orden = :est, id_trabajador_jefe = :mec, diagnostico_tecnico = :diag{$sqlFecha}
-             WHERE id_orden = :id"
-        )->execute($params);
-        $this->DestruirConexion();
+            $pdo->prepare(
+                "UPDATE orden_trabajo
+                 SET estado_orden = :est, id_trabajador_jefe = :mec, diagnostico_tecnico = :diag{$sqlFecha}
+                 WHERE id_orden = :id"
+            )->execute($params);
 
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Avance del vehículo actualizado.', 'data' => ['id_orden' => $this->idOrden]];
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Avance del vehículo actualizado.', 'data' => ['id_orden' => $this->idOrden]];
+        });
     }
 
     private function cerrarSalida(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $pdo->prepare('UPDATE orden_trabajo SET estado_orden = :est, fecha_entrega = NOW(), id_puesto = NULL WHERE id_orden = :id')
-            ->execute([':est' => $this->estadoSalida, ':id' => $this->idOrden]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $pdo->prepare('UPDATE orden_trabajo SET estado_orden = :est, fecha_entrega = NOW(), id_puesto = NULL WHERE id_orden = :id')
+                ->execute([':est' => $this->estadoSalida, ':id' => $this->idOrden]);
+            return ['ok' => true, 'resultado' => 200];
+        });
     }
 }

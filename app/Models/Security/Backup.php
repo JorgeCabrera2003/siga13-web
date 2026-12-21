@@ -255,31 +255,41 @@ final class Backup extends Database
             $sha256 = (string) hash_file('sha256', $rutaDestino);
             $tamano = (int) (filesize($rutaDestino) ?: 0);
 
-            $pdo = $this->LlamarConexion('security');
-            $pdo->prepare(
-                'INSERT INTO respaldo
-                 (id_respaldo, nombre_archivo, ruta_relativa, alcance, incluye_media, tamano_bytes, sha256, nota, origen, id_usuario_registro, usuario_tag)
-                 VALUES (:id, :nom, :ruta, :alc, :med, :tam, :sha, :nota, :ori, :usu, :tag)'
-            )->execute([
-                ':id'   => $id,
-                ':nom'  => $nombreArchivo,
-                ':ruta' => $rutaRelativa,
-                ':alc'  => $alcance,
-                ':med'  => $incluyeMedia ? 1 : 0,
-                ':tam'  => $tamano,
-                ':sha'  => $sha256,
-                ':nota' => $nota,
-                ':ori'  => $origen,
-                ':usu'  => $idUsuario,
-                ':tag'  => substr($usuarioTag, 0, 50),
-            ]);
+            return $this->conTransaccion('security', function (PDO $pdo) use (
+                $id,
+                $nombreArchivo,
+                $rutaRelativa,
+                $alcance,
+                $incluyeMedia,
+                $tamano,
+                $sha256,
+                $nota,
+                $origen,
+                $idUsuario,
+                $usuarioTag
+            ): array {
+                $pdo->prepare(
+                    'INSERT INTO respaldo
+                     (id_respaldo, nombre_archivo, ruta_relativa, alcance, incluye_media, tamano_bytes, sha256, nota, origen, id_usuario_registro, usuario_tag)
+                     VALUES (:id, :nom, :ruta, :alc, :med, :tam, :sha, :nota, :ori, :usu, :tag)'
+                )->execute([
+                    ':id'   => $id,
+                    ':nom'  => $nombreArchivo,
+                    ':ruta' => $rutaRelativa,
+                    ':alc'  => $alcance,
+                    ':med'  => $incluyeMedia ? 1 : 0,
+                    ':tam'  => $tamano,
+                    ':sha'  => $sha256,
+                    ':nota' => $nota,
+                    ':ori'  => $origen,
+                    ':usu'  => $idUsuario,
+                    ':tag'  => substr($usuarioTag, 0, 50),
+                ]);
 
-            $row = $pdo->prepare('SELECT * FROM respaldo WHERE id_respaldo = :id LIMIT 1');
-            $row->execute([':id' => $id]);
-            $data = $row->fetch() ?: ['id_respaldo' => $id, 'nombre_archivo' => $nombreArchivo];
-            $this->DestruirConexion();
-
-            return $data;
+                $row = $pdo->prepare('SELECT * FROM respaldo WHERE id_respaldo = :id LIMIT 1');
+                $row->execute([':id' => $id]);
+                return $row->fetch() ?: ['id_respaldo' => $id, 'nombre_archivo' => $nombreArchivo];
+            });
         } catch (\Throwable $e) {
             @$zip->close();
             if (is_file($rutaTempZip)) {
@@ -330,32 +340,43 @@ final class Backup extends Database
             : (string) ($manifest['nota'] ?? 'Copia externa cargada manualmente');
         $usuarioActual = $_SESSION['user'] ?? [];
 
-        $pdo = $this->LlamarConexion('security');
-        $pdo->prepare(
-            'INSERT INTO respaldo
-             (id_respaldo, nombre_archivo, ruta_relativa, alcance, incluye_media, tamano_bytes, sha256, nota, origen, id_usuario_registro, usuario_tag)
-             VALUES (:id, :nom, :ruta, :alc, :med, :tam, :sha, :nota, :ori, :usu, :tag)'
-        )->execute([
-            ':id'   => $id,
-            ':nom'  => $nombreArchivo,
-            ':ruta' => $rutaRelativa,
-            ':alc'  => $alcance,
-            ':med'  => $incluyeMedia,
-            ':tam'  => (int) (filesize($rutaDestino) ?: $tamano),
-            ':sha'  => $sha256,
-            ':nota' => mb_substr($nota, 0, 180),
-            ':ori'  => 'subido',
-            ':usu'  => $usuarioActual['id_usuario'] ?? null,
-            ':tag'  => substr((string) ($usuarioActual['username'] ?? 'admin'), 0, 50),
-        ]);
-        $this->DestruirConexion();
+        return $this->conTransaccion('security', function (PDO $pdo) use (
+            $id,
+            $nombreArchivo,
+            $rutaRelativa,
+            $alcance,
+            $incluyeMedia,
+            $rutaDestino,
+            $tamano,
+            $sha256,
+            $nota,
+            $usuarioActual
+        ): array {
+            $pdo->prepare(
+                'INSERT INTO respaldo
+                 (id_respaldo, nombre_archivo, ruta_relativa, alcance, incluye_media, tamano_bytes, sha256, nota, origen, id_usuario_registro, usuario_tag)
+                 VALUES (:id, :nom, :ruta, :alc, :med, :tam, :sha, :nota, :ori, :usu, :tag)'
+            )->execute([
+                ':id'   => $id,
+                ':nom'  => $nombreArchivo,
+                ':ruta' => $rutaRelativa,
+                ':alc'  => $alcance,
+                ':med'  => $incluyeMedia,
+                ':tam'  => (int) (filesize($rutaDestino) ?: $tamano),
+                ':sha'  => $sha256,
+                ':nota' => mb_substr($nota, 0, 180),
+                ':ori'  => 'subido',
+                ':usu'  => $usuarioActual['id_usuario'] ?? null,
+                ':tag'  => substr((string) ($usuarioActual['username'] ?? 'admin'), 0, 50),
+            ]);
 
-        return [
-            'ok'        => true,
-            'resultado' => 201,
-            'mensaje'   => 'Copia de seguridad verificada y cargada al historial.',
-            'data'      => ['id_respaldo' => $id, 'nombre_archivo' => $nombreArchivo],
-        ];
+            return [
+                'ok'        => true,
+                'resultado' => 201,
+                'mensaje'   => 'Copia de seguridad verificada y cargada al historial.',
+                'data'      => ['id_respaldo' => $id, 'nombre_archivo' => $nombreArchivo],
+            ];
+        });
     }
 
     private function restaurar(): array
@@ -445,56 +466,64 @@ final class Backup extends Database
 
     private function eliminar(): array
     {
-        $pdo = $this->LlamarConexion('security');
-        $row = $this->buscarRegistro($pdo, $this->idRespaldo);
-        $abs = $this->resolverRutaSegura((string) $row['nombre_archivo']);
+        $res = $this->conTransaccion('security', function (PDO $pdo): array {
+            $row = $this->buscarRegistro($pdo, $this->idRespaldo);
+            $abs = $this->resolverRutaSegura((string) $row['nombre_archivo']);
+            $pdo->prepare('DELETE FROM respaldo WHERE id_respaldo = :id')->execute([':id' => $this->idRespaldo]);
+            return ['row' => $row, 'abs' => $abs];
+        });
 
-        $pdo->prepare('DELETE FROM respaldo WHERE id_respaldo = :id')->execute([':id' => $this->idRespaldo]);
-        $this->DestruirConexion();
-
-        if (is_file($abs)) {
-            @unlink($abs);
+        if (is_file($res['abs'])) {
+            @unlink($res['abs']);
         }
 
         return [
             'ok'        => true,
             'resultado' => 200,
             'mensaje'   => 'Respaldo eliminado correctamente.',
-            'data'      => ['id_respaldo' => $this->idRespaldo, 'nombre_archivo' => $row['nombre_archivo']],
+            'data'      => ['id_respaldo' => $this->idRespaldo, 'nombre_archivo' => $res['row']['nombre_archivo']],
         ];
     }
 
     private function limpiarAntiguos(): array
     {
-        $pdo = $this->LlamarConexion('security');
-        $rows = $pdo->query(
-            'SELECT id_respaldo, nombre_archivo FROM respaldo ORDER BY creado_en DESC'
-        )->fetchAll();
+        $res = $this->conTransaccion('security', function (PDO $pdo): array {
+            $rows = $pdo->query(
+                'SELECT id_respaldo, nombre_archivo FROM respaldo ORDER BY creado_en DESC'
+            )->fetchAll();
 
-        if (count($rows) <= self::RETENER_ULTIMOS) {
-            $this->DestruirConexion();
+            if (count($rows) <= self::RETENER_ULTIMOS) {
+                return ['total' => count($rows), 'rutas' => []];
+            }
+
+            $aBorrar = array_slice($rows, self::RETENER_ULTIMOS);
+            $delStmt = $pdo->prepare('DELETE FROM respaldo WHERE id_respaldo = :id');
+            $rutas = [];
+
+            foreach ($aBorrar as $r) {
+                $delStmt->execute([':id' => $r['id_respaldo']]);
+                $rutas[] = $this->resolverRutaSegura((string) $r['nombre_archivo']);
+            }
+
+            return ['total' => count($rows), 'rutas' => $rutas];
+        });
+
+        if ($res['rutas'] === []) {
             return [
                 'ok'        => true,
                 'resultado' => 200,
-                'mensaje'   => 'No hay copias antiguas para limpiar; se conservan los últimos ' . count($rows) . ' respaldos.',
+                'mensaje'   => 'No hay copias antiguas para limpiar; se conservan los últimos ' . $res['total'] . ' respaldos.',
                 'data'      => ['eliminados' => 0],
             ];
         }
 
-        $aBorrar = array_slice($rows, self::RETENER_ULTIMOS);
-        $delStmt = $pdo->prepare('DELETE FROM respaldo WHERE id_respaldo = :id');
-        $count = 0;
-
-        foreach ($aBorrar as $r) {
-            $delStmt->execute([':id' => $r['id_respaldo']]);
-            $abs = $this->resolverRutaSegura((string) $r['nombre_archivo']);
+        foreach ($res['rutas'] as $abs) {
             if (is_file($abs)) {
                 @unlink($abs);
             }
-            $count++;
         }
+        $count = count($res['rutas']);
 
-        $this->DestruirConexion();
         return [
             'ok'        => true,
             'resultado' => 200,
@@ -760,49 +789,50 @@ final class Backup extends Database
     {
         $ds = defined('DS') ? DS : DIRECTORY_SEPARATOR;
         $dir = $this->backupDir();
-        $pdo = $this->LlamarConexion('security');
-        $ins = $pdo->prepare(
-            'INSERT IGNORE INTO respaldo
-             (id_respaldo, nombre_archivo, ruta_relativa, alcance, incluye_media, tamano_bytes, sha256, nota, origen, usuario_tag, creado_en)
-             VALUES (:id, :nom, :ruta, :alc, :med, :tam, :sha, :nota, :ori, :tag, :cre)'
-        );
 
-        foreach (glob($dir . $ds . '*.zip') ?: [] as $zipFile) {
-            $nombre = basename($zipFile);
-            $zip = new ZipArchive();
-            if ($zip->open($zipFile) !== true) {
-                continue;
-            }
-            $raw = $zip->getFromName('manifest.json');
-            $zip->close();
-            $m = is_string($raw) ? json_decode($raw, true) : null;
-            if (!is_array($m) || empty($m['id_respaldo'])) {
-                continue;
-            }
-            $creado = !empty($m['creado_en']) ? date('Y-m-d H:i:s', strtotime((string) $m['creado_en'])) : date('Y-m-d H:i:s', filemtime($zipFile) ?: time());
-            $ins->execute([
-                ':id'   => substr((string) $m['id_respaldo'], 0, 35),
-                ':nom'  => substr($nombre, 0, 120),
-                ':ruta' => self::DIR_RELATIVA . '/' . $nombre,
-                ':alc'  => in_array($m['alcance'] ?? 'completo', ['completo', 'sistema', 'seguridad'], true) ? $m['alcance'] : 'completo',
-                ':med'  => !empty($m['incluye_media']) ? 1 : 0,
-                ':tam'  => (int) (filesize($zipFile) ?: 0),
-                ':sha'  => (string) hash_file('sha256', $zipFile),
-                ':nota' => mb_substr((string) ($m['nota'] ?? 'Respaldo en disco'), 0, 180),
-                ':ori'  => in_array($m['origen'] ?? 'manual', ['manual', 'automatico', 'pre_restauracion', 'subido'], true) ? $m['origen'] : 'manual',
-                ':tag'  => substr((string) ($m['creado_por'] ?? 'sistema'), 0, 50),
-                ':cre'  => $creado,
-            ]);
-        }
+        $this->conTransaccion('security', function (PDO $pdo) use ($dir, $ds): void {
+            $ins = $pdo->prepare(
+                'INSERT IGNORE INTO respaldo
+                 (id_respaldo, nombre_archivo, ruta_relativa, alcance, incluye_media, tamano_bytes, sha256, nota, origen, usuario_tag, creado_en)
+                 VALUES (:id, :nom, :ruta, :alc, :med, :tam, :sha, :nota, :ori, :tag, :cre)'
+            );
 
-        // Purgar filas cuya copia física ya no existe tras restaurar un punto anterior
-        $rows = $pdo->query('SELECT id_respaldo, nombre_archivo FROM respaldo')->fetchAll();
-        $del = $pdo->prepare('DELETE FROM respaldo WHERE id_respaldo = :id');
-        foreach ($rows as $r) {
-            if (!is_file($dir . $ds . basename((string) $r['nombre_archivo']))) {
-                $del->execute([':id' => $r['id_respaldo']]);
+            foreach (glob($dir . $ds . '*.zip') ?: [] as $zipFile) {
+                $nombre = basename($zipFile);
+                $zip = new ZipArchive();
+                if ($zip->open($zipFile) !== true) {
+                    continue;
+                }
+                $raw = $zip->getFromName('manifest.json');
+                $zip->close();
+                $m = is_string($raw) ? json_decode($raw, true) : null;
+                if (!is_array($m) || empty($m['id_respaldo'])) {
+                    continue;
+                }
+                $creado = !empty($m['creado_en']) ? date('Y-m-d H:i:s', strtotime((string) $m['creado_en'])) : date('Y-m-d H:i:s', filemtime($zipFile) ?: time());
+                $ins->execute([
+                    ':id'   => substr((string) $m['id_respaldo'], 0, 35),
+                    ':nom'  => substr($nombre, 0, 120),
+                    ':ruta' => self::DIR_RELATIVA . '/' . $nombre,
+                    ':alc'  => in_array($m['alcance'] ?? 'completo', ['completo', 'sistema', 'seguridad'], true) ? $m['alcance'] : 'completo',
+                    ':med'  => !empty($m['incluye_media']) ? 1 : 0,
+                    ':tam'  => (int) (filesize($zipFile) ?: 0),
+                    ':sha'  => (string) hash_file('sha256', $zipFile),
+                    ':nota' => mb_substr((string) ($m['nota'] ?? 'Respaldo en disco'), 0, 180),
+                    ':ori'  => in_array($m['origen'] ?? 'manual', ['manual', 'automatico', 'pre_restauracion', 'subido'], true) ? $m['origen'] : 'manual',
+                    ':tag'  => substr((string) ($m['creado_por'] ?? 'sistema'), 0, 50),
+                    ':cre'  => $creado,
+                ]);
             }
-        }
-        $this->DestruirConexion();
+
+            // Purgar filas cuya copia física ya no existe tras restaurar un punto anterior
+            $rows = $pdo->query('SELECT id_respaldo, nombre_archivo FROM respaldo')->fetchAll();
+            $del = $pdo->prepare('DELETE FROM respaldo WHERE id_respaldo = :id');
+            foreach ($rows as $r) {
+                if (!is_file($dir . $ds . basename((string) $r['nombre_archivo']))) {
+                    $del->execute([':id' => $r['id_respaldo']]);
+                }
+            }
+        });
     }
 }

@@ -8,6 +8,7 @@ use App\Core\Database;
 use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
+use PDO;
 use RuntimeException;
 
 /**
@@ -108,46 +109,46 @@ final class MarcaVehiculo extends Database
 
     private function registrar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'marca_vehiculo', 'nombre_marca', $this->nombreMarca, 'id_marca', '',
-            'Esa marca ya está registrada.',
-            'Esa marca está en la Papelera de Reciclaje. Restáurala desde ahí.'
-        );
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'marca_vehiculo', 'nombre_marca', $this->nombreMarca, 'id_marca', '',
+                'Esa marca ya está registrada.',
+                'Esa marca está en la Papelera de Reciclaje. Restáurala desde ahí.'
+            );
 
-        $this->id = self::generarIdPorEntidad('marca_vehiculo');
-        $pdo->prepare('INSERT INTO marca_vehiculo (id_marca, nombre_marca, estado) VALUES (:id, :nom, 1)')
-            ->execute([':id' => $this->id, ':nom' => $this->nombreMarca]);
+            $this->id = self::generarIdPorEntidad('marca_vehiculo');
+            $pdo->prepare('INSERT INTO marca_vehiculo (id_marca, nombre_marca, estado) VALUES (:id, :nom, 1)')
+                ->execute([':id' => $this->id, ':nom' => $this->nombreMarca]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, 'Marca');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Marca registrada correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, 'Marca');
+            return ['ok' => true, 'resultado' => 201, 'mensaje' => 'Marca registrada correctamente.', 'data' => $row];
+        });
     }
 
     private function modificar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, 'Marca no encontrada');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'marca_vehiculo', 'nombre_marca', $this->nombreMarca, 'id_marca', $this->id,
-            'Ya existe otra marca con ese nombre.',
-            'Esa marca está en la Papelera de Reciclaje.'
-        );
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, 'Marca no encontrada');
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'marca_vehiculo', 'nombre_marca', $this->nombreMarca, 'id_marca', $this->id,
+                'Ya existe otra marca con ese nombre.',
+                'Esa marca está en la Papelera de Reciclaje.'
+            );
 
-        $pdo->prepare('UPDATE marca_vehiculo SET nombre_marca = :nom, estado = :est WHERE id_marca = :id AND eliminado_en IS NULL')
-            ->execute([':id' => $this->id, ':nom' => $this->nombreMarca, ':est' => $this->estado]);
+            $pdo->prepare('UPDATE marca_vehiculo SET nombre_marca = :nom, estado = :est WHERE id_marca = :id AND eliminado_en IS NULL')
+                ->execute([':id' => $this->id, ':nom' => $this->nombreMarca, ':est' => $this->estado]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, 'Marca');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Marca actualizada correctamente.', 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, 'Marca');
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Marca actualizada correctamente.', 'data' => $row];
+        });
     }
 
     private function eliminar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, 'Marca no encontrada');
-        $this->marcarEliminacionLogicaTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, true);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Marca enviada a la Papelera.', 'data' => ['id_marca' => $this->id]];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, 'Marca no encontrada');
+            $this->marcarEliminacionLogicaTabla($pdo, 'marca_vehiculo', 'id_marca', $this->id, true);
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Marca enviada a la Papelera.', 'data' => ['id_marca' => $this->id]];
+        });
     }
 }

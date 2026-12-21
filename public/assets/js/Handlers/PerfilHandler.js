@@ -5,7 +5,7 @@ import {
     quitarFotoPerfil,
 } from '../Controllers/PerfilController.js';
 import { validarCampo, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
-import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 
 $(() => {
     const $formDatos = $('#formPerfilDatos');
@@ -140,7 +140,7 @@ $(() => {
         fd.append('foto', file);
         fd.append('objetivo', String($inpObjetivo.val() || 'ambos'));
 
-        $btnSubirFoto.prop('disabled', true).find('.s13-btn-spinner').removeClass('d-none');
+        setBotonCargando($btnSubirFoto, true);
         try {
             const res = await subirFotoPerfil(fd);
             mostrarToast(res.mensaje || (res.ok ? 'Foto actualizada.' : 'No se pudo subir la foto.'), res.ok ? 'success' : 'error');
@@ -149,7 +149,7 @@ $(() => {
                 modalFoto?.hide();
             }
         } finally {
-            $btnSubirFoto.prop('disabled', false).find('.s13-btn-spinner').addClass('d-none');
+            setBotonCargando($btnSubirFoto, false);
         }
     });
 

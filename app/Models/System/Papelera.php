@@ -139,45 +139,46 @@ final class Papelera extends Database
     private function restaurar(): array
     {
         $cfg = self::ENTIDADES[$this->entidad];
-        $pdo = $this->LlamarConexion($cfg['db']);
-        $row = $this->buscarEnPapelera($pdo, $this->entidad, $cfg['pk'], $this->idRegistro);
+        return $this->conTransaccion($cfg['db'], function (PDO $pdo) use ($cfg): array {
+            $row = $this->buscarEnPapelera($pdo, $this->entidad, $cfg['pk'], $this->idRegistro);
 
-        $setEstado = $cfg['tiene_estado'] ? ', estado = 1' : '';
-        $pdo->prepare(
-            "UPDATE `{$this->entidad}` SET eliminado_en = NULL, eliminado_por = NULL{$setEstado} WHERE `{$cfg['pk']}` = :id"
-        )->execute([':id' => $this->idRegistro]);
+            $setEstado = $cfg['tiene_estado'] ? ', estado = 1' : '';
+            $pdo->prepare(
+                "UPDATE `{$this->entidad}` SET eliminado_en = NULL, eliminado_por = NULL{$setEstado} WHERE `{$cfg['pk']}` = :id"
+            )->execute([':id' => $this->idRegistro]);
 
-        $this->DestruirConexion();
-        return [
-            'ok'        => true,
-            'resultado' => 200,
-            'mensaje'   => 'Elemento restaurado correctamente.',
-            'data'      => ['entidad' => $this->entidad, 'id_registro' => $this->idRegistro, 'nombre' => $row[$cfg['pk']]],
-        ];
+            return [
+                'ok'        => true,
+                'resultado' => 200,
+                'mensaje'   => 'Elemento restaurado correctamente.',
+                'data'      => ['entidad' => $this->entidad, 'id_registro' => $this->idRegistro, 'nombre' => $row[$cfg['pk']]],
+            ];
+        });
     }
 
     private function eliminarDefinitivo(): array
     {
         $cfg = self::ENTIDADES[$this->entidad];
-        $pdo = $this->LlamarConexion($cfg['db']);
-        $row = $this->buscarEnPapelera($pdo, $this->entidad, $cfg['pk'], $this->idRegistro);
+        $absBorrar = $this->conTransaccion($cfg['db'], function (PDO $pdo) use ($cfg): ?string {
+            $row = $this->buscarEnPapelera($pdo, $this->entidad, $cfg['pk'], $this->idRegistro);
 
-        try {
-            $pdo->prepare("DELETE FROM `{$this->entidad}` WHERE `{$cfg['pk']}` = :id AND eliminado_en IS NOT NULL")
-                ->execute([':id' => $this->idRegistro]);
-        } catch (\Throwable) {
-            $this->DestruirConexion();
-            throw new InvalidArgumentException('No se puede borrar definitivamente porque está vinculada a historial u otros registros del sistema.');
-        }
-
-        if ($this->entidad === 'imagen' && !empty($row['url_acceso'])) {
-            $abs = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, (string) $row['url_acceso']);
-            if (is_file($abs)) {
-                @unlink($abs);
+            try {
+                $pdo->prepare("DELETE FROM `{$this->entidad}` WHERE `{$cfg['pk']}` = :id AND eliminado_en IS NOT NULL")
+                    ->execute([':id' => $this->idRegistro]);
+            } catch (\Throwable) {
+                throw new InvalidArgumentException('No se puede borrar definitivamente porque está vinculada a historial u otros registros del sistema.');
             }
+
+            if ($this->entidad === 'imagen' && !empty($row['url_acceso'])) {
+                return BASE_PATH . DS . 'public' . DS . str_replace('/', DS, (string) $row['url_acceso']);
+            }
+            return null;
+        });
+
+        if ($absBorrar !== null && is_file($absBorrar)) {
+            @unlink($absBorrar);
         }
 
-        $this->DestruirConexion();
         return [
             'ok'        => true,
             'resultado' => 200,

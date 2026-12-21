@@ -6,7 +6,7 @@ import {
     eliminarCategoria,
 } from '../Controllers/CategoriaRepuestoController.js';
 import { validarCampo, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
-import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import {
     renderDataTable,
     showTableSkeleton,
@@ -46,10 +46,7 @@ $(() => {
         $btnGuardar.find('.s13-btn-label').text(esEdicion ? 'Guardar Cambios' : 'Guardar Grupo');
     }
 
-    function toggleBotonGuardando(cargando) {
-        $btnGuardar.prop('disabled', cargando);
-        $btnGuardar.find('.s13-btn-spinner').toggleClass('d-none', !cargando);
-    }
+    const setGuardando = (cargando) => setBotonCargando($btnGuardar, cargando);
 
     const mapFilaCategoria = (r) => {
         const esConsumible = r.tipo === 'consumible';
@@ -146,7 +143,7 @@ $(() => {
             descripcion: String($inpDesc.val() ?? '').trim(),
         };
 
-        toggleBotonGuardando(true);
+        setGuardando(true);
         try {
             const res = id
                 ? await modificarCategoria({ ...payload, id_categoria: id, estado: String($inpEstado.val() ?? '1') })
@@ -158,7 +155,7 @@ $(() => {
                 upsertDataTableRow('#tablaCategorias', res.data.id_categoria, res.data, mapFilaCategoria);
             }
         } finally {
-            toggleBotonGuardando(false);
+            setGuardando(false);
         }
     });
 

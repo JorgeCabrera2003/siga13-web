@@ -252,28 +252,37 @@ function registrarBitacora(
             return;
         }
 
-        $secPdo = Database::getConnection('security');
-        $modStmt = $secPdo->prepare('SELECT id_modulo FROM modulo WHERE codigo_modulo = :cod LIMIT 1');
-        $modStmt->execute([':cod' => $codigoModulo]);
-        $idModulo = $modStmt->fetchColumn();
-        if (!$idModulo) {
-            return;
-        }
+        Database::ejecutarEnTransaccion('security', function (PDO $secPdo) use (
+            $idUsuario,
+            $codigoModulo,
+            $codigoTransaccion,
+            $tablaAfectada,
+            $idRegistro,
+            $accion,
+            $detalle
+        ): void {
+            $modStmt = $secPdo->prepare('SELECT id_modulo FROM modulo WHERE codigo_modulo = :cod LIMIT 1');
+            $modStmt->execute([':cod' => $codigoModulo]);
+            $idModulo = $modStmt->fetchColumn();
+            if (!$idModulo) {
+                return;
+            }
 
-        $secPdo->prepare(
-            'INSERT INTO bitacora (id_bitacora, id_usuario, id_modulo, codigo_transaccion, tabla_afectada, id_registro, accion, detalle_json, ip_origen)
-             VALUES (:id, :usu, :mod, :cod_tx, :tabla, :reg, :acc, :det, :ip)'
-        )->execute([
-            ':id'     => generarIdNomenclatura('BITA'),
-            ':usu'    => $idUsuario,
-            ':mod'    => $idModulo,
-            ':cod_tx' => $codigoTransaccion,
-            ':tabla'  => $tablaAfectada,
-            ':reg'    => $idRegistro,
-            ':acc'    => strtoupper($accion),
-            ':det'    => $detalle !== null ? json_encode($detalle, JSON_UNESCAPED_UNICODE) : null,
-            ':ip'     => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
-        ]);
+            $secPdo->prepare(
+                'INSERT INTO bitacora (id_bitacora, id_usuario, id_modulo, codigo_transaccion, tabla_afectada, id_registro, accion, detalle_json, ip_origen)
+                 VALUES (:id, :usu, :mod, :cod_tx, :tabla, :reg, :acc, :det, :ip)'
+            )->execute([
+                ':id'     => generarIdNomenclatura('BITA'),
+                ':usu'    => $idUsuario,
+                ':mod'    => $idModulo,
+                ':cod_tx' => $codigoTransaccion,
+                ':tabla'  => $tablaAfectada,
+                ':reg'    => $idRegistro,
+                ':acc'    => strtoupper($accion),
+                ':det'    => $detalle !== null ? json_encode($detalle, JSON_UNESCAPED_UNICODE) : null,
+                ':ip'     => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
+            ]);
+        });
     } catch (Throwable $e) {
         error_log('[SIGA13 Bitacora] ' . $e->getMessage());
     }
@@ -289,6 +298,21 @@ function mensajeErrorSeguro(Throwable $e): string
 }
 
 /**
+ * Verifica si un texto contiene al menos una subcadena de la lista (case-insensitive).
+ *
+ * @param string[] $agujas
+ */
+function contieneAlguna(string $texto, array $agujas): bool
+{
+    foreach ($agujas as $aguja) {
+        if (str_contains($texto, $aguja)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Resuelve el código de estado HTTP semántico (400/401/403/404/409/422/500) según la excepción.
  */
 function resolverCodigoHttpError(Throwable $e, int $fallback = 422): int
@@ -299,46 +323,19 @@ function resolverCodigoHttpError(Throwable $e, int $fallback = 422): int
 
     $msg = mb_strtolower($e->getMessage());
 
-    if (str_contains($msg, 'credenciales') || str_contains($msg, 'no autenticad') || str_contains($msg, 'sesión expirada')) {
-        return 401;
-    }
-    if (str_contains($msg, 'inactiva') || str_contains($msg, 'permiso')) {
-        return 403;
-    }
-    if (
-        str_contains($msg, 'no encontrado')
-        || str_contains($msg, 'no encontrada')
-        || str_contains($msg, 'no existe')
-        || str_contains($msg, 'no se encontró')
-    ) {
-        return 404;
-    }
-    if (
-        str_contains($msg, 'ya existe')
-        || str_contains($msg, 'ya pertenece')
-        || str_contains($msg, 'ya tiene')
-        || str_contains($msg, 'ya está ocupado')
-        || str_contains($msg, 'ya se encuentra')
-        || str_contains($msg, 'ya fue cerrada')
-        || str_contains($msg, 'ya fue liberada')
-        || str_contains($msg, 'mientras tenga')
-        || str_contains($msg, 'protegida')
-        || str_contains($msg, 'protegido')
-        || str_contains($msg, 'vinculada')
-        || str_contains($msg, 'dañado')
-        || str_contains($msg, 'no supera')
-        || str_contains($msg, 'saca primero')
-        || str_contains($msg, 'no puede recibir vehículos')
-        || str_contains($msg, 'no puede desactivarse')
-        || str_contains($msg, 'no puedes suspender')
-        || str_contains($msg, 'no puedes enviar')
-    ) {
-        return 409;
-    }
-    if ($e instanceof InvalidArgumentException) {
-        return 422;
-    }
-    return $fallback;
+    return match (true) {
+        contieneAlguna($msg, ['credenciales', 'no autenticad', 'sesión expirada']) => 401,
+        contieneAlguna($msg, ['inactiva', 'permiso']) => 403,
+        contieneAlguna($msg, ['no encontrado', 'no encontrada', 'no existe', 'no se encontró']) => 404,
+        contieneAlguna($msg, [
+            'ya existe', 'ya pertenece', 'ya tiene', 'ya está ocupado', 'ya se encuentra',
+            'ya fue cerrada', 'ya fue liberada', 'mientras tenga', 'protegida', 'protegido',
+            'vinculada', 'dañado', 'no supera', 'saca primero', 'no puede recibir vehículos',
+            'no puede desactivarse', 'no puedes suspender', 'no puedes enviar', 'modelos activos',
+        ]) => 409,
+        $e instanceof InvalidArgumentException => 422,
+        default => $fallback,
+    };
 }
 
 /**

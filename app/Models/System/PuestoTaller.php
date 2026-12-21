@@ -9,6 +9,7 @@ use App\Traits\CrudEntityTrait;
 use App\Traits\IdGeneratorTrait;
 use App\Traits\ValidationTrait;
 use InvalidArgumentException;
+use PDO;
 use RuntimeException;
 
 /**
@@ -141,77 +142,77 @@ final class PuestoTaller extends Database
 
     private function registrar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'puesto_taller', 'codigo_puesto', $this->codigoPuesto, 'id_puesto', '',
-            "Ya existe un puesto con el código {$this->codigoPuesto}.", null, false
-        );
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'puesto_taller', 'codigo_puesto', $this->codigoPuesto, 'id_puesto', '',
+                "Ya existe un puesto con el código {$this->codigoPuesto}.", null, false
+            );
 
-        $id = self::generarId('PUES');
-        $pdo->prepare(
-            'INSERT INTO puesto_taller (id_puesto, codigo_puesto, nombre_puesto, zona, especialidad_sugerida, pos_x, pos_y, estado_fisico)
-             VALUES (:id, :cod, :nom, :zona, :esp, :x, :y, :est)'
-        )->execute([
-            ':id'   => $id,
-            ':cod'  => $this->codigoPuesto,
-            ':nom'  => $this->nombrePuesto,
-            ':zona' => $this->zona,
-            ':esp'  => $this->especialidadSugerida ?: 'General',
-            ':x'    => $this->posX,
-            ':y'    => $this->posY,
-            ':est'  => $this->estadoFisico,
-        ]);
+            $id = self::generarId('PUES');
+            $pdo->prepare(
+                'INSERT INTO puesto_taller (id_puesto, codigo_puesto, nombre_puesto, zona, especialidad_sugerida, pos_x, pos_y, estado_fisico)
+                 VALUES (:id, :cod, :nom, :zona, :esp, :x, :y, :est)'
+            )->execute([
+                ':id'   => $id,
+                ':cod'  => $this->codigoPuesto,
+                ':nom'  => $this->nombrePuesto,
+                ':zona' => $this->zona,
+                ':esp'  => $this->especialidadSugerida ?: 'General',
+                ':x'    => $this->posX,
+                ':y'    => $this->posY,
+                ':est'  => $this->estadoFisico,
+            ]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $id, 'Puesto');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 201, 'mensaje' => "Puesto {$this->codigoPuesto} creado.", 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $id, 'Puesto');
+            return ['ok' => true, 'resultado' => 201, 'mensaje' => "Puesto {$this->codigoPuesto} creado.", 'data' => $row];
+        });
     }
 
     private function modificar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, 'Puesto');
-        $this->asegurarValorUnicoTabla(
-            $pdo, 'puesto_taller', 'codigo_puesto', $this->codigoPuesto, 'id_puesto', $this->idPuesto,
-            "Ya existe otro puesto con el código {$this->codigoPuesto}.", null, false
-        );
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, 'Puesto');
+            $this->asegurarValorUnicoTabla(
+                $pdo, 'puesto_taller', 'codigo_puesto', $this->codigoPuesto, 'id_puesto', $this->idPuesto,
+                "Ya existe otro puesto con el código {$this->codigoPuesto}.", null, false
+            );
 
-        $pdo->prepare(
-            'UPDATE puesto_taller
-             SET codigo_puesto = :cod, nombre_puesto = :nom, zona = :zona, especialidad_sugerida = :esp, pos_x = :x, pos_y = :y, estado_fisico = :est
-             WHERE id_puesto = :id AND eliminado_en IS NULL'
-        )->execute([
-            ':id'   => $this->idPuesto,
-            ':cod'  => $this->codigoPuesto,
-            ':nom'  => $this->nombrePuesto,
-            ':zona' => $this->zona,
-            ':esp'  => $this->especialidadSugerida ?: 'General',
-            ':x'    => $this->posX,
-            ':y'    => $this->posY,
-            ':est'  => $this->estadoFisico,
-        ]);
+            $pdo->prepare(
+                'UPDATE puesto_taller
+                 SET codigo_puesto = :cod, nombre_puesto = :nom, zona = :zona, especialidad_sugerida = :esp, pos_x = :x, pos_y = :y, estado_fisico = :est
+                 WHERE id_puesto = :id AND eliminado_en IS NULL'
+            )->execute([
+                ':id'   => $this->idPuesto,
+                ':cod'  => $this->codigoPuesto,
+                ':nom'  => $this->nombrePuesto,
+                ':zona' => $this->zona,
+                ':esp'  => $this->especialidadSugerida ?: 'General',
+                ':x'    => $this->posX,
+                ':y'    => $this->posY,
+                ':est'  => $this->estadoFisico,
+            ]);
 
-        $row = $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, 'Puesto');
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => "Puesto {$this->codigoPuesto} actualizado.", 'data' => $row];
+            $row = $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, 'Puesto');
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => "Puesto {$this->codigoPuesto} actualizado.", 'data' => $row];
+        });
     }
 
     private function cambiarEstadoFisico(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, 'Puesto');
-        $pdo->prepare('UPDATE puesto_taller SET estado_fisico = :est WHERE id_puesto = :id AND eliminado_en IS NULL')
-            ->execute([':est' => $this->estadoFisico, ':id' => $this->idPuesto]);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => "Estado del puesto cambiado a {$this->estadoFisico}."];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, 'Puesto');
+            $pdo->prepare('UPDATE puesto_taller SET estado_fisico = :est WHERE id_puesto = :id AND eliminado_en IS NULL')
+                ->execute([':est' => $this->estadoFisico, ':id' => $this->idPuesto]);
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => "Estado del puesto cambiado a {$this->estadoFisico}."];
+        });
     }
 
     private function eliminar(): array
     {
-        $pdo = $this->LlamarConexion('system');
-        $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, 'Puesto');
-        $this->marcarEliminacionLogicaTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, false);
-        $this->DestruirConexion();
-        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Puesto enviado a la papelera.', 'data' => ['id_puesto' => $this->idPuesto]];
+        return $this->conTransaccion('system', function (PDO $pdo): array {
+            $this->buscarRegistroTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, 'Puesto');
+            $this->marcarEliminacionLogicaTabla($pdo, 'puesto_taller', 'id_puesto', $this->idPuesto, false);
+            return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Puesto enviado a la papelera.', 'data' => ['id_puesto' => $this->idPuesto]];
+        });
     }
 }
