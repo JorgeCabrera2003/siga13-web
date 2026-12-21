@@ -23,10 +23,19 @@ $(() => {
     const modalEl = document.getElementById('modalPuesto');
     const modal = modalEl ? new bootstrap.Modal(modalEl) : null;
 
+    function inicializarTooltipsZona() {
+        $tabla.find('[data-bs-toggle="tooltip"]').each(function () {
+            if (!bootstrap.Tooltip.getInstance(this)) {
+                new bootstrap.Tooltip(this, { placement: 'top', trigger: 'hover focus' });
+            }
+        });
+    }
+
     function renderFila(r) {
+        const coordTitle = `Coordenadas: (${Number(r.pos_x)}, ${Number(r.pos_y)})`;
         const zonaTxt = r.zona === 'Espera_Frente'
-            ? '<span class="badge bg-warning-subtle text-warning-emphasis">Espera al Frente</span>'
-            : '<span class="badge bg-primary-subtle text-primary-emphasis">Galpón</span>';
+            ? `<span class="badge bg-warning-subtle text-warning-emphasis" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="${escapeHtml(coordTitle)}">Espera al Frente</span>`
+            : `<span class="badge bg-primary-subtle text-primary-emphasis" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="${escapeHtml(coordTitle)}">Galpón</span>`;
         const ocupado = Number(r.vehiculos_activos || 0) > 0;
 
         const btnEdit = canEdit
@@ -39,7 +48,7 @@ $(() => {
         return `<tr>
             <td><span class="fw-bold">${escapeHtml(r.codigo_puesto)}</span>${ocupado ? ' <span class="badge bg-info-subtle text-info-emphasis ms-1">Ocupado</span>' : ''}</td>
             <td><span class="fw-semibold">${escapeHtml(r.nombre_puesto)}</span></td>
-            <td><div class="d-flex flex-column align-items-start gap-1">${zonaTxt}<span class="small s13-muted s13-tabular">(${Number(r.pos_x)},${Number(r.pos_y)})</span></div></td>
+            <td>${zonaTxt}</td>
             <td><span class="small s13-muted">${escapeHtml(r.especialidad_sugerida || 'General')}</span></td>
             <td>${BADGE_ESTADO[r.estado_fisico] || BADGE_ESTADO.Disponible}</td>
             <td class="text-end text-nowrap"><div class="d-inline-flex flex-nowrap justify-content-end gap-1">${btnEdit}${btnDel}</div></td>
@@ -54,10 +63,12 @@ $(() => {
             return;
         }
         const rows = Array.isArray(res.data) ? res.data : [];
+        $tabla.off('draw.dt.puesTip').on('draw.dt.puesTip', inicializarTooltipsZona);
         renderDataTable('#tablaPuestos', rows, renderFila, {
             order: [[0, 'asc']],
             externalSearchSelector: '#filtroPuesto',
         });
+        inicializarTooltipsZona();
     }
 
     $('#btnNuevoPuesto').on('click', () => {
