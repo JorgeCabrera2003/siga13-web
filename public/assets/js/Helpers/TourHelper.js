@@ -240,22 +240,22 @@ const SIMULACIONES_MODULO = {
                         title: '2. Botón Eliminar y diálogo de seguridad',
                         description: 'Al pulsar "Eliminar" nunca borra de golpe: primero abre una ventana de confirmación. Pulsa "Finalizar" para ver el ejemplo de esa alerta.',
                         side: 'left',
-                    },
-                    onNextClick: async () => {
-                        finalizoConExito = true;
-                        d.destroy();
-                        const simOk = await confirmarAccion(
-                            '¿Eliminar el grupo "Frenos y Pastillas"?',
-                            'Ejemplo visual: esta alerta protege contra borrados accidentales. Pulsa cualquier botón para terminar sin borrar nada.',
-                            'Simular eliminación',
-                            'warning'
-                        );
-                        if (simOk) {
-                            mostrarToast('Grupo eliminado correctamente. (Ejemplo visual)', 'success');
-                        } else {
-                            mostrarToast('Eliminación cancelada. (Ejemplo visual)', 'info');
-                        }
-                        limpiarFiltro();
+                        onNextClick: async () => {
+                            finalizoConExito = true;
+                            d.destroy();
+                            const simOk = await confirmarAccion(
+                                '¿Eliminar el grupo "Frenos y Pastillas"?',
+                                'Ejemplo visual: esta alerta protege contra borrados accidentales. Pulsa cualquier botón para terminar sin borrar nada.',
+                                'Simular eliminación',
+                                'warning'
+                            );
+                            if (simOk) {
+                                mostrarToast('Grupo eliminado correctamente. (Ejemplo visual)', 'success');
+                            } else {
+                                mostrarToast('Eliminación cancelada. (Ejemplo visual)', 'info');
+                            }
+                            limpiarFiltro();
+                        },
                     },
                 },
             ], () => {
