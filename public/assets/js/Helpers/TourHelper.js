@@ -271,6 +271,336 @@ const SIMULACIONES_MODULO = {
             d?.drive();
         },
     },
+
+    ControlBahias: {
+        ingresar: () => {
+            ejecutarSimulacionModal({
+                modalSelector: '#modalEstacionar',
+                formSelector: '#formEstacionar',
+                onCleanup: () => {
+                    $('#est_id_puesto').val('');
+                    $('#estBadgePuesto').text('B-01');
+                    $('#estNombrePuesto').text('Bahía libre');
+                },
+                buildSteps: ({ limpiar, openModalAndFill }) => [
+                    {
+                        element: '.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free, #galponGrid',
+                        popover: {
+                            title: '1. Elegir un puesto libre',
+                            description: 'Toca cualquier puesto con borde verde (Galpón) o naranja (Frente) para abrir la ventana de ingreso.',
+                            side: 'top',
+                        },
+                        onHighlightStarted: () => limpiar(),
+                    },
+                    {
+                        element: '#tabBtnVehNuevo',
+                        popover: {
+                            title: '2. Vehículo registrado o cliente nuevo',
+                            description: 'Puedes elegir un carro ya registrado o usar "Cliente y Vehículo Nuevo" si acaba de llegar por primera vez.',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => {
+                            openModalAndFill(() => {
+                                $('#estBadgePuesto').text('B-05 (Ejemplo)');
+                                $('#estNombrePuesto').text('Bahía 5 (Electricidad)');
+                            });
+                        },
+                    },
+                    {
+                        element: '#est_falla',
+                        popover: {
+                            title: '3. Llenar campos obligatorios (*)',
+                            description: 'Los campos con asterisco rojo (*) son obligatorios. Ejemplo: anotamos la falla reportada.',
+                            side: 'top',
+                        },
+                        onHighlightStarted: () => {
+                            $('#est_falla').val('Revisión de alternador y escaneo eléctrico (Ejemplo)');
+                        },
+                    },
+                    {
+                        element: '#btnConfirmarEstacionar',
+                        popover: {
+                            title: '4. Ingresar y ver animación',
+                            description: 'Al pulsar "Ingresar Vehículo", el carro SVG entra animado a la bahía y aparece este aviso. (En esta práctica no guardamos nada).',
+                            side: 'top',
+                        },
+                        onHighlightStarted: () => {
+                            mostrarToast('Vehículo estacionado en B-05. (Ejemplo visual)', 'success');
+                        },
+                    },
+                ],
+            });
+        },
+
+        trasladar: () => {
+            const limpiarTargets = () => {
+                $('.s13-parking-stall').removeClass('is-drop-ready');
+            };
+            const $ocupado = $('.s13-parking-stall[draggable="true"]').first();
+            const d = crearDriver([
+                {
+                    element: $ocupado.length ? $ocupado[0] : '#galponGrid',
+                    popover: {
+                        title: '1. Arrastrar directamente (Drag & Drop)',
+                        description: 'Si te equivocaste de puesto o vas a mover un carro, mantén presionada cualquier tarjeta ocupada y arrástrala con el mouse.',
+                        side: 'top',
+                    },
+                    onHighlightStarted: () => {
+                        $('.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free').addClass('is-drop-ready');
+                    },
+                },
+                {
+                    element: '.s13-parking-stall.is-free, .s13-parking-stall.is-wait-free, #galponGrid',
+                    popover: {
+                        title: '2. Soltar en cualquier bahía verde',
+                        description: 'Mientras arrastras, todos los puestos libres se iluminan en verde. Al soltar encima, el carro se mueve con animación.',
+                        side: 'top',
+                    },
+                },
+                {
+                    element: '#btnRefrescarMapa',
+                    popover: {
+                        title: '3. En tablet o teléfono: "Mover de Puesto"',
+                        description: 'En pantallas táctiles, solo toca el carro para abrir su panel lateral y pulsa "Mover de Puesto" y luego toca el destino libre.',
+                        side: 'bottom',
+                    },
+                    onHighlightStarted: () => limpiarTargets(),
+                },
+            ], limpiarTargets);
+            d?.drive();
+        },
+
+        avance: () => {
+            const drawerEl = document.getElementById('offcanvasBahia');
+            if (!drawerEl) {
+                mostrarToast('Abre primero Control de Bahías para iniciar esta práctica.', 'error');
+                return;
+            }
+            const drawer = bootstrap.Offcanvas.getOrCreateInstance(drawerEl);
+            let finalizo = false;
+
+            const rellenarEjemploDrawer = () => {
+                $('#drawerCodigoPuesto').text('B-01 (Ejemplo)');
+                $('#drawerNombrePuesto').text('Bahía 1 (En Reparación)');
+                $('#drawerPlaca').text('ABC-123');
+                $('#drawerVehiculo').text('Toyota Corolla 2018');
+                $('#drawerColorKm').text('Color: Azul · 115.000 km');
+                $('#drawerCodigoOrden').text('OT-EJEMPLO');
+                $('#drawerCliente').text('Carlos Mendoza');
+                $('#drawerTelefono').text('0414-0000000');
+                $('#drawerFalla').text('Cambio de pastillas de freno delanteras.');
+                $('#adv_estado_orden').val('En_Reparacion');
+                $('#adv_diagnostico').val('Discos rectificados y pastillas nuevas instaladas.');
+            };
+
+            const d = crearDriver([
+                {
+                    element: '.s13-parking-stall.is-occupied, #galponGrid',
+                    popover: {
+                        title: '1. Tocar un vehículo estacionado',
+                        description: 'Al tocar cualquier carro del mapa se abre su panel lateral con toda la información y botones de control.',
+                        side: 'top',
+                    },
+                    onHighlightStarted: () => drawer.hide(),
+                },
+                {
+                    element: '#adv_estado_orden',
+                    popover: {
+                        title: '2. Cambiar estado y mecánico',
+                        description: 'Actualiza si está En Diagnóstico, En Reparación o Listo para Entregar, y guarda la nota técnica con "Guardar Avance".',
+                        side: 'left',
+                    },
+                    onHighlightStarted: () => {
+                        rellenarEjemploDrawer();
+                        drawer.show();
+                    },
+                },
+                {
+                    element: '#btnLiberarBahia',
+                    popover: {
+                        title: '3. Sacar Vehículo al entregar',
+                        description: 'Al terminar, pulsa "Sacar Vehículo". Siempre pide confirmación antes de liberar el puesto. Pulsa Finalizar para ver el diálogo.',
+                        side: 'left',
+                        onNextClick: async () => {
+                            finalizo = true;
+                            drawer.hide();
+                            d.destroy();
+                            const ok = await confirmarAccion(
+                                '¿Sacar vehículo ABC-123?',
+                                'Ejemplo visual: al confirmar, el carro sale animado por el portón y la bahía queda Libre.',
+                                'Simular salida',
+                                'question'
+                            );
+                            mostrarToast(
+                                ok ? 'Puesto liberado correctamente. (Ejemplo visual)' : 'Salida cancelada. (Ejemplo visual)',
+                                ok ? 'success' : 'info'
+                            );
+                        },
+                    },
+                },
+            ], () => {
+                if (!finalizo) drawer.hide();
+            });
+            d?.drive();
+        },
+    },
+
+    PuestoTaller: {
+        registrar: () => {
+            ejecutarSimulacionModal({
+                modalSelector: '#modalPuesto',
+                formSelector: '#formPuesto',
+                onCleanup: () => {
+                    $('#puesto_id').val('');
+                    $('#puesto_modo').val('registrar');
+                    $('#modalPuestoTitulo').text('Registrar Puesto');
+                },
+                buildSteps: ({ limpiar, openModalAndFill }) => [
+                    {
+                        element: '#btnNuevoPuesto',
+                        popover: {
+                            title: '1. Abrir formulario de puesto',
+                            description: 'Pulsa "Nuevo Puesto" para añadir otra bahía de trabajo o espacio frontal.',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => limpiar(),
+                    },
+                    {
+                        element: '#codigo_puesto',
+                        popover: {
+                            title: '2. Código y zona obligatorios (*)',
+                            description: 'Escribe un código corto (ej. "B-09") y elige si pertenece al Galpón o al Frente del local.',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => {
+                            openModalAndFill(() => {
+                                $('#modalPuestoTitulo').text('Registrar Puesto (Ejemplo)');
+                                $('#codigo_puesto').val('B-09');
+                                $('#zona').val('Galpon');
+                            });
+                        },
+                    },
+                    {
+                        element: '#nombre_puesto',
+                        popover: {
+                            title: '3. Nombre y especialidad',
+                            description: 'Asigna un nombre claro para el personal del taller y la posición (X, Y) donde se mostrará en el plano.',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => {
+                            $('#nombre_puesto').val('Bahía 9 (Alineación y Balanceo)');
+                            $('#especialidad_sugerida').val('Alineación');
+                            $('#pos_x').val(1);
+                            $('#pos_y').val(3);
+                        },
+                    },
+                    {
+                        element: '#btnGuardarPuesto',
+                        popover: {
+                            title: '4. Guardar y alerta esperada',
+                            description: 'Al guardar aparecerá en el Plano del Taller y verás este aviso arriba a la derecha. (En esta práctica no guardamos nada).',
+                            side: 'top',
+                        },
+                        onHighlightStarted: () => {
+                            mostrarToast('Puesto B-09 creado correctamente. (Ejemplo visual)', 'success');
+                        },
+                    },
+                ],
+            });
+        },
+
+        modificar: () => {
+            ejecutarSimulacionModal({
+                modalSelector: '#modalPuesto',
+                formSelector: '#formPuesto',
+                onCleanup: () => {
+                    $('#puesto_id').val('');
+                    $('#puesto_modo').val('registrar');
+                    $('#modalPuestoTitulo').text('Registrar Puesto');
+                },
+                buildSteps: ({ limpiar, openModalAndFill }) => [
+                    {
+                        element: '.js-pues-edit, #tablaPuestos',
+                        popover: {
+                            title: '1. Elegir el puesto a editar',
+                            description: 'Pulsa el botón "Editar" en la fila del puesto que quieras modificar.',
+                            side: 'left',
+                        },
+                        onHighlightStarted: () => limpiar(),
+                    },
+                    {
+                        element: '#estado_fisico',
+                        popover: {
+                            title: '2. Cambiar estado físico o datos',
+                            description: 'Puedes poner un puesto en "En Mantenimiento" o "Inactivo" para ocultarlo del mapa (si no tiene un carro adentro).',
+                            side: 'bottom',
+                        },
+                        onHighlightStarted: () => {
+                            openModalAndFill(() => {
+                                $('#modalPuestoTitulo').text('Editar Puesto B-04 (Ejemplo)');
+                                $('#codigo_puesto').val('B-04');
+                                $('#nombre_puesto').val('Bahía 4 (Frenos)');
+                                $('#estado_fisico').val('Mantenimiento');
+                            });
+                        },
+                    },
+                    {
+                        element: '#btnGuardarPuesto',
+                        popover: {
+                            title: '3. Confirmar actualización',
+                            description: 'Al guardar verás este aviso. (En esta práctica no modificamos datos reales).',
+                            side: 'top',
+                        },
+                        onHighlightStarted: () => {
+                            mostrarToast('Puesto B-04 actualizado. (Ejemplo visual)', 'success');
+                        },
+                    },
+                ],
+            });
+        },
+
+        eliminar: () => {
+            let finalizo = false;
+            const limpiarFiltro = () => $('#filtroPuesto').val('').trigger('input');
+            const d = crearDriver([
+                {
+                    element: '#filtroPuesto',
+                    popover: {
+                        title: '1. Buscar al instante',
+                        description: 'Escribe el código o nombre (ej. "Espera") para ubicar rápido el puesto.',
+                        side: 'bottom',
+                    },
+                    onHighlightStarted: () => $('#filtroPuesto').val('Espera').trigger('input'),
+                },
+                {
+                    element: '.js-pues-del, #tablaPuestos',
+                    popover: {
+                        title: '2. Enviar a papelera con protección',
+                        description: 'El sistema impide borrar un puesto mientras tenga un carro estacionado. Pulsa Finalizar para ver la alerta de confirmación.',
+                        side: 'left',
+                        onNextClick: async () => {
+                            finalizo = true;
+                            d.destroy();
+                            const ok = await confirmarAccion(
+                                '¿Enviar puesto a la papelera?',
+                                'Ejemplo visual: el puesto dejará de verse en el plano hasta que se restaure en Papelera.',
+                                'Simular envío',
+                                'warning'
+                            );
+                            mostrarToast(
+                                ok ? 'Puesto enviado a la papelera. (Ejemplo visual)' : 'Acción cancelada. (Ejemplo visual)',
+                                ok ? 'success' : 'info'
+                            );
+                            limpiarFiltro();
+                        },
+                    },
+                },
+            ], () => {
+                if (!finalizo) limpiarFiltro();
+            });
+            d?.drive();
+        },
+    },
 };
 
 function getSteps(page, mode) {
@@ -428,14 +758,51 @@ function getSteps(page, mode) {
     }
 
     if (page === 'ControlBahias') {
+        if (mode === 'mantenimiento') {
+            return [
+                {
+                    element: '.s13-parking-stall.is-free, .s13-parking-stall.is-maint, #galponGrid',
+                    popover: { title: 'Poner o reactivar mantenimiento', description: 'Toca un puesto libre y pulsa "Mantenimiento" en la ventana. Para volver a habilitar un puesto gris, tócalo y confirma.', side: 'top' },
+                },
+            ];
+        }
         return [
             {
+                element: 'section[aria-label="Resumen de ocupación del taller"]',
+                popover: { title: '1. Disponibilidad en vivo', description: 'Consulta de un vistazo cuántas bahías quedan libres en el Galpón, carros en espera al frente y puestos en mantenimiento.', side: 'bottom' },
+            },
+            {
+                element: '#filtroBahias',
+                popover: { title: '2. Buscador y filtros rápidos', description: 'Escribe una placa o nombre del cliente, o filtra entre Todos, Libres y Ocupados.', side: 'bottom' },
+            },
+            {
                 element: '#galponGrid',
-                popover: { title: 'Bahías internas del Galpón', description: 'Toca un puesto verde para ingresar un vehículo, o toca un carro estacionado para actualizar su avance, moverlo o darle salida.', side: 'top' },
+                popover: { title: '3. Galpón Techado', description: 'Toca un puesto libre para ingresar un vehículo, toca un carro para abrir su panel o arrástralo directo a otro puesto libre.', side: 'top' },
             },
             {
                 element: '#frenteGrid',
-                popover: { title: 'Espera temporal al frente', description: 'Cuando el galpón esté lleno, ubica temporalmente el vehículo al frente y luego muévelo adentro.', side: 'top' },
+                popover: { title: '4. Frente del Local', description: 'Espacios temporales mientras se desocupa una bahía interna.', side: 'top' },
+            },
+            {
+                element: '#movimientosTimeline',
+                popover: { title: '5. Últimos Movimientos', description: 'Historial en tiempo real de ingresos, traslados y salidas del taller.', side: 'top' },
+            },
+        ];
+    }
+
+    if (page === 'PuestoTaller') {
+        return [
+            {
+                element: '#filtroPuesto',
+                popover: { title: '1. Buscador rápido y acceso al mapa', description: 'Filtra puestos por código o nombre y salta directo al Plano del Taller con "Ver Mapa Visual".', side: 'bottom' },
+            },
+            {
+                element: '#btnNuevoPuesto',
+                popover: { title: '2. Crear nuevos espacios', description: 'Agrega nuevas bahías de trabajo o puestos frontales indicando su posición (X, Y).', side: 'bottom' },
+            },
+            {
+                element: '#tablaPuestos',
+                popover: { title: '3. Lista de puestos del taller', description: 'Edita nombres, cambia el estado a Mantenimiento o envía a Papelera puestos que estén vacíos.', side: 'top' },
             },
         ];
     }
