@@ -186,6 +186,24 @@ return [
                 ],
             ],
         ],
+        'Galeria' => [
+            'titulo'    => 'Galería Multimedia',
+            'icono'     => 'bi-images',
+            'resumen'   => 'Administra todas las fotos e imágenes del taller: sube archivos, edita detalles, rótalos, envíalos a papelera o restáuralos.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a la Galería',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Filtra imágenes por categoría o nombre, sube nuevas fotos o revisa las enviadas a la papelera.',
+                    'tour_page'     => 'Galeria',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
     ],
 
     'general' => [

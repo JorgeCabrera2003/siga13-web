@@ -69,6 +69,7 @@ return [
         'icono' => 'bi-sliders',
         'items' => [
             ['nombre' => 'Categorías de Repuestos', 'ruta' => 'CategoriaRepuesto', 'icono' => 'bi-tags', 'permiso' => 'CATR', 'activo' => true],
+            ['nombre' => 'Galería Multimedia', 'ruta' => 'Galeria', 'icono' => 'bi-images', 'permiso' => 'GALE', 'activo' => true],
             ['nombre' => 'Métodos de Pago', 'ruta' => '#', 'icono' => 'bi-currency-exchange', 'permiso' => 'MPAG', 'activo' => false],
             ['nombre' => 'Puestos del Galpón', 'ruta' => '#', 'icono' => 'bi-geo-alt', 'permiso' => 'PUES', 'activo' => false],
             ['nombre' => 'Tasa BCV', 'ruta' => '#', 'icono' => 'bi-graph-up-arrow', 'permiso' => 'BCV', 'activo' => false],

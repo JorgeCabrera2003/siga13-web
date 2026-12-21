@@ -410,6 +410,23 @@ function getSteps(page, mode) {
         ];
     }
 
+    if (page === 'Galeria') {
+        return [
+            {
+                element: '#galeriaFiltros',
+                popover: { title: 'Filtrar por área o papelera', description: 'Separa rápidamente fotos de empleados, vehículos, repuestos o revisa las enviadas a papelera.', side: 'bottom' },
+            },
+            {
+                element: '#btnSubirImagenGaleria',
+                popover: { title: 'Subir nueva imagen', description: 'Carga fotos en JPG, PNG o WEBP con título y categoría para usarlas en todo el taller.', side: 'left' },
+            },
+            {
+                element: '#galeriaGrid',
+                popover: { title: 'Tarjetas interactivas', description: 'Haz clic en cualquier imagen para ampliarla, o usa Editar para rotarla, optimizar su peso o cambiar su descripción.', side: 'top' },
+            },
+        ];
+    }
+
     if (mode === 'puestos') {
         return [
             {

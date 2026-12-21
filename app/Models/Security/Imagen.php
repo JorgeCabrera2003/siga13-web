@@ -6,23 +6,34 @@ namespace App\Models\Security;
 
 use App\Core\Database;
 use App\Traits\IdGeneratorTrait;
+use App\Traits\ValidationTrait;
 use finfo;
 use InvalidArgumentException;
+use PDO;
 
 /**
- * Gestión segura de imágenes locales (perfiles de usuario y registro fotográfico de empleados).
- * Valida MIME real con finfo, reescala con GD a máx 512px y deduplica por SHA-256.
+ * Gestión integral de imágenes y Galería Multimedia (subida, edición, rotación/optimización GD,
+ * eliminación lógica y restauración), compatible con servicio local imgproxy (siga13-media).
  */
 final class Imagen extends Database
 {
     use IdGeneratorTrait;
+    use ValidationTrait;
 
     private const MAX_BYTES = 2097152; // 2 MB
     private const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
+    private const CATEGORIAS_MEDIA = ['perfil', 'empleado', 'vehiculo', 'repuesto', 'taller', 'otro'];
 
     /** @var array<string, mixed> */
     private array $archivo = [];
+    private string $idImagen = '';
     private string $carpeta = 'perfiles';
+    private string $titulo = '';
+    private string $categoriaMedia = 'otro';
+    private string $descripcion = '';
+    private string $filtroEstado = 'activas';
+    private string $accionManipular = 'rotar_der';
+    private int $maxDim = 512;
 
     /** @param array<string, mixed> $file */
     public function setArchivo(array $file): void
@@ -37,18 +48,89 @@ final class Imagen extends Database
         $this->archivo = $file;
     }
 
+    public function setIdImagen(string $val): void { $this->idImagen = $this->validarPatron($val, 'id', 'ID de Imagen'); }
+
     public function setCarpeta(string $val): void
     {
         $clean = preg_replace('/[^a-z0-9_-]/', '', strtolower(trim($val))) ?? 'perfiles';
         $this->carpeta = $clean !== '' ? $clean : 'perfiles';
     }
 
+    public function setTitulo(string $val): void
+    {
+        $this->titulo = $this->validarPatron($val, 'nombre_objeto', 'Título de imagen', false);
+    }
+
+    public function setCategoriaMedia(string $val): void
+    {
+        $val = strtolower(trim($val));
+        $this->categoriaMedia = in_array($val, self::CATEGORIAS_MEDIA, true) ? $val : 'otro';
+    }
+
+    public function setDescripcion(string $val): void
+    {
+        $this->descripcion = $this->validarPatron($val, 'descripcion', 'Descripción', false);
+    }
+
+    public function setFiltroEstado(string $val): void
+    {
+        $this->filtroEstado = in_array($val, ['activas', 'papelera', 'todas'], true) ? $val : 'activas';
+    }
+
+    public function setAccionManipular(string $val): void
+    {
+        $this->accionManipular = in_array($val, ['rotar_der', 'rotar_izq', 'optimizar'], true) ? $val : 'rotar_der';
+    }
+
+    public function setMaxDim(int $val): void
+    {
+        $this->maxDim = max(256, min(1600, $val));
+    }
+
     public function Transaccion(array $peticion): array
     {
         return match ($peticion['peticion'] ?? '') {
-            'registrar_subida' => $this->registrarSubida(),
-            default            => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
+            'listar'              => $this->listar(),
+            'obtener'             => $this->obtenerPorId(),
+            'registrar_subida'    => $this->registrarSubida(),
+            'modificar'           => $this->modificar(),
+            'manipular'           => $this->manipular(),
+            'eliminar'            => $this->eliminar(),
+            'restaurar'           => $this->restaurar(),
+            'eliminar_definitivo' => $this->eliminarDefinitivo(),
+            default               => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
         };
+    }
+
+    private function listar(): array
+    {
+        $pdo = $this->LlamarConexion('security');
+        $where = match ($this->filtroEstado) {
+            'papelera' => 'WHERE eliminado_en IS NOT NULL',
+            'todas'    => '',
+            default    => 'WHERE eliminado_en IS NULL',
+        };
+
+        $rows = $pdo->query(
+            "SELECT id_imagen, titulo, categoria_media, descripcion, proveedor_almacenamiento, url_acceso, mime_type, peso_bytes, fecha_subida, eliminado_en, eliminado_por
+             FROM imagen {$where}
+             ORDER BY fecha_subida DESC"
+        )->fetchAll();
+
+        foreach ($rows as &$r) {
+            $r = $this->enriquecerUrls($r);
+        }
+
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => $rows];
+    }
+
+    private function obtenerPorId(): array
+    {
+        $pdo = $this->LlamarConexion('security');
+        $row = $this->buscarRegistro($pdo, $this->idImagen, false);
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => $this->enriquecerUrls($row)];
     }
 
     private function registrarSubida(): array
@@ -64,26 +146,28 @@ final class Imagen extends Database
             throw new InvalidArgumentException('Solo se permiten imágenes JPG, PNG o WebP.');
         }
 
-        [$binario, $ext, $outMime] = $this->procesarImagenGd($tmpPath, $mime);
+        [$binario, $ext, $outMime] = $this->procesarImagenGd($tmpPath, $mime, $this->maxDim);
         $hash = hash('sha256', $binario);
 
         $pdo = $this->LlamarConexion('security');
-        $stmtDup = $pdo->prepare('SELECT id_imagen, url_acceso, mime_type FROM imagen WHERE hash_sha256 = :h LIMIT 1');
+        $stmtDup = $pdo->prepare('SELECT * FROM imagen WHERE hash_sha256 = :h LIMIT 1');
         $stmtDup->execute([':h' => $hash]);
         $existente = $stmtDup->fetch();
 
         if ($existente && !empty($existente['url_acceso'])) {
             $rutaFisica = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, (string) $existente['url_acceso']);
             if (is_file($rutaFisica)) {
+                if ($existente['eliminado_en'] !== null) {
+                    $pdo->prepare('UPDATE imagen SET eliminado_en = NULL, eliminado_por = NULL WHERE id_imagen = :id')
+                        ->execute([':id' => $existente['id_imagen']]);
+                    $existente['eliminado_en'] = null;
+                }
                 $this->DestruirConexion();
                 return [
                     'ok'        => true,
                     'resultado' => 200,
-                    'data'      => [
-                        'id_imagen'  => $existente['id_imagen'],
-                        'url_acceso' => $existente['url_acceso'],
-                        'mime_type'  => $existente['mime_type'],
-                    ],
+                    'mensaje'   => 'Imagen registrada correctamente.',
+                    'data'      => $this->enriquecerUrls($existente),
                 ];
             }
         }
@@ -104,11 +188,18 @@ final class Imagen extends Database
             throw new InvalidArgumentException('No se pudo guardar la imagen en el servidor.');
         }
 
+        $tituloAuto = $this->titulo !== ''
+            ? $this->titulo
+            : pathinfo((string) ($this->archivo['name'] ?? 'Imagen'), PATHINFO_FILENAME);
+
         $pdo->prepare(
-            'INSERT INTO imagen (id_imagen, proveedor_almacenamiento, ruta_remota, url_acceso, mime_type, peso_bytes, hash_sha256)
-             VALUES (:id, :prov, :ruta, :url, :mime, :peso, :hash)'
+            'INSERT INTO imagen (id_imagen, titulo, categoria_media, descripcion, proveedor_almacenamiento, ruta_remota, url_acceso, mime_type, peso_bytes, hash_sha256)
+             VALUES (:id, :tit, :cat, :desc, :prov, :ruta, :url, :mime, :peso, :hash)'
         )->execute([
             ':id'   => $idImagen,
+            ':tit'  => substr($tituloAuto, 0, 100),
+            ':cat'  => $this->categoriaMedia,
+            ':desc' => $this->descripcion !== '' ? $this->descripcion : null,
             ':prov' => 'local',
             ':ruta' => $urlRelativa,
             ':url'  => $urlRelativa,
@@ -117,24 +208,242 @@ final class Imagen extends Database
             ':hash' => $hash,
         ]);
 
+        $row = $this->buscarRegistro($pdo, $idImagen, false);
         $this->DestruirConexion();
         return [
             'ok'        => true,
             'resultado' => 201,
-            'data'      => [
-                'id_imagen'  => $idImagen,
-                'url_acceso' => $urlRelativa,
-                'mime_type'  => $outMime,
-            ],
+            'mensaje'   => 'Imagen subida a la galería correctamente.',
+            'data'      => $this->enriquecerUrls($row),
         ];
     }
 
+    private function modificar(): array
+    {
+        $pdo = $this->LlamarConexion('security');
+        $actual = $this->buscarRegistro($pdo, $this->idImagen, true);
+
+        $nuevaUrl = $actual['url_acceso'];
+        $nuevoMime = $actual['mime_type'];
+        $nuevoPeso = (int) $actual['peso_bytes'];
+        $nuevoHash = $actual['hash_sha256'];
+
+        // Si el usuario adjuntó un nuevo archivo, reemplaza el archivo físico manteniendo el id_imagen
+        if (!empty($this->archivo['tmp_name'])) {
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = (string) $finfo->file((string) $this->archivo['tmp_name']);
+            if (!in_array($mime, self::ALLOWED_MIME, true)) {
+                $this->DestruirConexion();
+                throw new InvalidArgumentException('Solo se permiten imágenes JPG, PNG o WebP.');
+            }
+            [$binario, $ext, $nuevoMime] = $this->procesarImagenGd((string) $this->archivo['tmp_name'], $mime, $this->maxDim);
+            $nuevoPeso = strlen($binario);
+            $nuevoHash = hash('sha256', $binario);
+
+            $relDir = dirname((string) $actual['url_acceso']);
+            $newRel = ($relDir !== '.' ? $relDir : 'uploads/galeria') . "/{$this->idImagen}_" . time() . ".{$ext}";
+            $newAbs = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, $newRel);
+            if (!is_dir(dirname($newAbs))) {
+                mkdir(dirname($newAbs), 0775, true);
+            }
+            file_put_contents($newAbs, $binario);
+
+            $oldAbs = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, (string) $actual['url_acceso']);
+            if (is_file($oldAbs) && $oldAbs !== $newAbs) {
+                @unlink($oldAbs);
+            }
+            $nuevaUrl = $newRel;
+        }
+
+        $pdo->prepare(
+            'UPDATE imagen
+             SET titulo = :tit, categoria_media = :cat, descripcion = :desc,
+                 ruta_remota = :ruta, url_acceso = :url, mime_type = :mime, peso_bytes = :peso, hash_sha256 = :hash
+             WHERE id_imagen = :id'
+        )->execute([
+            ':id'   => $this->idImagen,
+            ':tit'  => $this->titulo !== '' ? $this->titulo : $actual['titulo'],
+            ':cat'  => $this->categoriaMedia,
+            ':desc' => $this->descripcion !== '' ? $this->descripcion : null,
+            ':ruta' => $nuevaUrl,
+            ':url'  => $nuevaUrl,
+            ':mime' => $nuevoMime,
+            ':peso' => $nuevoPeso,
+            ':hash' => $nuevoHash,
+        ]);
+
+        $row = $this->buscarRegistro($pdo, $this->idImagen, true);
+        $this->DestruirConexion();
+        return [
+            'ok'        => true,
+            'resultado' => 200,
+            'mensaje'   => 'Imagen actualizada correctamente.',
+            'data'      => $this->enriquecerUrls($row),
+        ];
+    }
+
+    private function manipular(): array
+    {
+        if (!extension_loaded('gd')) {
+            throw new InvalidArgumentException('La extensión GD no está disponible para editar la imagen.');
+        }
+
+        $pdo = $this->LlamarConexion('security');
+        $actual = $this->buscarRegistro($pdo, $this->idImagen, true);
+        $absPath = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, (string) $actual['url_acceso']);
+
+        if (!is_file($absPath)) {
+            $this->DestruirConexion();
+            throw new InvalidArgumentException('El archivo de imagen no existe en disco.');
+        }
+
+        $src = match ($actual['mime_type']) {
+            'image/png'  => @imagecreatefrompng($absPath),
+            'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($absPath) : false,
+            default      => @imagecreatefromjpeg($absPath),
+        };
+        if (!$src) {
+            $this->DestruirConexion();
+            throw new InvalidArgumentException('No se pudo abrir la imagen para procesarla.');
+        }
+
+        $dst = match ($this->accionManipular) {
+            'rotar_der' => imagerotate($src, -90, 0),
+            'rotar_izq' => imagerotate($src, 90, 0),
+            default     => $src,
+        };
+        if (!$dst) {
+            imagedestroy($src);
+            $this->DestruirConexion();
+            throw new InvalidArgumentException('No se pudo transformar la imagen.');
+        }
+
+        ob_start();
+        if (function_exists('imagewebp')) {
+            imagewebp($dst, null, 82);
+            $outMime = 'image/webp';
+        } else {
+            imagejpeg($dst, null, 82);
+            $outMime = 'image/jpeg';
+        }
+        $binario = (string) ob_get_clean();
+        if ($dst !== $src) {
+            imagedestroy($dst);
+        }
+        imagedestroy($src);
+
+        file_put_contents($absPath, $binario);
+        $hash = hash('sha256', $binario);
+        $pdo->prepare('UPDATE imagen SET mime_type = :m, peso_bytes = :p, hash_sha256 = :h WHERE id_imagen = :id')
+            ->execute([':m' => $outMime, ':p' => strlen($binario), ':h' => $hash, ':id' => $this->idImagen]);
+
+        $row = $this->buscarRegistro($pdo, $this->idImagen, true);
+        $this->DestruirConexion();
+        return [
+            'ok'        => true,
+            'resultado' => 200,
+            'mensaje'   => $this->accionManipular === 'optimizar' ? 'Imagen optimizada correctamente.' : 'Imagen rotada correctamente.',
+            'data'      => $this->enriquecerUrls($row),
+        ];
+    }
+
+    private function eliminar(): array
+    {
+        $pdo = $this->LlamarConexion('security');
+        $row = $this->buscarRegistro($pdo, $this->idImagen, true);
+        $usuario = $_SESSION['user']['username'] ?? 'sistema';
+
+        $pdo->prepare('UPDATE imagen SET eliminado_en = NOW(), eliminado_por = :u WHERE id_imagen = :id')
+            ->execute([':u' => substr((string) $usuario, 0, 35), ':id' => $this->idImagen]);
+
+        $this->DestruirConexion();
+        return [
+            'ok'        => true,
+            'resultado' => 200,
+            'mensaje'   => 'Imagen "' . ($row['titulo'] ?: 'Sin título') . '" enviada a la papelera.',
+            'data'      => ['id_imagen' => $this->idImagen],
+        ];
+    }
+
+    private function restaurar(): array
+    {
+        $pdo = $this->LlamarConexion('security');
+        $stmt = $pdo->prepare('SELECT * FROM imagen WHERE id_imagen = :id AND eliminado_en IS NOT NULL LIMIT 1');
+        $stmt->execute([':id' => $this->idImagen]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            $this->DestruirConexion();
+            throw new InvalidArgumentException('La imagen no está en la papelera.');
+        }
+
+        $pdo->prepare('UPDATE imagen SET eliminado_en = NULL, eliminado_por = NULL WHERE id_imagen = :id')
+            ->execute([':id' => $this->idImagen]);
+
+        $restored = $this->buscarRegistro($pdo, $this->idImagen, true);
+        $this->DestruirConexion();
+        return [
+            'ok'        => true,
+            'resultado' => 200,
+            'mensaje'   => 'Imagen restaurada a la galería.',
+            'data'      => $this->enriquecerUrls($restored),
+        ];
+    }
+
+    private function eliminarDefinitivo(): array
+    {
+        $pdo = $this->LlamarConexion('security');
+        $row = $this->buscarRegistro($pdo, $this->idImagen, false);
+        $absPath = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, (string) $row['url_acceso']);
+
+        try {
+            $pdo->prepare('DELETE FROM imagen WHERE id_imagen = :id')->execute([':id' => $this->idImagen]);
+        } catch (\Throwable) {
+            $this->DestruirConexion();
+            throw new InvalidArgumentException('No se puede borrar definitivamente porque está vinculada a un usuario o empleado.');
+        }
+
+        if (is_file($absPath)) {
+            @unlink($absPath);
+        }
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'mensaje' => 'Imagen eliminada definitivamente.', 'data' => ['id_imagen' => $this->idImagen]];
+    }
+
+    private function buscarRegistro(PDO $pdo, string $id, bool $soloActivas): array
+    {
+        $cond = $soloActivas ? 'AND eliminado_en IS NULL' : '';
+        $stmt = $pdo->prepare("SELECT * FROM imagen WHERE id_imagen = :id {$cond} LIMIT 1");
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            throw new InvalidArgumentException('Imagen no encontrada.');
+        }
+        return $row;
+    }
+
+    private function enriquecerUrls(array $row): array
+    {
+        $rel = ltrim((string) ($row['url_acceso'] ?? ''), '/');
+        $ver = '?v=' . strtotime((string) ($row['fecha_subida'] ?? 'now')) . '_' . (int) ($row['peso_bytes'] ?? 0);
+        $directUrl = BASE_URL . $rel . $ver;
+        $row['url_completa'] = $directUrl;
+
+        // URL de miniatura vía servicio Docker siga13-media (imgproxy) si está en uploads/
+        $mediaPort = self::env('MEDIA_EXTERNAL_PORT', '8082');
+        if (str_starts_with($rel, 'uploads/')) {
+            $subPath = substr($rel, strlen('uploads/'));
+            $host = explode(':', (string) ($_SERVER['HTTP_HOST'] ?? 'localhost'))[0];
+            $row['thumb_url'] = "http://{$host}:{$mediaPort}/unsafe/rs:fill:420:280/plain/local:///{$subPath}{$ver}";
+        } else {
+            $row['thumb_url'] = $directUrl;
+        }
+        return $row;
+    }
+
     /**
-     * Re-codifica y redimensiona (máx 512px) eliminando metadatos EXIF.
-     *
      * @return array{0: string, 1: string, 2: string}
      */
-    private function procesarImagenGd(string $tmpPath, string $mime): array
+    private function procesarImagenGd(string $tmpPath, string $mime, int $maxDim = 512): array
     {
         if (!extension_loaded('gd')) {
             $raw = file_get_contents($tmpPath);
@@ -151,14 +460,12 @@ final class Imagen extends Database
             'image/webp' => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($tmpPath) : false,
             default      => @imagecreatefromjpeg($tmpPath),
         };
-
         if (!$src) {
             throw new InvalidArgumentException('El archivo no contiene una imagen válida.');
         }
 
         $origW = imagesx($src);
         $origH = imagesy($src);
-        $maxDim = 512;
         $scale = min($maxDim / max(1, $origW), $maxDim / max(1, $origH), 1.0);
         $newW = max(1, (int) round($origW * $scale));
         $newH = max(1, (int) round($origH * $scale));
@@ -182,7 +489,6 @@ final class Imagen extends Database
 
         imagedestroy($src);
         imagedestroy($dst);
-
         return [$binario, $ext, $outMime];
     }
 }

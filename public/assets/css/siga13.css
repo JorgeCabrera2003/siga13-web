@@ -941,3 +941,70 @@ div.dt-container .page-item.active .page-link {
   border-color: var(--s13-royal);
   color: #FFFFFF;
 }
+
+/* =========================================================
+   GALERÍA MULTIMEDIA
+   ========================================================= */
+.s13-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.8rem;
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--s13-border);
+  background: var(--s13-card);
+  color: var(--s13-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms var(--s13-ease);
+}
+.s13-filter-pill:hover {
+  background: var(--s13-subtle);
+  color: var(--s13-ink);
+  border-color: var(--s13-royal);
+}
+.s13-filter-pill.active {
+  background: var(--s13-royal);
+  border-color: var(--s13-royal);
+  color: #FFFFFF;
+}
+.s13-gallery-card {
+  background: var(--s13-card);
+  border: 1px solid var(--s13-border);
+  border-radius: var(--s13-radius);
+  overflow: hidden;
+  transition: transform 160ms var(--s13-ease), border-color 160ms ease, box-shadow 160ms ease;
+}
+.s13-gallery-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--s13-royal);
+  box-shadow: var(--s13-shadow);
+}
+.s13-gallery-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: var(--s13-subtle);
+  overflow: hidden;
+  cursor: pointer;
+}
+.s13-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.s13-gallery-badge {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.78);
+  color: #FFFFFF;
+  backdrop-filter: blur(4px);
+}

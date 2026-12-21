@@ -62,6 +62,21 @@ services:
     networks:
       - siga13-net
 
+  media:
+    image: darthsim/imgproxy:latest
+    container_name: siga13-media
+    restart: unless-stopped
+    ports:
+      - "${MEDIA_EXTERNAL_PORT:-8082}:8080"
+    environment:
+      IMGPROXY_LOCAL_FILESYSTEM_ROOT: /uploads
+      IMGPROXY_USE_ETAG: "true"
+      IMGPROXY_ENABLE_WEBP_DETECTION: "true"
+    volumes:
+      - ./public/uploads:/uploads:ro
+    networks:
+      - siga13-net
+
 networks:
   siga13-net:
     name: siga13-net

@@ -18,10 +18,20 @@ final class Papelera extends Database
 
     private const ENTIDADES = [
         'categoria_repuesto' => [
+            'db'       => 'system',
             'etiqueta' => 'Grupos de Repuestos',
             'pk'       => 'id_categoria',
             'nombre'   => 'nombre_categoria',
             'detalle'  => 'COALESCE(descripcion, tipo)',
+            'tiene_estado' => true,
+        ],
+        'imagen' => [
+            'db'       => 'security',
+            'etiqueta' => 'Galería Multimedia',
+            'pk'       => 'id_imagen',
+            'nombre'   => "COALESCE(titulo, 'Imagen sin título')",
+            'detalle'  => 'categoria_media',
+            'tiene_estado' => false,
         ],
     ];
 
@@ -54,14 +64,14 @@ final class Papelera extends Database
 
     private function listar(): array
     {
-        $pdo = $this->LlamarConexion('system');
         $items = [];
 
         foreach (self::ENTIDADES as $tabla => $cfg) {
+            $pdo = $this->LlamarConexion($cfg['db']);
             $sql = "SELECT '{$tabla}' AS entidad,
                            '{$cfg['etiqueta']}' AS modulo_nombre,
                            `{$cfg['pk']}` AS id_registro,
-                           `{$cfg['nombre']}` AS nombre_elemento,
+                           {$cfg['nombre']} AS nombre_elemento,
                            {$cfg['detalle']} AS detalle_elemento,
                            eliminado_por,
                            eliminado_en
@@ -81,41 +91,49 @@ final class Papelera extends Database
     private function restaurar(): array
     {
         $cfg = self::ENTIDADES[$this->entidad];
-        $pdo = $this->LlamarConexion('system');
+        $pdo = $this->LlamarConexion($cfg['db']);
         $row = $this->buscarEnPapelera($pdo, $this->entidad, $cfg['pk'], $this->idRegistro);
 
+        $setEstado = $cfg['tiene_estado'] ? ', estado = 1' : '';
         $pdo->prepare(
-            "UPDATE `{$this->entidad}` SET eliminado_en = NULL, eliminado_por = NULL, estado = 1 WHERE `{$cfg['pk']}` = :id"
+            "UPDATE `{$this->entidad}` SET eliminado_en = NULL, eliminado_por = NULL{$setEstado} WHERE `{$cfg['pk']}` = :id"
         )->execute([':id' => $this->idRegistro]);
 
         $this->DestruirConexion();
         return [
             'ok'        => true,
             'resultado' => 200,
-            'mensaje'   => "Se restauró \"{$row[$cfg['nombre']]}\" correctamente.",
-            'data'      => ['entidad' => $this->entidad, 'id_registro' => $this->idRegistro],
+            'mensaje'   => 'Elemento restaurado correctamente.',
+            'data'      => ['entidad' => $this->entidad, 'id_registro' => $this->idRegistro, 'nombre' => $row[$cfg['pk']]],
         ];
     }
 
     private function eliminarDefinitivo(): array
     {
         $cfg = self::ENTIDADES[$this->entidad];
-        $pdo = $this->LlamarConexion('system');
+        $pdo = $this->LlamarConexion($cfg['db']);
         $row = $this->buscarEnPapelera($pdo, $this->entidad, $cfg['pk'], $this->idRegistro);
 
         try {
             $pdo->prepare("DELETE FROM `{$this->entidad}` WHERE `{$cfg['pk']}` = :id AND eliminado_en IS NOT NULL")
                 ->execute([':id' => $this->idRegistro]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $this->DestruirConexion();
-            throw new InvalidArgumentException("No se puede borrar definitivamente \"{$row[$cfg['nombre']]}\" porque tiene movimientos históricos vinculados.");
+            throw new InvalidArgumentException('No se puede borrar definitivamente porque tiene registros o usuarios vinculados.');
+        }
+
+        if ($this->entidad === 'imagen' && !empty($row['url_acceso'])) {
+            $abs = BASE_PATH . DS . 'public' . DS . str_replace('/', DS, (string) $row['url_acceso']);
+            if (is_file($abs)) {
+                @unlink($abs);
+            }
         }
 
         $this->DestruirConexion();
         return [
             'ok'        => true,
             'resultado' => 200,
-            'mensaje'   => "Se borró definitivamente \"{$row[$cfg['nombre']]}\".",
+            'mensaje'   => 'Elemento eliminado definitivamente.',
             'data'      => ['entidad' => $this->entidad, 'id_registro' => $this->idRegistro],
         ];
     }
