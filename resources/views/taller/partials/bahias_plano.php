@@ -38,7 +38,7 @@ $canEdit = $canEdit ?? false;
              data-can-edit="<?= $canEdit ? '1' : '0' ?>">
 
             <div class="s13-zone-header mb-1">
-                <span class="s13-zone-tag galpon"><i class="bi bi-building" aria-hidden="true"></i>GALPÓN TECHADO</span>
+                <span class="s13-zone-tag galpon"><i class="bi bi-building" aria-hidden="true"></i>Galpón Techado</span>
                 <div class="s13-zone-legend" aria-label="Leyenda de estados de bahía">
                     <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot libre"></span> Libre</span>
                     <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot ocupado"></span> En Galpón</span>
@@ -52,13 +52,13 @@ $canEdit = $canEdit ?? false;
             <div class="s13-drive-lane my-1" aria-hidden="true">
                 <div class="s13-gate-pill">
                     <i class="bi bi-box-arrow-in-right"></i>
-                    <span>PORTÓN</span>
+                    <span>Portón</span>
                 </div>
                 <div class="s13-lane-line"></div>
             </div>
 
             <div class="s13-zone-header mb-1">
-                <span class="s13-zone-tag frente"><i class="bi bi-sign-stop" aria-hidden="true"></i>FRENTE DEL LOCAL</span>
+                <span class="s13-zone-tag frente"><i class="bi bi-sign-stop" aria-hidden="true"></i>Frente del Local</span>
             </div>
 
             <div id="frenteGrid" class="s13-parking-grid s13-frente-grid"></div>

@@ -6,7 +6,7 @@
                 <img src="<?= assetUrl('img/logo-auto2013.png') ?>" alt="Logo Auto 2013 C.A." width="76" height="85">
             </div>
             <div>
-                <div class="fw-bold fs-5 lh-sm">AUTO 2013 C.A.</div>
+                <div class="fw-bold fs-5 lh-sm">Auto 2013 C.A.</div>
                 <div class="small text-white-50">RIF: J-40248906-4 · Taller y Repuestos</div>
             </div>
         </div>

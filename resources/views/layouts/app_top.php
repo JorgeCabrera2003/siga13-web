@@ -60,7 +60,7 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                     <i class="bi bi-chevron-down" aria-hidden="true"></i>
                 </button>
                 <div class="collapse <?= $expanded ? 'show' : '' ?>" id="<?= e($grp['id']) ?>">
-                    <div class="d-flex flex-column gap-1 ps-1">
+                    <div class="s13-submenu-list">
                         <?php foreach ($grp['items'] as $item):
                             $isCurrent = $item['ruta'] === $currentPage;
                             $isEnabled = !empty($item['activo']);

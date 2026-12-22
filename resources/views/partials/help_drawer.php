@@ -39,7 +39,7 @@ $guiaGeneral = $helpConfig['general'] ?? [];
         <!-- Guías específicas de este módulo -->
         <section aria-label="Guías del módulo">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="small fw-bold text-uppercase s13-muted" style="letter-spacing: 0.04em;">
+                <span class="small fw-bold s13-muted" style="letter-spacing: 0.005em;">
                     Qué puedes aprender aquí
                 </span>
                 <span class="s13-soft-pill"><?= count($moduloAyuda['secciones']) ?> guías</span>
