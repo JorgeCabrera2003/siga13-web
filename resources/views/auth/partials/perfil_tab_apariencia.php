@@ -10,7 +10,7 @@
         </div>
         <div class="card-body">
             <div class="row g-3">
-                <div class="col-12 col-sm-6 col-xl-3">
+                <div class="col-12 col-md-4">
                     <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="light">
                         <div class="d-flex justify-content-between align-items-center w-100">
                             <div class="d-flex align-items-center gap-2 fw-bold">
@@ -19,10 +19,10 @@
                             </div>
                             <span class="s13-theme-status"></span>
                         </div>
-                        <div class="small s13-muted">Tarjetas nítidas sobre fondo suave para oficinas iluminadas.</div>
+                        <div class="small s13-muted">Tarjetas nítidas y bordes de alto contraste para trabajar con mucha luz.</div>
                     </button>
                 </div>
-                <div class="col-12 col-sm-6 col-xl-3">
+                <div class="col-12 col-md-4">
                     <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="dark">
                         <div class="d-flex justify-content-between align-items-center w-100">
                             <div class="d-flex align-items-center gap-2 fw-bold">
@@ -34,24 +34,12 @@
                         <div class="small s13-muted">Descansa la vista con tonos oscuros neutros en jornadas largas.</div>
                     </button>
                 </div>
-                <div class="col-12 col-sm-6 col-xl-3">
-                    <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="workshop">
-                        <div class="d-flex justify-content-between align-items-center w-100">
-                            <div class="d-flex align-items-center gap-2 fw-bold">
-                                <i class="bi bi-brightness-high-fill" style="color: var(--s13-orange);" aria-hidden="true"></i>
-                                <span>Alto Contraste</span>
-                            </div>
-                            <span class="s13-theme-status"></span>
-                        </div>
-                        <div class="small s13-muted">Pensado para el piso del taller bajo luz solar fuerte (&gt; 7:1).</div>
-                    </button>
-                </div>
-                <div class="col-12 col-sm-6 col-xl-3">
+                <div class="col-12 col-md-4">
                     <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="auto">
                         <div class="d-flex justify-content-between align-items-center w-100">
                             <div class="d-flex align-items-center gap-2 fw-bold">
                                 <i class="bi bi-laptop" style="color: var(--s13-status-success-text);" aria-hidden="true"></i>
-                                <span>Automático</span>
+                                <span>Automático (Sistema)</span>
                             </div>
                             <span class="s13-theme-status"></span>
                         </div>

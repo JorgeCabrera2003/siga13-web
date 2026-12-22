@@ -20,15 +20,15 @@
   --s13-p-orange-500: #E86F2C;
   --s13-p-orange-300: #FDBA74;
 
-  /* Neutros Claro en OKLCH perceptual (separación real entre lienzo, tarjeta e inputs) */
+  /* Neutros Claro en OKLCH perceptual (legibilidad en luz natural + jerarquía elegante) */
   --s13-p-slate-25:  oklch(0.985 0.004 248);
-  --s13-p-slate-50:  oklch(0.956 0.009 248);
-  --s13-p-slate-100: oklch(0.936 0.012 248);
-  --s13-p-slate-200: oklch(0.865 0.015 248);
-  --s13-p-slate-300: oklch(0.790 0.018 248);
-  --s13-p-slate-500: oklch(0.455 0.024 252);
-  --s13-p-slate-600: oklch(0.365 0.024 254);
-  --s13-p-slate-900: oklch(0.205 0.028 258);
+  --s13-p-slate-50:  oklch(0.952 0.010 248);
+  --s13-p-slate-100: oklch(0.928 0.013 248);
+  --s13-p-slate-200: oklch(0.845 0.016 248);
+  --s13-p-slate-300: oklch(0.750 0.020 248);
+  --s13-p-slate-500: oklch(0.435 0.025 252);
+  --s13-p-slate-600: oklch(0.345 0.025 254);
+  --s13-p-slate-900: oklch(0.195 0.028 258);
 
   /* Neutros Oscuro en OKLCH (Carbón neutro sin halación ni #000000) */
   --s13-p-zinc-950: oklch(0.185 0.007 264);
@@ -39,11 +39,11 @@
   --s13-p-zinc-200: oklch(0.868 0.008 260);
   --s13-p-zinc-50:  oklch(0.960 0.004 260);
 
-  /* Semánticos Base en OKLCH */
-  --s13-p-green-700: oklch(0.515 0.145 148);  --s13-p-green-400: oklch(0.795 0.155 148);
-  --s13-p-amber-700: oklch(0.555 0.145 66);   --s13-p-amber-400: oklch(0.835 0.155 82);
-  --s13-p-red-700:   oklch(0.505 0.195 25);   --s13-p-red-600:   oklch(0.575 0.215 26);  --s13-p-red-300: oklch(0.805 0.115 22);
-  --s13-p-sky-700:   oklch(0.495 0.130 240);  --s13-p-sky-400:   oklch(0.720 0.135 254);
+  /* Semánticos Base en OKLCH (alto contraste AA+/AAA también bajo luz intensa) */
+  --s13-p-green-700: oklch(0.475 0.140 148);  --s13-p-green-400: oklch(0.795 0.155 148);
+  --s13-p-amber-700: oklch(0.515 0.145 64);   --s13-p-amber-400: oklch(0.835 0.155 82);
+  --s13-p-red-700:   oklch(0.475 0.195 25);   --s13-p-red-600:   oklch(0.560 0.215 26);  --s13-p-red-300: oklch(0.805 0.115 22);
+  --s13-p-sky-700:   oklch(0.460 0.130 242);  --s13-p-sky-400:   oklch(0.720 0.135 254);
 
   /* Escalas de Espaciado, Controles y Radios Concéntricos (5 tokens únicos) */
   --s13-space-xs: 0.5rem;
@@ -94,26 +94,26 @@
   --s13-action-accent-hover: color-mix(in oklch, var(--s13-p-orange-700) 85%, oklch(0 0 0));
   --s13-action-accent-soft: color-mix(in oklch, var(--s13-p-orange-600) 12%, var(--s13-bg-surface));
 
-  /* Estados Semánticos (bg + text + border) */
+  /* Estados Semánticos (bg + text + border bien definidos en claro) */
   --s13-status-success-solid: var(--s13-p-green-700);
   --s13-status-success-text: var(--s13-p-green-700);
-  --s13-status-success-bg: color-mix(in oklch, var(--s13-p-green-700) 12%, var(--s13-bg-surface));
-  --s13-status-success-border: color-mix(in oklch, var(--s13-p-green-700) 32%, var(--s13-border-subtle));
+  --s13-status-success-bg: color-mix(in oklch, var(--s13-p-green-700) 13%, var(--s13-bg-surface));
+  --s13-status-success-border: color-mix(in oklch, var(--s13-p-green-700) 38%, var(--s13-border-subtle));
 
   --s13-status-warning-solid: var(--s13-p-amber-700);
   --s13-status-warning-text: var(--s13-p-amber-700);
-  --s13-status-warning-bg: color-mix(in oklch, var(--s13-p-amber-700) 12%, var(--s13-bg-surface));
-  --s13-status-warning-border: color-mix(in oklch, var(--s13-p-amber-700) 32%, var(--s13-border-subtle));
+  --s13-status-warning-bg: color-mix(in oklch, var(--s13-p-amber-700) 13%, var(--s13-bg-surface));
+  --s13-status-warning-border: color-mix(in oklch, var(--s13-p-amber-700) 38%, var(--s13-border-subtle));
 
   --s13-status-danger-solid: var(--s13-p-red-600);
   --s13-status-danger-text: var(--s13-p-red-700);
-  --s13-status-danger-bg: color-mix(in oklch, var(--s13-p-red-600) 11%, var(--s13-bg-surface));
-  --s13-status-danger-border: color-mix(in oklch, var(--s13-p-red-600) 32%, var(--s13-border-subtle));
+  --s13-status-danger-bg: color-mix(in oklch, var(--s13-p-red-600) 12%, var(--s13-bg-surface));
+  --s13-status-danger-border: color-mix(in oklch, var(--s13-p-red-600) 38%, var(--s13-border-subtle));
 
   --s13-status-info-solid: var(--s13-p-sky-700);
   --s13-status-info-text: var(--s13-p-sky-700);
-  --s13-status-info-bg: color-mix(in oklch, var(--s13-p-royal-600) 11%, var(--s13-bg-surface));
-  --s13-status-info-border: color-mix(in oklch, var(--s13-p-royal-600) 30%, var(--s13-border-subtle));
+  --s13-status-info-bg: color-mix(in oklch, var(--s13-p-royal-600) 12%, var(--s13-bg-surface));
+  --s13-status-info-border: color-mix(in oklch, var(--s13-p-royal-600) 36%, var(--s13-border-subtle));
 
   /* Sombras calibradas para definir tarjetas sobre lienzo en modo claro */
   --s13-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
@@ -253,63 +253,6 @@
   --bs-modal-bg: var(--s13-bg-elevated);
   --bs-dropdown-bg: var(--s13-bg-elevated);
   --bs-dropdown-border-color: var(--s13-border-subtle);
-}
-
-/* === MODO ALTO CONTRASTE TALLER (LUZ SOLAR DIRECTA >= 7:1 AAA, BORDES NÍTIDOS) === */
-[data-bs-theme="workshop"] {
-  --s13-bg-canvas: #E2E8F0;
-  --s13-bg-surface: #FFFFFF;
-  --s13-bg-elevated: #FFFFFF;
-  --s13-bg-subtle: #EDF2F7;
-  --s13-bg-input: #FFFFFF;
-  --s13-border-subtle: #475569;
-  --s13-border-strong: #0F172A;
-  --s13-text-primary: #000000;
-  --s13-text-secondary: #0F172A;
-  --s13-text-muted: #1E293B;
-  --s13-royal: #0F3D8A;
-  --s13-orange: #B93809;
-  --s13-action-primary: #091B34;
-  --s13-action-primary-hover: #0F294A;
-  --s13-action-primary-soft: #DBEAFE;
-  --s13-action-accent: #C2410C;
-  --s13-action-accent-hover: #9A3412;
-  --s13-action-accent-soft: #FFEDD5;
-  --s13-status-success-solid: #14532D;
-  --s13-status-success-text: #0F5132;
-  --s13-status-success-bg: #DCFCE7;
-  --s13-status-success-border: #14532D;
-  --s13-status-warning-solid: #92400E;
-  --s13-status-warning-text: #78350F;
-  --s13-status-warning-bg: #FEF3C7;
-  --s13-status-warning-border: #92400E;
-  --s13-status-danger-solid: #991B1B;
-  --s13-status-danger-text: #7F1D1D;
-  --s13-status-danger-bg: #FEE2E2;
-  --s13-status-danger-border: #991B1B;
-  --s13-status-info-solid: #0C4A6E;
-  --s13-status-info-text: #0C4A6E;
-  --s13-status-info-bg: #E0F2FE;
-  --s13-status-info-border: #0C4A6E;
-  --s13-shadow-sm: none;
-  --s13-shadow-md: none;
-  --s13-shadow-lg: none;
-  --s13-shadow: none;
-  --s13-card: #FFFFFF;
-  --s13-surface: #E2E8F0;
-  --s13-subtle: #EDF2F7;
-  --s13-border: #475569;
-  --s13-charcoal: #000000;
-  --s13-ink: #000000;
-  --s13-muted: #1E293B;
-  --bs-body-bg: #E2E8F0;
-  --bs-body-color: #000000;
-  --bs-border-color: #0F172A;
-  --bs-card-bg: #FFFFFF;
-  --bs-card-border-color: #0F172A;
-}
-[data-bs-theme="workshop"] :is(.card, .s13-panel, .s13-kpi-card, .s13-kpi-mini, .s13-bay-tile, .s13-topbar-btn, .s13-btn-secondary, .form-control, .form-select, .input-group-text) {
-  border-width: 1.5px !important;
 }
 
 /* === ERGONOMÍA TÁCTIL EN MÓVIL/TABLET (TODO BOTÓN >= 44px) === */
@@ -1362,7 +1305,7 @@ div.dt-container .page-item.active .page-link {
 
 .s13-theme-switch {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
   background: var(--s13-bg-subtle);

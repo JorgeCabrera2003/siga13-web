@@ -16,7 +16,7 @@
             var pref = localStorage.getItem('s13-theme') || 'auto';
             var resolved = pref === 'auto'
                 ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
-                : (['light', 'dark', 'workshop'].indexOf(pref) !== -1 ? pref : 'light');
+                : (pref === 'dark' ? 'dark' : 'light');
             document.documentElement.setAttribute('data-bs-theme', resolved);
             document.documentElement.setAttribute('data-s13-theme-pref', pref);
             if (localStorage.getItem('s13-sidebar-collapsed') === '1') {
