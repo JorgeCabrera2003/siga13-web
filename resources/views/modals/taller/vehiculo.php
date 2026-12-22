@@ -29,33 +29,31 @@
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="veh_marca" class="form-label fw-semibold small mb-0">Marca <span class="s13-req">*</span></label>
-                            <button type="button" id="btnVehAtajoMarca" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 24px; font-size: 0.75rem;">
-                                <i class="bi bi-plus-lg"></i><span>Nueva marca</span>
-                            </button>
-                        </div>
+                        <label for="veh_marca" class="form-label fw-semibold small">Marca <span class="s13-req">*</span></label>
                         <div class="input-group has-validation">
                             <span class="input-group-text"><i class="bi bi-tag" aria-hidden="true"></i></span>
                             <select id="veh_marca" class="form-select" required>
                                 <option value="">Selecciona una marca...</option>
                             </select>
+                            <button type="button" id="btnVehAtajoMarca" class="btn s13-btn-secondary px-3 flex-shrink-0"
+                                    title="Crear nueva marca sin salir" aria-label="Crear nueva marca">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                            </button>
                             <div class="invalid-feedback">Selecciona la marca.</div>
                         </div>
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="veh_modelo" class="form-label fw-semibold small mb-0">Modelo <span class="s13-req">*</span></label>
-                            <button type="button" id="btnVehAtajoModelo" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 24px; font-size: 0.75rem;">
-                                <i class="bi bi-plus-lg"></i><span>Nuevo modelo</span>
-                            </button>
-                        </div>
+                        <label for="veh_modelo" class="form-label fw-semibold small">Modelo <span class="s13-req">*</span></label>
                         <div class="input-group has-validation">
                             <span class="input-group-text"><i class="bi bi-car-front" aria-hidden="true"></i></span>
                             <select id="veh_modelo" name="id_modelo" class="form-select" required>
                                 <option value="">Elige primero una marca...</option>
                             </select>
+                            <button type="button" id="btnVehAtajoModelo" class="btn s13-btn-secondary px-3 flex-shrink-0"
+                                    title="Crear nuevo modelo sin salir" aria-label="Crear nuevo modelo">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                            </button>
                             <div class="invalid-feedback">Selecciona el modelo.</div>
                         </div>
                     </div>

@@ -33,15 +33,16 @@
                         </div>
                     </div>
                     <div class="col-12 col-sm-6">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="especialidad_sugerida" class="form-label fw-semibold mb-0">Especialidad sugerida</label>
-                            <button type="button" id="btnPuestoAtajoEspecialidad" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 26px; font-size: 0.74rem;" title="Crear especialidad nueva">
-                                <i class="bi bi-plus-lg"></i><span>Nueva</span>
+                        <label for="especialidad_sugerida" class="form-label fw-semibold">Especialidad sugerida</label>
+                        <div class="input-group">
+                            <select id="especialidad_sugerida" name="id_especialidad" class="form-select">
+                                <option value="">General / Multiuso</option>
+                            </select>
+                            <button type="button" id="btnPuestoAtajoEspecialidad" class="btn s13-btn-secondary px-3 flex-shrink-0"
+                                    title="Crear especialidad nueva sin salir" aria-label="Crear especialidad nueva">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>
                             </button>
                         </div>
-                        <select id="especialidad_sugerida" name="id_especialidad" class="form-select">
-                            <option value="">General / Multiuso</option>
-                        </select>
                     </div>
                     <div class="col-12 col-sm-6">
                         <label for="estado_fisico" class="form-label fw-semibold small mb-1 d-block">Estado físico <span class="s13-req">*</span></label>

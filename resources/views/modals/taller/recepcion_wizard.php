@@ -111,23 +111,25 @@
                             </div>
 
                             <div class="col-12 col-sm-5">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <label for="rec_rap_marca" class="form-label fw-semibold small mb-0">Marca <span class="s13-req">*</span></label>
-                                    <button type="button" id="btnRecAtajoMarca" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 24px; font-size: 0.74rem;">
-                                        <i class="bi bi-plus-lg"></i><span>Nueva</span>
+                                <label for="rec_rap_marca" class="form-label fw-semibold small">Marca <span class="s13-req">*</span></label>
+                                <div class="input-group">
+                                    <select id="rec_rap_marca" class="form-select"><option value="">Selecciona...</option></select>
+                                    <button type="button" id="btnRecAtajoMarca" class="btn s13-btn-secondary px-3 flex-shrink-0"
+                                            title="Crear nueva marca sin salir" aria-label="Crear nueva marca">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                     </button>
                                 </div>
-                                <select id="rec_rap_marca" class="form-select"><option value="">Selecciona...</option></select>
                             </div>
 
                             <div class="col-12 col-sm-5">
-                                <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <label for="rec_rap_modelo" class="form-label fw-semibold small mb-0">Modelo <span class="s13-req">*</span></label>
-                                    <button type="button" id="btnRecAtajoModelo" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 24px; font-size: 0.74rem;">
-                                        <i class="bi bi-plus-lg"></i><span>Nuevo</span>
+                                <label for="rec_rap_modelo" class="form-label fw-semibold small">Modelo <span class="s13-req">*</span></label>
+                                <div class="input-group">
+                                    <select id="rec_rap_modelo" name="rap_id_modelo" class="form-select"><option value="">Elige marca...</option></select>
+                                    <button type="button" id="btnRecAtajoModelo" class="btn s13-btn-secondary px-3 flex-shrink-0"
+                                            title="Crear nuevo modelo sin salir" aria-label="Crear nuevo modelo">
+                                        <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                     </button>
                                 </div>
-                                <select id="rec_rap_modelo" name="rap_id_modelo" class="form-select"><option value="">Elige marca...</option></select>
                             </div>
 
                             <div class="col-12 col-sm-2">

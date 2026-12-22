@@ -40,28 +40,30 @@
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="trab_cargo" class="form-label fw-semibold small mb-0">Cargo oficial <span class="s13-req">*</span></label>
-                            <button type="button" id="btnTrabAtajoCargo" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 26px; font-size: 0.74rem;" title="Crear cargo nuevo">
-                                <i class="bi bi-plus-lg"></i><span>Nuevo</span>
+                        <label for="trab_cargo" class="form-label fw-semibold small">Cargo oficial <span class="s13-req">*</span></label>
+                        <div class="input-group has-validation">
+                            <select id="trab_cargo" name="id_cargo" class="form-select" required>
+                                <option value="">Selecciona un cargo...</option>
+                            </select>
+                            <button type="button" id="btnTrabAtajoCargo" class="btn s13-btn-secondary px-3 flex-shrink-0"
+                                    title="Crear cargo nuevo sin salir" aria-label="Crear cargo nuevo">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>
                             </button>
+                            <div class="invalid-feedback">Selecciona el cargo oficial del trabajador.</div>
                         </div>
-                        <select id="trab_cargo" name="id_cargo" class="form-select" required>
-                            <option value="">Selecciona un cargo...</option>
-                        </select>
-                        <div class="invalid-feedback">Selecciona el cargo oficial del trabajador.</div>
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label for="trab_especialidad" class="form-label fw-semibold small mb-0">Especialidad principal <span class="s13-muted fw-normal">(opc.)</span></label>
-                            <button type="button" id="btnTrabAtajoEspecialidad" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 26px; font-size: 0.74rem;" title="Crear especialidad nueva">
-                                <i class="bi bi-plus-lg"></i><span>Nueva</span>
+                        <label for="trab_especialidad" class="form-label fw-semibold small">Especialidad principal <span class="s13-muted fw-normal">(opc.)</span></label>
+                        <div class="input-group">
+                            <select id="trab_especialidad" name="id_especialidad" class="form-select">
+                                <option value="">Sin especialidad específica</option>
+                            </select>
+                            <button type="button" id="btnTrabAtajoEspecialidad" class="btn s13-btn-secondary px-3 flex-shrink-0"
+                                    title="Crear especialidad nueva sin salir" aria-label="Crear especialidad nueva">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i>
                             </button>
                         </div>
-                        <select id="trab_especialidad" name="id_especialidad" class="form-select">
-                            <option value="">Sin especialidad específica</option>
-                        </select>
                     </div>
 
                     <div class="col-12 col-sm-6">
