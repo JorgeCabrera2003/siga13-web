@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\System\EspecialidadTrabajador;
 use App\Models\System\OrdenTrabajo;
 use App\Models\System\PuestoTaller;
 
@@ -11,24 +12,45 @@ requerirPermiso('PUES', 'puede_ver', 'No tienes permiso para acceder a Puestos d
 if (isPostRequest()) {
     $peticion = inputPost('peticion');
     verificarPermisoPeticion('PUES', $peticion, [
-        'registrar'             => 'puede_crear',
-        'modificar'             => 'puede_editar',
-        'cambiar_estado_fisico' => 'puede_editar',
-        'eliminar'              => 'puede_eliminar',
+        'registrar'              => 'puede_crear',
+        'modificar'              => 'puede_editar',
+        'cambiar_estado_fisico'  => 'puede_editar',
+        'registrar_especialidad' => 'puede_crear',
+        'eliminar'               => 'puede_eliminar',
     ]);
 
     try {
         $puestoModel = new PuestoTaller();
         $ordenModel = new OrdenTrabajo();
+        $espModel = new EspecialidadTrabajador();
 
         if ($peticion === 'listar') {
             $puestos = $puestoModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
             $conteos = $ordenModel->Transaccion(['peticion' => 'conteos_por_puesto'])['data'] ?? [];
+            $esps = $espModel->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
             foreach ($puestos as &$p) {
                 $p['vehiculos_activos'] = $conteos[(string) $p['id_puesto']] ?? 0;
             }
             unset($p);
-            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $puestos]);
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 200,
+                'data'      => [
+                    'puestos'        => $puestos,
+                    'especialidades' => $esps,
+                ],
+            ]);
+        }
+
+        if ($peticion === 'registrar_especialidad') {
+            $espModel->setNombreEspecialidad(inputPost('nombre_especialidad'));
+            $espModel->setDescripcion(inputPost('descripcion'));
+            ejecutarTransaccion($espModel, 'registrar', [
+                'modulo'   => 'CARG',
+                'tabla'    => 'especialidad_trabajador',
+                'pk'       => 'id_especialidad',
+                'acciones' => ['registrar'],
+            ]);
         }
 
         if ($peticion === 'obtener') {

@@ -443,6 +443,24 @@ return [
                 ],
             ],
         ],
+        'CargoEspecialidad' => [
+            'titulo'    => 'Cargos y Especialidades',
+            'icono'     => 'bi-diagram-3',
+            'resumen'   => 'Define los cargos oficiales y especialidades técnicas disponibles al registrar trabajadores o bahías de atención.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Organizar cargos y especialidades',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Alterna entre las pestañas Especialidades Técnicas y Cargos del Taller para crear, editar o enviar a papelera cada opción.',
+                    'tour_page'     => 'CargoEspecialidad',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
         'Cliente' => [
             'titulo'    => 'Cartera de Clientes',
             'icono'     => 'bi-person-vcard',

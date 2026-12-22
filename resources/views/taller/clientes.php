@@ -18,7 +18,6 @@
                 <thead>
                     <tr>
                         <th>Cliente</th>
-                        <th>Cédula / RIF</th>
                         <th>WhatsApp</th>
                         <th>Tipo y Crédito</th>
                         <th>Vehículos</th>
@@ -27,7 +26,7 @@
                     </tr>
                 </thead>
                 <tbody id="tbodyClientes">
-                    <tr><td colspan="7" class="text-center py-4 s13-muted">Cargando clientes...</td></tr>
+                    <tr><td colspan="6" class="text-center py-4 s13-muted">Cargando clientes...</td></tr>
                 </tbody>
             </table>
         </div>

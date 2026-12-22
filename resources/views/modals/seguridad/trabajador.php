@@ -40,28 +40,28 @@
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <label for="trab_rol" class="form-label fw-semibold small">Cargo oficial <span class="s13-req">*</span></label>
-                        <select id="trab_rol" name="rol_oficial" class="form-select" required>
-                            <option value="Mecánico General">Mecánico General</option>
-                            <option value="Jefe de Mecánica">Jefe de Mecánica</option>
-                            <option value="Ayudante de Mecánica">Ayudante de Mecánica</option>
-                            <option value="Encargado de Administración y Ventas">Encargado de Administración y Ventas</option>
-                            <option value="Gerente General">Gerente General</option>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="trab_cargo" class="form-label fw-semibold small mb-0">Cargo oficial <span class="s13-req">*</span></label>
+                            <button type="button" id="btnTrabAtajoCargo" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 26px; font-size: 0.74rem;" title="Crear cargo nuevo">
+                                <i class="bi bi-plus-lg"></i><span>Nuevo</span>
+                            </button>
+                        </div>
+                        <select id="trab_cargo" name="id_cargo" class="form-select" required>
+                            <option value="">Selecciona un cargo...</option>
                         </select>
+                        <div class="invalid-feedback">Selecciona el cargo oficial del trabajador.</div>
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <label for="trab_especialidad" class="form-label fw-semibold small">Especialidad principal <span class="s13-muted fw-normal">(opc.)</span></label>
-                        <input type="text" id="trab_especialidad" name="especialidad_principal" class="form-control"
-                               placeholder="Ej. Motor y Frenos, Electricidad..." maxlength="80" list="listaEspecialidadesSugeridas">
-                        <datalist id="listaEspecialidadesSugeridas">
-                            <option value="Motor y Transmisión">
-                            <option value="Frenos y Tren Delantero">
-                            <option value="Electricidad y Escaneo">
-                            <option value="Cambio de Aceite y Mantenimiento">
-                            <option value="Mecánica General">
-                            <option value="Recepción y Administración">
-                        </datalist>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="trab_especialidad" class="form-label fw-semibold small mb-0">Especialidad principal <span class="s13-muted fw-normal">(opc.)</span></label>
+                            <button type="button" id="btnTrabAtajoEspecialidad" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 26px; font-size: 0.74rem;" title="Crear especialidad nueva">
+                                <i class="bi bi-plus-lg"></i><span>Nueva</span>
+                            </button>
+                        </div>
+                        <select id="trab_especialidad" name="id_especialidad" class="form-select">
+                            <option value="">Sin especialidad específica</option>
+                        </select>
                     </div>
 
                     <div class="col-12 col-sm-6" id="wrapTrabTipoPago">

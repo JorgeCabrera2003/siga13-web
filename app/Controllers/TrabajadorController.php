@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Models\Security\Imagen;
 use App\Models\Security\Usuario;
+use App\Models\System\CargoTrabajador;
+use App\Models\System\EspecialidadTrabajador;
 use App\Models\System\Trabajador;
 
 verificarSesion();
@@ -11,15 +13,24 @@ requerirPermiso('TRAB', 'puede_ver', 'No tienes permiso para acceder al módulo 
 
 if (isPostRequest()) {
     $peticion = inputPost('peticion');
-    verificarPermisoPeticion('TRAB', $peticion);
+    verificarPermisoPeticion('TRAB', $peticion, [
+        'registrar_cargo'        => 'puede_crear',
+        'registrar_especialidad' => 'puede_crear',
+    ]);
 
     try {
         $trabModel = new Trabajador();
+        $cargoModel = new CargoTrabajador();
+        $espModel = new EspecialidadTrabajador();
         $usuModel = new Usuario();
         $imgModel = new Imagen();
 
         if ($peticion === 'listar') {
             $trabajadores = $trabModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
+            $cargosActivos = $cargoModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $cargosMapa = $cargoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $espsActivas = $espModel->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
+            $espsMapa = $espModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $vinculados = array_flip($usuModel->Transaccion(['peticion' => 'trabajadores_vinculados'])['data'] ?? []);
             $imgUrls = $imgModel->Transaccion(['peticion' => 'mapa_urls'])['data'] ?? [];
 
@@ -27,10 +38,53 @@ if (isPostRequest()) {
                 $idImg = (string) ($t['id_imagen'] ?? '');
                 $t['foto_url'] = $idImg !== '' ? ($imgUrls[$idImg] ?? null) : null;
                 $t['tiene_usuario'] = isset($vinculados[(string) $t['id_trabajador']]);
+                $cargoRow = !empty($t['id_cargo']) ? ($cargosMapa[(string) $t['id_cargo']] ?? null) : null;
+                $espRow = !empty($t['id_especialidad']) ? ($espsMapa[(string) $t['id_especialidad']] ?? null) : null;
+                if ($cargoRow) {
+                    $t['rol_oficial'] = $cargoRow['nombre_cargo'];
+                    $t['cargo_descripcion'] = $cargoRow['descripcion'] ?? '';
+                }
+                if ($espRow) {
+                    $t['especialidad_principal'] = $espRow['nombre_especialidad'];
+                    $t['especialidad_descripcion'] = $espRow['descripcion'] ?? '';
+                } else {
+                    $t['especialidad_descripcion'] = '';
+                }
             }
             unset($t);
 
-            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $trabajadores]);
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 200,
+                'data'      => [
+                    'trabajadores'   => $trabajadores,
+                    'cargos'         => $cargosActivos,
+                    'especialidades' => $espsActivas,
+                ],
+            ]);
+        }
+
+        if ($peticion === 'registrar_cargo') {
+            $cargoModel->setNombreCargo(inputPost('nombre_cargo'));
+            $cargoModel->setDescripcion(inputPost('descripcion'));
+            $cargoModel->setEsOperativoTaller(inputPostInt('es_operativo_taller', 1));
+            ejecutarTransaccion($cargoModel, 'registrar', [
+                'modulo'   => 'CARG',
+                'tabla'    => 'cargo_trabajador',
+                'pk'       => 'id_cargo',
+                'acciones' => ['registrar'],
+            ]);
+        }
+
+        if ($peticion === 'registrar_especialidad') {
+            $espModel->setNombreEspecialidad(inputPost('nombre_especialidad'));
+            $espModel->setDescripcion(inputPost('descripcion'));
+            ejecutarTransaccion($espModel, 'registrar', [
+                'modulo'   => 'CARG',
+                'tabla'    => 'especialidad_trabajador',
+                'pk'       => 'id_especialidad',
+                'acciones' => ['registrar'],
+            ]);
         }
 
         if ($peticion === 'obtener') {
@@ -72,8 +126,31 @@ if (isPostRequest()) {
 
             $trabModel->setCedula($cedulaCompleta);
             $trabModel->setNombreCompleto(inputPost('nombre_completo'));
-            $trabModel->setRolOficial(inputPost('rol_oficial', 'Mecánico General'));
-            $trabModel->setEspecialidadPrincipal(inputPost('especialidad_principal'));
+            $idCargo = inputPost('id_cargo');
+            $cargoDesc = '';
+            if ($idCargo !== '') {
+                $cargoModel->setId($idCargo);
+                $cargoRow = $cargoModel->Transaccion(['peticion' => 'validar_activo'])['data'];
+                $trabModel->setIdCargo($idCargo);
+                $trabModel->setRolOficial((string) $cargoRow['nombre_cargo']);
+                $cargoDesc = (string) ($cargoRow['descripcion'] ?? '');
+            } else {
+                $trabModel->setIdCargo(null);
+                $trabModel->setRolOficial(inputPost('rol_oficial', 'Mecánico General'));
+            }
+
+            $idEsp = inputPost('id_especialidad');
+            $espDesc = '';
+            if ($idEsp !== '') {
+                $espModel->setId($idEsp);
+                $espRow = $espModel->Transaccion(['peticion' => 'validar_activa'])['data'];
+                $trabModel->setIdEspecialidad($idEsp);
+                $trabModel->setEspecialidadPrincipal((string) $espRow['nombre_especialidad']);
+                $espDesc = (string) ($espRow['descripcion'] ?? '');
+            } else {
+                $trabModel->setIdEspecialidad(null);
+                $trabModel->setEspecialidadPrincipal(inputPost('especialidad_principal'));
+            }
             $trabModel->setTipoPago(inputPost('tipo_pago', '50_porciento'));
             $trabModel->setMontoFijoSemanalUsd(inputPost('monto_fijo_semanal_usd', '0'));
 
@@ -101,6 +178,8 @@ if (isPostRequest()) {
 
             $vinculados = array_flip($usuModel->Transaccion(['peticion' => 'trabajadores_vinculados'])['data'] ?? []);
             $row['tiene_usuario'] = isset($vinculados[(string) $row['id_trabajador']]);
+            $row['cargo_descripcion'] = $cargoDesc;
+            $row['especialidad_descripcion'] = $espDesc;
 
             registrarBitacora('TRAB', $peticion, 'trabajador', (string) $row['id_trabajador'], ['nombre' => $row['nombre_completo'], 'rol' => $row['rol_oficial'] ?? '']);
             jsonResponse([

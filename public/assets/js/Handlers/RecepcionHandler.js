@@ -388,7 +388,7 @@ $(() => {
                         <span class="s13-plate-mini">${escapeHtml(r.placa)}</span>
                         <span class="fw-semibold small">${escapeHtml(r.marca)} ${escapeHtml(r.modelo)}</span>
                     </div>
-                    <div class="small s13-muted text-truncate" style="max-width: 240px;">${escapeHtml(r.falla_reportada || '')}</div>
+                    <div class="small s13-muted text-truncate" style="max-width: 240px; cursor: help;" data-bs-toggle="tooltip" title="${escapeHtml(r.falla_reportada || 'Sin descripción')}">${escapeHtml(r.falla_reportada || '')}</div>
                 </td>
                 <td>
                     <div class="fw-semibold small">${escapeHtml(r.cliente_nombre)}</div>

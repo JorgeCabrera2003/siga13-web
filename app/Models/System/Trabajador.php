@@ -21,18 +21,12 @@ final class Trabajador extends Database
     use IdGeneratorTrait;
     use ValidationTrait;
 
-    private const ROLES_OFICIALES = [
-        'Gerente General',
-        'Encargado de Administración y Ventas',
-        'Jefe de Mecánica',
-        'Mecánico General',
-        'Ayudante de Mecánica',
-    ];
-
     private const TIPOS_PAGO = ['50_porciento', 'sueldo_fijo', 'gerencia'];
 
     private string $idTrabajador = '';
     private ?string $idImagen = null;
+    private ?string $idCargo = null;
+    private ?string $idEspecialidad = null;
     private string $cedula = '';
     private string $nombreCompleto = '';
     private string $rolOficial = 'Mecánico General';
@@ -53,6 +47,20 @@ final class Trabajador extends Database
             : $this->validarPatron($val, 'id', 'Imagen');
     }
 
+    public function setIdCargo(?string $val): void
+    {
+        $this->idCargo = ($val === null || trim($val) === '')
+            ? null
+            : $this->validarPatron($val, 'id', 'Cargo');
+    }
+
+    public function setIdEspecialidad(?string $val): void
+    {
+        $this->idEspecialidad = ($val === null || trim($val) === '')
+            ? null
+            : $this->validarPatron($val, 'id', 'Especialidad');
+    }
+
     public function setCedula(string $val): void
     {
         $this->cedula = $this->normalizarCedulaRif($val, '', 'Cédula');
@@ -67,10 +75,7 @@ final class Trabajador extends Database
     public function setRolOficial(string $val): void
     {
         $clean = trim($val);
-        if (!in_array($clean, self::ROLES_OFICIALES, true)) {
-            throw new InvalidArgumentException('Selecciona un cargo oficial válido.');
-        }
-        $this->rolOficial = $clean;
+        $this->rolOficial = mb_substr($this->validarPatron($clean, 'nombre_objeto', 'Cargo oficial'), 0, 80);
     }
 
     public function setEspecialidadPrincipal(string $val): void
@@ -107,19 +112,21 @@ final class Trabajador extends Database
     public function Transaccion(array $peticion): array
     {
         return match ($peticion['peticion'] ?? '') {
-            'listar'              => $this->listar(),
-            'obtener'             => $this->obtenerPorId(),
-            'validar_activo'      => $this->validarActivo(),
-            'listar_activos'      => $this->listarActivos(),
-            'listar_mecanicos'    => $this->listarMecanicos(),
-            'mapa_todos'          => $this->mapaTodos(),
-            'registrar'           => $this->registrar(),
-            'modificar'           => $this->modificar(),
-            'eliminar'            => $this->eliminar(),
-            'actualizar_nombre'   => $this->actualizarNombre(),
-            'actualizar_foto'     => $this->actualizarFoto(),
-            'ids_imagenes_en_uso' => $this->idsImagenesEnUso(),
-            default               => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
+            'listar'                    => $this->listar(),
+            'obtener'                   => $this->obtenerPorId(),
+            'validar_activo'            => $this->validarActivo(),
+            'listar_activos'            => $this->listarActivos(),
+            'listar_mecanicos'          => $this->listarMecanicos(),
+            'conteos_por_cargo'         => $this->conteosPorColumna('id_cargo'),
+            'conteos_por_especialidad'  => $this->conteosPorColumna('id_especialidad'),
+            'mapa_todos'                => $this->mapaTodos(),
+            'registrar'                 => $this->registrar(),
+            'modificar'                 => $this->modificar(),
+            'eliminar'                  => $this->eliminar(),
+            'actualizar_nombre'         => $this->actualizarNombre(),
+            'actualizar_foto'           => $this->actualizarFoto(),
+            'ids_imagenes_en_uso'       => $this->idsImagenesEnUso(),
+            default                     => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
         };
     }
 
@@ -127,7 +134,7 @@ final class Trabajador extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_trabajador, id_imagen, cedula, nombre_completo, rol_oficial,
+            'SELECT id_trabajador, id_imagen, id_cargo, id_especialidad, cedula, nombre_completo, rol_oficial,
                     especialidad_principal, tipo_pago, monto_fijo_semanal_usd, estado
              FROM trabajador
              WHERE eliminado_en IS NULL
@@ -158,11 +165,32 @@ final class Trabajador extends Database
         return ['ok' => true, 'resultado' => 200, 'data' => $row];
     }
 
+    private function conteosPorColumna(string $col): array
+    {
+        if (!in_array($col, ['id_cargo', 'id_especialidad'], true)) {
+            return ['ok' => true, 'resultado' => 200, 'data' => []];
+        }
+        $pdo = $this->LlamarConexion('system');
+        $rows = $pdo->query(
+            "SELECT {$col} AS k, COUNT(*) AS total
+             FROM trabajador
+             WHERE eliminado_en IS NULL AND {$col} IS NOT NULL AND {$col} <> ''
+             GROUP BY {$col}"
+        )->fetchAll();
+        $this->DestruirConexion();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $map[(string) $r['k']] = (int) $r['total'];
+        }
+        return ['ok' => true, 'resultado' => 200, 'data' => $map];
+    }
+
     private function listarActivos(): array
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_trabajador, id_imagen, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, monto_fijo_semanal_usd, estado
+            'SELECT id_trabajador, id_imagen, id_cargo, id_especialidad, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, monto_fijo_semanal_usd, estado
              FROM trabajador
              WHERE estado = 1 AND eliminado_en IS NULL
              ORDER BY nombre_completo ASC'
@@ -175,10 +203,13 @@ final class Trabajador extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            "SELECT id_trabajador, nombre_completo, rol_oficial, especialidad_principal
+            "SELECT id_trabajador, id_cargo, id_especialidad, nombre_completo, rol_oficial, especialidad_principal
              FROM trabajador
-             WHERE estado = 1 AND eliminado_en IS NULL AND rol_oficial IN ('Jefe de Mecánica','Mecánico General','Gerente General')
-             ORDER BY FIELD(rol_oficial,'Jefe de Mecánica','Mecánico General','Gerente General'), nombre_completo ASC"
+             WHERE estado = 1 AND eliminado_en IS NULL
+               AND rol_oficial NOT LIKE '%Administr%'
+               AND rol_oficial NOT LIKE '%Almacen%'
+               AND rol_oficial NOT LIKE '%Recepcion%'
+             ORDER BY FIELD(rol_oficial,'Jefe de Mecánica','Mecánico General','Ayudante de Mecánica','Gerente General'), nombre_completo ASC"
         )->fetchAll();
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
@@ -213,11 +244,13 @@ final class Trabajador extends Database
             $this->idTrabajador = self::generarId('TRAB');
             $pdo->prepare(
                 'INSERT INTO trabajador
-                 (id_trabajador, id_imagen, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, monto_fijo_semanal_usd, estado)
-                 VALUES (:id, :img, :ced, :nom, :rol, :esp, :tp, :monto, 1)'
+                 (id_trabajador, id_imagen, id_cargo, id_especialidad, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, monto_fijo_semanal_usd, estado)
+                 VALUES (:id, :img, :cargo, :idesp, :ced, :nom, :rol, :esp, :tp, :monto, 1)'
             )->execute([
                 ':id'    => $this->idTrabajador,
                 ':img'   => $this->idImagen,
+                ':cargo' => $this->idCargo,
+                ':idesp' => $this->idEspecialidad,
                 ':ced'   => $this->cedula,
                 ':nom'   => $this->nombreCompleto,
                 ':rol'   => $this->rolOficial,
@@ -247,6 +280,8 @@ final class Trabajador extends Database
             $pdo->prepare(
                 'UPDATE trabajador
                  SET id_imagen = :img,
+                     id_cargo = :cargo,
+                     id_especialidad = :idesp,
                      cedula = :ced,
                      nombre_completo = :nom,
                      rol_oficial = :rol,
@@ -257,6 +292,8 @@ final class Trabajador extends Database
                  WHERE id_trabajador = :id'
             )->execute([
                 ':img'   => $imgFinal,
+                ':cargo' => $this->idCargo,
+                ':idesp' => $this->idEspecialidad,
                 ':ced'   => $this->cedula,
                 ':nom'   => $this->nombreCompleto,
                 ':rol'   => $this->rolOficial,

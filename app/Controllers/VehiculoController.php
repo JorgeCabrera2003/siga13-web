@@ -6,6 +6,7 @@ use App\Models\System\Cliente;
 use App\Models\System\MarcaVehiculo;
 use App\Models\System\ModeloVehiculo;
 use App\Models\System\OrdenTrabajo;
+use App\Models\System\PuestoTaller;
 use App\Models\System\Vehiculo;
 
 verificarSesion();
@@ -14,6 +15,7 @@ requerirPermiso('VEHI', 'puede_ver', 'No tienes permiso para acceder al módulo 
 if (isPostRequest()) {
     $peticion = inputPost('peticion');
     verificarPermisoPeticion('VEHI', $peticion, [
+        'detalle'          => 'puede_ver',
         'registrar_marca'  => 'puede_crear',
         'registrar_modelo' => 'puede_crear',
     ]);
@@ -52,6 +54,7 @@ if (isPostRequest()) {
                 $v['nombre_modelo'] = $mod['nombre_modelo'] ?? 'Modelo';
                 $v['cliente_nombre'] = $cli['nombre_razon_social'] ?? 'Cliente';
                 $v['cliente_cedula'] = $cli['cedula_rif'] ?? '';
+                $v['cliente_telefono'] = $cli['telefono_whatsapp'] ?? '';
             }
             unset($v);
 
@@ -99,6 +102,67 @@ if (isPostRequest()) {
             $mod = $modelosMapa[(string) ($row['id_modelo'] ?? '')] ?? [];
             $row['id_marca'] = $mod['id_marca'] ?? '';
             jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $row]);
+        }
+
+        if ($peticion === 'detalle') {
+            $idVeh = inputPost('id_vehiculo');
+            $vehModel->setIdVehiculo($idVeh);
+            $row = $vehModel->Transaccion(['peticion' => 'obtener'])['data'];
+
+            $cliMapa = $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $marMapa = $marcaModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $modMapa = $modeloModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+
+            $cli = $cliMapa[(string) ($row['id_cliente'] ?? '')] ?? [];
+            $mod = $modMapa[(string) ($row['id_modelo'] ?? '')] ?? [];
+            $mar = !empty($mod['id_marca']) ? ($marMapa[(string) $mod['id_marca']] ?? []) : [];
+
+            $row['id_marca'] = $mod['id_marca'] ?? '';
+            $row['nombre_marca'] = $mar['nombre_marca'] ?? 'Sin marca';
+            $row['nombre_modelo'] = $mod['nombre_modelo'] ?? 'Modelo';
+
+            $ordenModel = new OrdenTrabajo();
+            $puestoModel = new PuestoTaller();
+            $puestosMapa = $puestoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $todasOrdenes = $ordenModel->Transaccion(['peticion' => 'listar_historial'])['data'] ?? [];
+
+            $historial = [];
+            $ubicacionActual = null;
+            foreach ($todasOrdenes as $ord) {
+                if ((string) ($ord['id_vehiculo'] ?? '') !== $idVeh) {
+                    continue;
+                }
+                $puesto = !empty($ord['id_puesto']) ? ($puestosMapa[(string) $ord['id_puesto']] ?? null) : null;
+                $enTaller = !in_array((string) ($ord['estado_orden'] ?? ''), ['Entregada', 'Rechazada_Pagada'], true);
+                if ($enTaller && $ubicacionActual === null) {
+                    $ubicacionActual = [
+                        'codigo_orden' => $ord['codigo_orden'],
+                        'estado_orden' => $ord['estado_orden'],
+                        'codigo_puesto' => $puesto['codigo_puesto'] ?? '',
+                        'nombre_puesto' => $puesto['nombre_puesto'] ?? 'En cola',
+                    ];
+                }
+                if (count($historial) < 5) {
+                    $historial[] = [
+                        'codigo_orden'   => $ord['codigo_orden'],
+                        'fecha_ingreso'  => $ord['fecha_ingreso'],
+                        'falla_reportada'=> $ord['falla_reportada'],
+                        'estado_orden'   => $ord['estado_orden'],
+                        'puesto_texto'   => $puesto ? ($puesto['codigo_puesto'] . ' · ' . $puesto['nombre_puesto']) : 'Sin bahía',
+                    ];
+                }
+            }
+
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 200,
+                'data'      => [
+                    'vehiculo'         => $row,
+                    'cliente'          => $cli,
+                    'ubicacion_actual' => $ubicacionActual,
+                    'historial'        => $historial,
+                ],
+            ]);
         }
 
         if ($peticion === 'eliminar') {

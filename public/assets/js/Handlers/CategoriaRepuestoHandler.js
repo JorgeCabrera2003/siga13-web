@@ -63,7 +63,7 @@ $(() => {
                             <i class="bi bi-pencil-square"></i><span>Editar</span>
                         </button>
                         <button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft btn-eliminar" data-id="${escapeHtml(r.id_categoria)}" data-nombre="${escapeHtml(r.nombre_categoria)}" title="Mover a papelera">
-                            <i class="bi bi-trash3"></i><span>Eliminar</span>
+                            <i class="bi bi-trash3"></i><span>Borrar</span>
                         </button>
                     </div>
                 </td>

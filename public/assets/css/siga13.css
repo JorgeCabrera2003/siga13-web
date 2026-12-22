@@ -721,34 +721,49 @@ code, pre, kbd, .s13-mono {
   color: var(--s13-text-primary);
 }
 
-/* 4. Ghost / Terciario (tablas y toolbars discretas) */
+/* 4. Base unificada de acciones en tablas, modales y toolbars */
 .s13-btn-ghost {
-  background-color: transparent;
-  border: 1px solid transparent;
+  background-color: color-mix(in oklch, var(--s13-bg-surface) 84%, var(--s13-bg-subtle));
+  border: 1px solid var(--s13-border-subtle);
+  color: var(--s13-text-primary);
+  box-shadow: var(--s13-shadow-sm);
+}
+.s13-btn-ghost i {
   color: var(--s13-text-secondary);
 }
-.s13-btn-ghost:hover,
-.s13-btn-ghost:focus-visible {
-  background-color: color-mix(in oklch, var(--s13-bg-subtle) 78%, transparent);
-  border-color: var(--s13-border-subtle);
+.s13-btn-ghost:hover:not(:disabled),
+.s13-btn-ghost:focus-visible:not(:disabled) {
+  background-color: var(--s13-bg-subtle);
+  border-color: var(--s13-border-strong);
+  color: var(--s13-text-primary);
+}
+.s13-btn-ghost:hover:not(:disabled) i,
+.s13-btn-ghost:focus-visible:not(:disabled) i {
   color: var(--s13-text-primary);
 }
 
-/* 5. Peligro (suave en tablas / sólido en confirmación irreversible) */
+/* 5. Peligro (mismo chasis base que Editar/Ver; acento rojo suave al interactuar) */
 .s13-btn-secondary.s13-btn-danger-soft,
 .s13-btn-ghost.s13-btn-danger-soft {
-  background-color: transparent;
-  border-color: var(--s13-border-subtle);
-  color: var(--s13-text-secondary);
+  background-color: color-mix(in oklch, var(--s13-bg-surface) 84%, var(--s13-bg-subtle));
+  border: 1px solid var(--s13-border-subtle);
+  color: var(--s13-text-primary);
+  box-shadow: var(--s13-shadow-sm);
 }
 .s13-btn-secondary.s13-btn-danger-soft i,
 .s13-btn-ghost.s13-btn-danger-soft i {
   color: var(--s13-status-danger-text);
 }
 .s13-btn-secondary.s13-btn-danger-soft:hover:not(:disabled),
-.s13-btn-ghost.s13-btn-danger-soft:hover:not(:disabled) {
+.s13-btn-ghost.s13-btn-danger-soft:hover:not(:disabled),
+.s13-btn-secondary.s13-btn-danger-soft:focus-visible:not(:disabled),
+.s13-btn-ghost.s13-btn-danger-soft:focus-visible:not(:disabled) {
   background-color: var(--s13-status-danger-bg);
   border-color: var(--s13-status-danger-border);
+  color: var(--s13-status-danger-text);
+}
+.s13-btn-secondary.s13-btn-danger-soft:hover:not(:disabled) i,
+.s13-btn-ghost.s13-btn-danger-soft:hover:not(:disabled) i {
   color: var(--s13-status-danger-text);
 }
 

@@ -70,6 +70,7 @@ return [
         'titulo' => 'Auxiliares y Catálogos',
         'icono' => 'bi-sliders',
         'items' => [
+            ['nombre' => 'Cargos y Especialidades', 'ruta' => 'CargoEspecialidad', 'icono' => 'bi-diagram-3', 'permiso' => 'CARG', 'activo' => true],
             ['nombre' => 'Categorías de Repuestos', 'ruta' => 'CategoriaRepuesto', 'icono' => 'bi-tags', 'permiso' => 'CATR', 'activo' => true],
             ['nombre' => 'Galería Multimedia', 'ruta' => 'Galeria', 'icono' => 'bi-images', 'permiso' => 'GALE', 'activo' => true],
             ['nombre' => 'Marcas y Modelos', 'ruta' => 'MarcaModelo', 'icono' => 'bi-car-front', 'permiso' => 'MVEH', 'activo' => true],

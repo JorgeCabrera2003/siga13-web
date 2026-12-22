@@ -105,6 +105,22 @@ final class Papelera extends Database
             'detalle'  => "CONCAT(cedula, ' · ', rol_oficial)",
             'tiene_estado' => true,
         ],
+        'cargo_trabajador' => [
+            'db'       => 'system',
+            'etiqueta' => 'Cargos del Taller',
+            'pk'       => 'id_cargo',
+            'nombre'   => 'nombre_cargo',
+            'detalle'  => "COALESCE(descripcion, IF(es_operativo_taller = 1, 'Operativo', 'Administrativo'))",
+            'tiene_estado' => true,
+        ],
+        'especialidad_trabajador' => [
+            'db'       => 'system',
+            'etiqueta' => 'Especialidades Técnicas',
+            'pk'       => 'id_especialidad',
+            'nombre'   => 'nombre_especialidad',
+            'detalle'  => "COALESCE(descripcion, 'Especialidad técnica')",
+            'tiene_estado' => true,
+        ],
     ];
 
     private string $entidad = '';

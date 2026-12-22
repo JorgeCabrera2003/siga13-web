@@ -3,6 +3,8 @@ import {
     obtenerTrabajador,
     guardarTrabajadorForm,
     eliminarTrabajador,
+    registrarCargoAtajo,
+    registrarEspecialidadAtajo,
 } from '../Controllers/TrabajadorController.js';
 import {
     validarCampo,
@@ -34,13 +36,21 @@ $(() => {
     const canEdit = String($tabla.data('canEdit')) === '1';
     const canDelete = String($tabla.data('canDelete')) === '1';
     const modal = new bootstrap.Modal($modalEl[0]);
+    const modalAtajoCargoEl = document.getElementById('modalAtajoCargo');
+    const modalAtajoEspEl = document.getElementById('modalAtajoEspecialidad');
+    const modalAtajoCargo = modalAtajoCargoEl ? new bootstrap.Modal(modalAtajoCargoEl) : null;
+    const modalAtajoEsp = modalAtajoEspEl ? new bootstrap.Modal(modalAtajoEspEl) : null;
+
+    let cargosLista = [];
+    let espsLista = [];
+    let volverATrabajador = false;
 
     const $inpId = $('#trab_id');
     const $selDocTipo = $('#trab_cedula_tipo');
     const $inpDocNum = $('#trab_cedula_num');
     const $inpNombre = $('#trab_nombre');
-    const $selRol = $('#trab_rol');
-    const $inpEsp = $('#trab_especialidad');
+    const $selCargo = $('#trab_cargo');
+    const $selEsp = $('#trab_especialidad');
     const $selPago = $('#trab_tipo_pago');
     const $inpMonto = $('#trab_monto');
     const $selEstado = $('#trab_estado');
@@ -54,8 +64,26 @@ $(() => {
     vincularCamposValidados([
         { selector: '#trab_cedula_num', patron: 'cedula_num', requerido: true },
         { selector: '#trab_nombre', patron: 'nombre_persona', requerido: true, capitalizar: true, capitalizarEstricto: true },
-        { selector: '#trab_especialidad', patron: 'nombre_objeto', requerido: false, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#trab_cargo', patron: 'select', requerido: true },
+        { selector: '#atajo_nombre_cargo', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#atajo_nombre_especialidad', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
     ]);
+
+    function poblarCatalogosTrabajador(idCargoSel = '', idEspSel = '') {
+        const optsCargo = '<option value="">Selecciona un cargo...</option>'
+            + cargosLista.map((c) => `<option value="${escapeHtml(c.id_cargo)}">${escapeHtml(c.nombre_cargo)}</option>`).join('');
+        $selCargo.html(optsCargo);
+        if (idCargoSel) {
+            $selCargo.val(idCargoSel);
+        }
+
+        const optsEsp = '<option value="">Sin especialidad específica</option>'
+            + espsLista.map((e) => `<option value="${escapeHtml(e.id_especialidad)}">${escapeHtml(e.nombre_especialidad)}</option>`).join('');
+        $selEsp.html(optsEsp);
+        if (idEspSel) {
+            $selEsp.val(idEspSel);
+        }
+    }
 
     function renderPreview(fotoUrl, nombre = 'TR') {
         if (fotoUrl) {
@@ -110,6 +138,14 @@ $(() => {
             btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft btn-trab-eliminar" data-id="${escapeHtml(t.id_trabajador)}" data-nombre="${escapeHtml(t.nombre_completo)}"><i class="bi bi-trash3"></i><span>Borrar</span></button>`);
         }
 
+        const espTexto = String(t.especialidad_principal || 'General');
+        const espDesc = String(t.especialidad_descripcion || '').trim();
+        const espTip = espDesc && espDesc.toLowerCase() !== espTexto.toLowerCase()
+            ? `${espTexto} — ${espDesc}`
+            : espTexto;
+        const cargoTexto = String(t.rol_oficial || '');
+        const cargoDesc = String(t.cargo_descripcion || '').trim();
+
         return `
             <tr data-row-id="${escapeHtml(t.id_trabajador)}">
                 <td>
@@ -122,8 +158,11 @@ $(() => {
                     </div>
                 </td>
                 <td>
-                    <div class="fw-semibold small">${escapeHtml(t.rol_oficial)}</div>
-                    <div class="small s13-muted text-truncate" style="max-width: 170px;">${escapeHtml(t.especialidad_principal || 'General')}</div>
+                    <div class="fw-semibold small" ${cargoDesc ? `data-bs-toggle="tooltip" title="${escapeHtml(cargoDesc)}" style="cursor:help;"` : ''}>${escapeHtml(cargoTexto)}</div>
+                    <div class="small s13-muted text-truncate" style="max-width: 175px; cursor: help;"
+                         data-bs-toggle="tooltip" tabindex="0" title="${escapeHtml(espTip)}">
+                        ${escapeHtml(espTexto)}
+                    </div>
                 </td>
                 <td><span class="badge s13-badge-info s13-tabular">${escapeHtml(pagoTxt + pagoExtra)}</span></td>
                 <td>
@@ -140,22 +179,94 @@ $(() => {
     async function cargarTrabajadores() {
         showTableSkeleton($tabla, 5, 5);
         const res = await listarTrabajadores();
-        if (!res.ok) {
+        if (!res.ok || !res.data) {
             mostrarToast(res.mensaje || 'No se pudieron cargar los trabajadores.', 'error');
             return;
         }
-        renderDataTable($tabla, res.data || [], mapFilaTrabajador, {
+        const lista = Array.isArray(res.data) ? res.data : (res.data.trabajadores || []);
+        cargosLista = Array.isArray(res.data.cargos) ? res.data.cargos : [];
+        espsLista = Array.isArray(res.data.especialidades) ? res.data.especialidades : [];
+        poblarCatalogosTrabajador();
+
+        renderDataTable($tabla, lista, mapFilaTrabajador, {
             emptyMessage: 'Todavía no hay trabajadores registrados.',
             zeroMessage: 'No se encontraron trabajadores con esa búsqueda.',
         });
     }
+
+    function abrirAtajoDesdeTrabajador(targetModal) {
+        volverATrabajador = true;
+        modal.hide();
+        window.setTimeout(() => targetModal?.show(), 180);
+    }
+
+    $(modalAtajoCargoEl).on('hidden.bs.modal', () => {
+        if (volverATrabajador) {
+            volverATrabajador = false;
+            modal.show();
+        }
+    });
+    $(modalAtajoEspEl).on('hidden.bs.modal', () => {
+        if (volverATrabajador) {
+            volverATrabajador = false;
+            modal.show();
+        }
+    });
+
+    $('#btnTrabAtajoCargo').on('click', () => {
+        $('#formAtajoCargo')[0]?.reset();
+        limpiarValidacion('#formAtajoCargo');
+        abrirAtajoDesdeTrabajador(modalAtajoCargo);
+    });
+
+    $('#btnTrabAtajoEspecialidad').on('click', () => {
+        $('#formAtajoEspecialidad')[0]?.reset();
+        limpiarValidacion('#formAtajoEspecialidad');
+        abrirAtajoDesdeTrabajador(modalAtajoEsp);
+    });
+
+    $('#formAtajoCargo').on('submit', async (e) => {
+        e.preventDefault();
+        $('#atajo_nombre_cargo').val(capitalizarTexto($('#atajo_nombre_cargo').val(), false));
+        if (!validarCampo('#atajo_nombre_cargo', 'nombre_objeto', true)) return;
+
+        const res = await registrarCargoAtajo($('#atajo_nombre_cargo').val(), $('#atajo_cargo_operativo').val());
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo registrar el cargo.', 'error');
+            return;
+        }
+        cargosLista.push(res.data);
+        cargosLista.sort((a, b) => String(a.nombre_cargo).localeCompare(String(b.nombre_cargo)));
+        poblarCatalogosTrabajador(res.data.id_cargo, String($selEsp.val() || ''));
+        validarCampo($selCargo, 'select', true);
+        mostrarToast('Cargo creado y seleccionado.', 'success');
+        modalAtajoCargo?.hide();
+    });
+
+    $('#formAtajoEspecialidad').on('submit', async (e) => {
+        e.preventDefault();
+        $('#atajo_nombre_especialidad').val(capitalizarTexto($('#atajo_nombre_especialidad').val(), false));
+        if (!validarCampo('#atajo_nombre_especialidad', 'nombre_objeto', true)) return;
+
+        const res = await registrarEspecialidadAtajo($('#atajo_nombre_especialidad').val(), $('#atajo_desc_especialidad').val());
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo registrar la especialidad.', 'error');
+            return;
+        }
+        espsLista.push(res.data);
+        espsLista.sort((a, b) => String(a.nombre_especialidad).localeCompare(String(b.nombre_especialidad)));
+        poblarCatalogosTrabajador(String($selCargo.val() || ''), res.data.id_especialidad);
+        mostrarToast('Especialidad creada y seleccionada.', 'success');
+        modalAtajoEsp?.hide();
+    });
 
     $('#btnNuevoTrabajador').on('click', () => {
         $form[0].reset();
         limpiarValidacion($form);
         $inpId.val('');
         $selDocTipo.val('V');
-        $selRol.val('Mecánico General');
+        const mecDef = cargosLista.find((c) => c.nombre_cargo === 'Mecánico General');
+        poblarCatalogosTrabajador(mecDef ? mecDef.id_cargo : (cargosLista[0]?.id_cargo || ''), '');
         $selPago.val('50_porciento');
         $inpMonto.val('0.00');
         $selEstado.val('1');
@@ -185,8 +296,9 @@ $(() => {
         $selDocTipo.val(tipoDoc);
         $inpDocNum.val(numDoc);
         $inpNombre.val(t.nombre_completo);
-        $selRol.val(t.rol_oficial || 'Mecánico General');
-        $inpEsp.val(t.especialidad_principal || '');
+        const cargoMatch = t.id_cargo || cargosLista.find((c) => c.nombre_cargo === t.rol_oficial)?.id_cargo || '';
+        const espMatch = t.id_especialidad || espsLista.find((e) => e.nombre_especialidad === t.especialidad_principal)?.id_especialidad || '';
+        poblarCatalogosTrabajador(cargoMatch, espMatch);
         $selPago.val(t.tipo_pago || '50_porciento');
         $inpMonto.val(Number(t.monto_fijo_semanal_usd || 0).toFixed(2));
         $selEstado.val(String(t.estado ?? 1));
@@ -223,8 +335,8 @@ $(() => {
 
         const okCed = validarCampo($inpDocNum, 'cedula_num', true);
         const okNom = validarCampo($inpNombre, 'nombre_persona', true);
-        const okEsp = validarCampo($inpEsp, 'nombre_objeto', false);
-        if (!okCed || !okNom || !okEsp) {
+        const okCar = validarCampo($selCargo, 'select', true);
+        if (!okCed || !okNom || !okCar) {
             mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
             return;
         }

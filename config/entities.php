@@ -27,6 +27,8 @@ return [
     'catalogo_servicio'          => 'SERV',
     'cliente'                    => 'CLIE',
     'trabajador'                 => 'TRAB',
+    'cargo_trabajador'           => 'CARG',
+    'especialidad_trabajador'    => 'ESPE',
     'aliado_externo'             => 'ALIE',
     'proveedor'                  => 'PROV',
     'equipo_herramienta_taller'  => 'EQUI',

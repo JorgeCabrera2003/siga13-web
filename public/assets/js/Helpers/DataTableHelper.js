@@ -3,10 +3,27 @@
  * Soporta skeleton inicial, paginación, filtrado instantáneo y mutaciones incrementales
  * (agregar/actualizar/quitar filas sin recargar toda la tabla).
  */
+export function initTooltips(scope = document) {
+    if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) return;
+    $(scope).find('[data-bs-toggle="tooltip"]').each(function () {
+        if (!bootstrap.Tooltip.getInstance(this)) {
+            new bootstrap.Tooltip(this, { container: 'body', placement: 'top', trigger: 'hover focus' });
+        }
+    });
+}
+
+function disposeTooltips(scope) {
+    if (typeof bootstrap === 'undefined' || !bootstrap.Tooltip) return;
+    $(scope).find('[data-bs-toggle="tooltip"]').each(function () {
+        bootstrap.Tooltip.getInstance(this)?.dispose();
+    });
+}
+
 export function showTableSkeleton(tableSelector, colCount = 5, rowCount = 4) {
     const $table = $(tableSelector);
     if (!$table.length) return;
 
+    disposeTooltips($table);
     if ($.fn.DataTable.isDataTable($table)) {
         $table.DataTable().destroy();
     }
@@ -31,6 +48,7 @@ export function renderDataTable(tableSelector, rows, rowRenderer, options = {}) 
         ? String(($(extSearch).length ? $(extSearch).val() : $table.data('s13SearchVal')) ?? '')
         : '';
 
+    disposeTooltips($table);
     if ($.fn.DataTable.isDataTable($table)) {
         $table.DataTable().destroy();
     }
@@ -104,6 +122,9 @@ export function renderDataTable(tableSelector, rows, rowRenderer, options = {}) 
         dt.search(prevSearch).draw();
     }
 
+    $table.off('draw.dt.s13tip').on('draw.dt.s13tip', () => initTooltips($table));
+    initTooltips($table);
+
     return dt;
 }
 
@@ -119,6 +140,7 @@ export function upsertDataTableRow(tableSelector, rowId, rowObj, rowRenderer) {
     const $existingTr = $table.find(`tbody tr[data-row-id="${CSS.escape(String(rowId))}"]`);
 
     if ($existingTr.length) {
+        disposeTooltips($existingTr[0]);
         const cellHtmls = $newTr.children('td').map((_, td) => $(td).html()).get();
         dt.row($existingTr[0]).data(cellHtmls).draw(false);
         $table.find(`tbody tr[data-row-id="${CSS.escape(String(rowId))}"]`).addClass('s13-row-highlight');
@@ -128,6 +150,7 @@ export function upsertDataTableRow(tableSelector, rowId, rowObj, rowRenderer) {
             $(addedNode).addClass('s13-row-highlight');
         }
     }
+    initTooltips($table);
     return true;
 }
 

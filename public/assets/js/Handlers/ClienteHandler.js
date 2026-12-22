@@ -79,9 +79,11 @@ $(() => {
 
         return `
             <tr data-row-id="${escapeHtml(c.id_cliente)}">
-                <td><div class="fw-semibold">${escapeHtml(c.nombre_razon_social)}</div></td>
-                <td><span class="badge s13-badge-neutral s13-tabular">${escapeHtml(c.cedula_rif)}</span></td>
-                <td class="small s13-tabular"><i class="bi bi-whatsapp s13-muted me-1" aria-hidden="true"></i>${escapeHtml(c.telefono_whatsapp)}</td>
+                <td>
+                    <div class="fw-semibold">${escapeHtml(c.nombre_razon_social)}</div>
+                    <div class="small s13-muted s13-tabular">${escapeHtml(c.cedula_rif)}</div>
+                </td>
+                <td class="small s13-tabular text-nowrap"><i class="bi bi-whatsapp s13-muted me-1" aria-hidden="true"></i>${escapeHtml(c.telefono_whatsapp)}</td>
                 <td>
                     <div class="d-inline-flex flex-wrap gap-1">
                         <span class="badge ${flota ? 's13-badge-info' : 's13-badge-neutral'}">${flota ? 'Flota' : 'Particular'}</span>
@@ -96,7 +98,7 @@ $(() => {
     }
 
     async function cargarClientes() {
-        showTableSkeleton($tabla, 7, 5);
+        showTableSkeleton($tabla, 6, 5);
         const res = await listarClientes();
         if (!res.ok) {
             mostrarToast(res.mensaje || 'No se pudieron cargar los clientes.', 'error');

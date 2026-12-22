@@ -32,7 +32,11 @@
     </div>
 </section>
 
-<?php renderModal('seguridad/trabajador'); ?>
+<?php
+renderModal('seguridad/trabajador');
+renderModal('auxiliares/atajo_cargo');
+renderModal('auxiliares/atajo_especialidad');
+?>
 
 <script type="module" src="<?= assetUrl('js/Handlers/TrabajadorHandler.js') ?>"></script>
 <?php renderBlock('layouts/app_bottom'); ?>

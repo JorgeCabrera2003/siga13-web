@@ -1,6 +1,7 @@
 import {
     listarVehiculos,
     obtenerVehiculo,
+    obtenerDetalleVehiculo,
     registrarVehiculo,
     modificarVehiculo,
     eliminarVehiculo,
@@ -31,6 +32,8 @@ $(() => {
     const canEdit = String($tabla.data('canEdit')) === '1';
     const canDelete = String($tabla.data('canDelete')) === '1';
     const modal = new bootstrap.Modal($modalEl[0]);
+    const modalDetalleEl = document.getElementById('modalVehiculoDetalle');
+    const modalDetalle = modalDetalleEl ? new bootstrap.Modal(modalDetalleEl) : null;
 
     const modalAtajoMarcaEl = document.getElementById('modalAtajoMarca');
     const modalAtajoModeloEl = document.getElementById('modalAtajoModelo');
@@ -106,27 +109,38 @@ $(() => {
     function mapFilaVehiculo(v) {
         const activo = Number(v.estado ?? 1) === 1;
         const km = Number(v.kilometraje_actual || 0).toLocaleString('es-VE');
-        const btns = [];
+        const vin = String(v.serial_carroceria || '').trim();
+        const vinTip = vin ? `Serial VIN: ${vin}` : 'Sin serial VIN registrado';
+        const telCli = String(v.cliente_telefono || '').trim();
+        const cliTip = telCli ? `WhatsApp: ${telCli}` : 'Sin teléfono registrado';
+
+        const btns = [
+            `<button type="button" class="btn btn-sm s13-btn-ghost btn-veh-ver" data-id="${escapeHtml(v.id_vehiculo)}" title="Ver ficha completa"><i class="bi bi-eye"></i><span>Ver</span></button>`,
+        ];
         if (canEdit) {
-            btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost btn-veh-editar" data-id="${escapeHtml(v.id_vehiculo)}"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`);
+            btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost btn-veh-editar" data-id="${escapeHtml(v.id_vehiculo)}" title="Editar vehículo"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`);
         }
         if (canDelete) {
-            btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft btn-veh-eliminar" data-id="${escapeHtml(v.id_vehiculo)}" data-nombre="${escapeHtml(v.placa)}"><i class="bi bi-trash3"></i><span>Borrar</span></button>`);
+            btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft btn-veh-eliminar" data-id="${escapeHtml(v.id_vehiculo)}" data-nombre="${escapeHtml(v.placa)}" title="Mover a papelera"><i class="bi bi-trash3"></i><span>Borrar</span></button>`);
         }
 
         return `
             <tr data-row-id="${escapeHtml(v.id_vehiculo)}">
-                <td><span class="s13-plate-mini">${escapeHtml(v.placa)}</span></td>
                 <td>
-                    <div class="fw-semibold">${escapeHtml(v.nombre_marca)} ${escapeHtml(v.nombre_modelo)}</div>
-                    <div class="small s13-muted">${escapeHtml(v.color)} · Año ${Number(v.anio || 0)}</div>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="s13-plate-mini" data-bs-toggle="tooltip" title="${escapeHtml(vinTip)}">${escapeHtml(v.placa)}</span>
+                        <span class="fw-semibold">${escapeHtml(v.nombre_marca)} ${escapeHtml(v.nombre_modelo)}</span>
+                    </div>
+                    <div class="small s13-muted">${escapeHtml(v.color)} · Año ${Number(v.anio || 0)}${vin ? ' · VIN OK' : ''}</div>
                 </td>
                 <td>
-                    <div class="fw-semibold small">${escapeHtml(v.cliente_nombre)}</div>
+                    <div class="fw-semibold small" data-bs-toggle="tooltip" title="${escapeHtml(cliTip)}">${escapeHtml(v.cliente_nombre)}</div>
                     <div class="small s13-muted s13-tabular">${escapeHtml(v.cliente_cedula)}</div>
                 </td>
-                <td class="small s13-tabular fw-semibold">${km} km</td>
-                <td><span class="badge s13-badge-neutral">${escapeHtml(v.tipo_combustible || 'Gasolina')}</span></td>
+                <td>
+                    <div class="small s13-tabular fw-semibold mb-1">${km} km</div>
+                    <span class="badge s13-badge-neutral">${escapeHtml(v.tipo_combustible || 'Gasolina')}</span>
+                </td>
                 <td><span class="badge ${activo ? 's13-badge-success' : 's13-badge-neutral'}">${activo ? 'Activo' : 'Inactivo'}</span></td>
                 <td class="text-end text-nowrap"><div class="d-inline-flex gap-1">${btns.join('')}</div></td>
             </tr>
@@ -134,7 +148,7 @@ $(() => {
     }
 
     async function cargarVehiculos() {
-        showTableSkeleton($tabla, 7, 5);
+        showTableSkeleton($tabla, 5, 5);
         const res = await listarVehiculos();
         if (!res.ok || !res.data) {
             mostrarToast(res.mensaje || 'No se pudieron cargar los vehículos.', 'error');
@@ -237,8 +251,7 @@ $(() => {
         modalAtajoModelo?.hide();
     });
 
-    $tbody.on('click', '.btn-veh-editar', async function () {
-        const id = String($(this).data('id') || '');
+    async function abrirEditarVehiculo(id) {
         const res = await obtenerVehiculo(id);
         if (!res.ok || !res.data) {
             mostrarToast(res.mensaje || 'No se pudo cargar el vehículo.', 'error');
@@ -260,6 +273,90 @@ $(() => {
         $selEstado.val(String(v.estado ?? 1));
         ajustarDistribucionModal(true);
         modal.show();
+    }
+
+    $tbody.on('click', '.btn-veh-ver', async function () {
+        const id = String($(this).data('id') || '');
+        const res = await obtenerDetalleVehiculo(id);
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo cargar la ficha del vehículo.', 'error');
+            return;
+        }
+        const d = res.data;
+        const v = d.vehiculo || {};
+        const c = d.cliente || {};
+        const ub = d.ubicacion_actual || null;
+        const hist = Array.isArray(d.historial) ? d.historial : [];
+        const activo = Number(v.estado ?? 1) === 1;
+
+        $('#det_veh_id').val(v.id_vehiculo || '');
+        $('#detVehPlaca').text(v.placa || '—');
+        $('#detVehSubtitulo').text(`${v.nombre_marca || ''} ${v.nombre_modelo || ''} · ${v.color || ''} ${v.anio || ''}`.trim());
+        $('#detVehEstadoBadge')
+            .text(activo ? 'Vehículo Activo' : 'Vehículo Inactivo')
+            .toggleClass('s13-badge-success', activo)
+            .toggleClass('s13-badge-neutral', !activo);
+
+        if (ub) {
+            $('#detVehUbicacionBadge')
+                .text(`En taller · ${ub.codigo_puesto ? ub.codigo_puesto + ' ' : ''}(${String(ub.estado_orden || '').replace(/_/g, ' ')})`)
+                .removeClass('s13-badge-neutral').addClass('s13-badge-info');
+        } else {
+            $('#detVehUbicacionBadge')
+                .text('Fuera del taller')
+                .removeClass('s13-badge-info').addClass('s13-badge-neutral');
+        }
+
+        $('#detVehMarca').text(v.nombre_marca || '—');
+        $('#detVehModelo').text(v.nombre_modelo || '—');
+        $('#detVehAnio').text(String(v.anio || '—'));
+        $('#detVehColor').text(v.color || '—');
+        $('#detVehCombustible').text(v.tipo_combustible || 'Gasolina');
+        $('#detVehKm').text(`${Number(v.kilometraje_actual || 0).toLocaleString('es-VE')} km`);
+        $('#detVehSerial').text(v.serial_carroceria || 'No registrado');
+
+        $('#detVehCliNombre').text(c.nombre_razon_social || 'Cliente no vinculado');
+        $('#detVehCliCedula').text(c.cedula_rif || '—');
+        $('#detVehCliTel').text(c.telefono_whatsapp || 'Sin teléfono');
+        const cliBadges = [];
+        if (c.tipo) {
+            cliBadges.push(`<span class="badge ${c.tipo === 'Flota' ? 's13-badge-info' : 's13-badge-neutral'}">${escapeHtml(c.tipo)}</span>`);
+        }
+        if (Number(c.es_confianza_credito || 0) === 1) {
+            cliBadges.push('<span class="badge s13-badge-warning">Con crédito</span>');
+        }
+        $('#detVehCliBadges').html(cliBadges.join(''));
+
+        $('#detVehHistorial').html(
+            hist.length
+                ? hist.map((h) => `
+                    <div class="p-2 rounded border d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: var(--s13-bg-surface);">
+                        <div>
+                            <div class="fw-semibold s13-tabular">${escapeHtml(h.codigo_orden)} <span class="badge s13-badge-info ms-1">${escapeHtml(String(h.estado_orden || '').replace(/_/g, ' '))}</span></div>
+                            <div class="s13-muted">${escapeHtml(h.falla_reportada || 'Sin falla reportada')}</div>
+                        </div>
+                        <div class="text-end s13-muted s13-tabular">
+                            <div>${escapeHtml(h.puesto_texto || '')}</div>
+                            <div>${escapeHtml(String(h.fecha_ingreso || '').slice(0, 16))}</div>
+                        </div>
+                    </div>
+                `).join('')
+                : '<span class="s13-muted">Este vehículo aún no registra ingresos o visitas en el taller.</span>'
+        );
+
+        $('#btnDetVehEditar').toggleClass('d-none', !canEdit);
+        modalDetalle?.show();
+    });
+
+    $('#btnDetVehEditar').on('click', async () => {
+        const id = String($('#det_veh_id').val() || '');
+        if (!id) return;
+        modalDetalle?.hide();
+        window.setTimeout(() => abrirEditarVehiculo(id), 180);
+    });
+
+    $tbody.on('click', '.btn-veh-editar', function () {
+        abrirEditarVehiculo(String($(this).data('id') || ''));
     });
 
     $tbody.on('click', '.btn-veh-eliminar', async function () {

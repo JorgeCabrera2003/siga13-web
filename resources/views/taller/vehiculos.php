@@ -17,17 +17,15 @@
                    data-can-delete="<?= tienePermiso('VEHI', 'puede_eliminar') ? '1' : '0' ?>">
                 <thead>
                     <tr>
-                        <th>Placa</th>
                         <th>Vehículo</th>
                         <th>Propietario</th>
-                        <th>Kilometraje</th>
-                        <th>Combustible</th>
+                        <th>Km y Combustible</th>
                         <th>Estado</th>
                         <th class="text-end">Opciones</th>
                     </tr>
                 </thead>
                 <tbody id="tbodyVehiculos">
-                    <tr><td colspan="7" class="text-center py-4 s13-muted">Cargando vehículos...</td></tr>
+                    <tr><td colspan="5" class="text-center py-4 s13-muted">Cargando vehículos...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -36,6 +34,7 @@
 
 <?php
 renderModal('taller/vehiculo');
+renderModal('taller/vehiculo_detalle');
 renderModal('taller/bahia_atajo_marca');
 renderModal('taller/bahia_atajo_modelo');
 ?>

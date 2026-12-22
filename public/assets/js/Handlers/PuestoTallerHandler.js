@@ -4,7 +4,9 @@ import {
     registrarPuesto,
     modificarPuesto,
     eliminarPuesto,
+    registrarEspecialidadPuestoAtajo,
 } from '../Controllers/PuestoTallerController.js';
+import { validarCampo, vincularCamposValidados, capitalizarTexto, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
@@ -22,6 +24,27 @@ $(() => {
     const canDelete = String($tabla.data('canDelete')) === '1';
     const modalEl = document.getElementById('modalPuesto');
     const modal = modalEl ? new bootstrap.Modal(modalEl) : null;
+    const modalAtajoEspEl = document.getElementById('modalAtajoEspecialidad');
+    const modalAtajoEsp = modalAtajoEspEl ? new bootstrap.Modal(modalAtajoEspEl) : null;
+    let espsLista = [];
+    let volverAPuesto = false;
+
+    vincularCamposValidados([
+        { selector: '#atajo_nombre_especialidad', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
+    ]);
+
+    function poblarEspecialidades(valorSel = '') {
+        const $sel = $('#especialidad_sugerida');
+        const opts = ['<option value="">General / Multiuso</option>'];
+        const existe = espsLista.some((e) => e.nombre_especialidad === valorSel);
+        espsLista.forEach((e) => {
+            opts.push(`<option value="${escapeHtml(e.nombre_especialidad)}">${escapeHtml(e.nombre_especialidad)}</option>`);
+        });
+        if (valorSel && !existe) {
+            opts.push(`<option value="${escapeHtml(valorSel)}">${escapeHtml(valorSel)}</option>`);
+        }
+        $sel.html(opts.join('')).val(valorSel || '');
+    }
 
     function inicializarTooltipsZona() {
         $tabla.find('[data-bs-toggle="tooltip"]').each(function () {
@@ -62,7 +85,9 @@ $(() => {
             mostrarToast(res.mensaje || 'No se pudieron cargar los puestos.', 'error');
             return;
         }
-        const rows = Array.isArray(res.data) ? res.data : [];
+        const rows = Array.isArray(res.data) ? res.data : (res.data?.puestos || []);
+        espsLista = Array.isArray(res.data?.especialidades) ? res.data.especialidades : [];
+        poblarEspecialidades($('#especialidad_sugerida').val() || '');
         $tabla.off('draw.dt.puesTip').on('draw.dt.puesTip', inicializarTooltipsZona);
         renderDataTable('#tablaPuestos', rows, renderFila, {
             order: [[0, 'asc']],
@@ -71,10 +96,43 @@ $(() => {
         inicializarTooltipsZona();
     }
 
+    $(modalAtajoEspEl).on('hidden.bs.modal', () => {
+        if (volverAPuesto) {
+            volverAPuesto = false;
+            modal?.show();
+        }
+    });
+
+    $('#btnPuestoAtajoEspecialidad').on('click', () => {
+        $('#formAtajoEspecialidad')[0]?.reset();
+        limpiarValidacion('#formAtajoEspecialidad');
+        volverAPuesto = true;
+        modal?.hide();
+        window.setTimeout(() => modalAtajoEsp?.show(), 180);
+    });
+
+    $('#formAtajoEspecialidad').on('submit', async (e) => {
+        e.preventDefault();
+        $('#atajo_nombre_especialidad').val(capitalizarTexto($('#atajo_nombre_especialidad').val(), false));
+        if (!validarCampo('#atajo_nombre_especialidad', 'nombre_objeto', true)) return;
+
+        const res = await registrarEspecialidadPuestoAtajo($('#atajo_nombre_especialidad').val(), $('#atajo_desc_especialidad').val());
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo registrar la especialidad.', 'error');
+            return;
+        }
+        espsLista.push(res.data);
+        espsLista.sort((a, b) => String(a.nombre_especialidad).localeCompare(String(b.nombre_especialidad)));
+        poblarEspecialidades(res.data.nombre_especialidad);
+        mostrarToast('Especialidad creada y seleccionada.', 'success');
+        modalAtajoEsp?.hide();
+    });
+
     $('#btnNuevoPuesto').on('click', () => {
         $('#formPuesto')[0].reset();
         $('#puesto_modo').val('registrar');
         $('#puesto_id').val('');
+        poblarEspecialidades('');
         $('#modalPuestoTitulo').text('Registrar Puesto');
         modal?.show();
     });
@@ -92,7 +150,7 @@ $(() => {
         $('#codigo_puesto').val(r.codigo_puesto);
         $('#nombre_puesto').val(r.nombre_puesto);
         $('#zona').val(r.zona);
-        $('#especialidad_sugerida').val(r.especialidad_sugerida || '');
+        poblarEspecialidades(r.especialidad_sugerida || '');
         $('#estado_fisico').val(r.estado_fisico);
         $('#pos_x').val(r.pos_x || 1);
         $('#pos_y').val(r.pos_y || 1);

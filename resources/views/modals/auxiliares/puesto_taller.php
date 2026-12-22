@@ -33,20 +33,24 @@
                         </div>
                     </div>
                     <div class="col-12 col-sm-6">
-                        <label for="especialidad_sugerida" class="form-label fw-semibold">Especialidad sugerida</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-wrench" aria-hidden="true"></i></span>
-                            <input type="text" id="especialidad_sugerida" name="especialidad_sugerida" class="form-control" maxlength="80" placeholder="Ej. Frenos, Motor, Escáner">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="especialidad_sugerida" class="form-label fw-semibold mb-0">Especialidad sugerida</label>
+                            <button type="button" id="btnPuestoAtajoEspecialidad" class="btn btn-sm s13-btn-ghost py-0 px-2" style="min-height: 26px; font-size: 0.74rem;" title="Crear especialidad nueva">
+                                <i class="bi bi-plus-lg"></i><span>Nueva</span>
+                            </button>
                         </div>
+                        <select id="especialidad_sugerida" name="especialidad_sugerida" class="form-select">
+                            <option value="">General / Multiuso</option>
+                        </select>
                     </div>
                     <div class="col-12 col-sm-6">
-                        <label for="estado_fisico" class="form-label fw-semibold">Estado físico <span class="s13-req">*</span></label>
+                        <label for="estado_fisico" class="form-label fw-semibold small mb-1 d-block">Estado físico <span class="s13-req">*</span></label>
                         <div class="input-group has-validation">
                             <span class="input-group-text"><i class="bi bi-cone-striped" aria-hidden="true"></i></span>
                             <select id="estado_fisico" name="estado_fisico" class="form-select" required>
-                                <option value="Disponible">Disponible para vehículos</option>
+                                <option value="Disponible">Disponible</option>
                                 <option value="Mantenimiento">En Mantenimiento</option>
-                                <option value="Inactivo">Inactivo (oculto del mapa)</option>
+                                <option value="Inactivo">Inactivo (oculto)</option>
                             </select>
                         </div>
                     </div>

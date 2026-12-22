@@ -880,6 +880,23 @@ function getSteps(page, mode) {
         ];
     }
 
+    if (page === 'CargoEspecialidad') {
+        return [
+            {
+                element: '#btnNuevoCargo',
+                popover: { title: '1. Registrar cargo', description: 'Agrega nuevos cargos del taller e indica si son operativos (mecánicos asignables a bahías/órdenes).', side: 'bottom' },
+            },
+            {
+                element: '#btnNuevaEspecialidad',
+                popover: { title: '2. Registrar especialidad', description: 'Define especialidades técnicas que luego aparecen en Trabajadores y Puestos del Galpón.', side: 'bottom' },
+            },
+            {
+                element: '#tablaEspecialidadesTrabajador',
+                popover: { title: '3. Catálogo organizado', description: 'Cambia entre Especialidades Técnicas y Cargos del Taller; ningún elemento asignado a trabajadores activos puede borrarse por error.', side: 'top' },
+            },
+        ];
+    }
+
     if (page === 'Cliente') {
         return [
             {

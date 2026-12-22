@@ -42,7 +42,10 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
     </div>
 </section>
 
-<?php renderModal('auxiliares/puesto_taller'); ?>
+<?php
+renderModal('auxiliares/puesto_taller');
+renderModal('auxiliares/atajo_especialidad');
+?>
 
 <script type="module" src="<?= assetUrl('js/Handlers/PuestoTallerHandler.js') ?>"></script>
 <?php renderBlock('layouts/app_bottom', ['activePage' => $activePage, 'pageTitle' => $pageTitle]); ?>
