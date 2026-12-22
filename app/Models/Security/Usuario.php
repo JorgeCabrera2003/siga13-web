@@ -24,10 +24,8 @@ final class Usuario extends Database
     private string $idUsuario = '';
     private string $idRol = '';
     private string $idTrabajador = '';
-    private string $cedula = '';
     private string $username = '';
     private string $identificador = '';
-    private string $nombreCompleto = '';
     private string $correo = '';
     private string $password = '';
     private string $passwordActual = '';
@@ -38,10 +36,8 @@ final class Usuario extends Database
     public function setIdUsuario(string $val): void { $this->idUsuario = $this->validarPatron($val, 'id', 'Usuario'); }
     public function setIdRol(string $val): void { $this->idRol = $this->validarPatron($val, 'id', 'Rol'); }
     public function setIdTrabajador(string $val): void { $this->idTrabajador = $this->validarPatron($val, 'id', 'Empleado'); }
-    public function setCedula(string $val): void { $this->cedula = strtoupper($this->validarPatron($val, 'cedula_rif', 'Cédula')); }
     public function setUsername(string $val): void { $this->username = $this->validarPatron($val, 'usuario', 'Usuario para entrar'); }
     public function setIdentificador(string $val): void { $this->identificador = $this->validarPatron($val, 'usuario', 'Usuario o Correo'); }
-    public function setNombreCompleto(string $val): void { $this->nombreCompleto = $this->validarPatron($val, 'nombre_objeto', 'Nombre completo'); }
     public function setCorreo(string $val): void { $this->correo = $this->validarPatron($val, 'correo', 'Correo electrónico'); }
     public function setPassword(string $val): void { $this->password = $this->validarPatron($val, 'password', 'Contraseña'); }
     public function setPasswordActual(string $val): void { $this->passwordActual = $this->validarPatron($val, 'password', 'Contraseña actual'); }
@@ -78,7 +74,7 @@ final class Usuario extends Database
     {
         return $this->conTransaccion('security', function (PDO $pdo): array {
             $stmt = $pdo->prepare(
-                'SELECT id_usuario, id_rol, id_trabajador, id_imagen, cedula, nombre_completo, username, correo, password_hash, estado
+                'SELECT id_usuario, id_rol, id_trabajador, id_imagen, username, correo, password_hash, estado
                  FROM usuario
                  WHERE (username = :id1 OR correo = :id2) AND eliminado_en IS NULL LIMIT 1'
             );
@@ -112,10 +108,10 @@ final class Usuario extends Database
     {
         $pdo = $this->LlamarConexion('security');
         $rows = $pdo->query(
-            'SELECT id_usuario, id_rol, id_trabajador, id_imagen, cedula, nombre_completo, username, correo, estado, ultimo_acceso, creado_en
+            'SELECT id_usuario, id_rol, id_trabajador, id_imagen, username, correo, estado, ultimo_acceso, creado_en
              FROM usuario
              WHERE eliminado_en IS NULL
-             ORDER BY estado DESC, nombre_completo ASC'
+             ORDER BY estado DESC, username ASC'
         )->fetchAll();
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
@@ -125,7 +121,7 @@ final class Usuario extends Database
     {
         $pdo = $this->LlamarConexion('security');
         $rows = $pdo->query(
-            'SELECT id_usuario, id_rol, username, nombre_completo, correo, estado FROM usuario'
+            'SELECT id_usuario, id_rol, id_trabajador, username, correo, estado FROM usuario'
         )->fetchAll();
         $this->DestruirConexion();
 
@@ -176,14 +172,14 @@ final class Usuario extends Database
                 'Ya existe una cuenta registrada con ese correo electrónico.', null, false
             );
 
-            $pdo->prepare('UPDATE usuario SET nombre_completo = :nom, correo = :cor WHERE id_usuario = :id')
-                ->execute([':nom' => $this->nombreCompleto, ':cor' => $this->correo, ':id' => $this->idUsuario]);
+            $pdo->prepare('UPDATE usuario SET correo = :cor WHERE id_usuario = :id')
+                ->execute([':cor' => $this->correo, ':id' => $this->idUsuario]);
 
             return [
                 'ok'        => true,
                 'resultado' => 200,
                 'mensaje'   => 'Tus datos de perfil se actualizaron correctamente.',
-                'data'      => ['nombre_completo' => $this->nombreCompleto, 'correo' => $this->correo],
+                'data'      => ['correo' => $this->correo],
             ];
         });
     }
@@ -232,14 +228,12 @@ final class Usuario extends Database
 
             $this->idUsuario = self::generarId('USUA');
             $pdo->prepare(
-                'INSERT INTO usuario (id_usuario, id_rol, id_trabajador, cedula, nombre_completo, username, correo, password_hash, estado)
-                 VALUES (:id, :rol, :trab, :ced, :nom, :usr, :cor, :hash, 1)'
+                'INSERT INTO usuario (id_usuario, id_rol, id_trabajador, username, correo, password_hash, estado)
+                 VALUES (:id, :rol, :trab, :usr, :cor, :hash, 1)'
             )->execute([
                 ':id'   => $this->idUsuario,
                 ':rol'  => $this->idRol,
                 ':trab' => $this->idTrabajador,
-                ':ced'  => $this->cedula,
-                ':nom'  => $this->nombreCompleto,
                 ':usr'  => $this->username,
                 ':cor'  => $this->correo,
                 ':hash' => password_hash($this->password, PASSWORD_DEFAULT),
@@ -266,10 +260,9 @@ final class Usuario extends Database
             $this->buscarRegistroTabla($pdo, 'usuario', 'id_usuario', $this->idUsuario, 'Usuario');
             $this->verificarUnicidad($pdo, $this->username, $this->correo, $this->idUsuario);
 
-            $sql = 'UPDATE usuario SET id_rol = :rol, nombre_completo = :nom, username = :usr, correo = :cor, estado = :est';
+            $sql = 'UPDATE usuario SET id_rol = :rol, username = :usr, correo = :cor, estado = :est';
             $params = [
                 ':rol' => $this->idRol,
-                ':nom' => $this->nombreCompleto,
                 ':usr' => $this->username,
                 ':cor' => $this->correo,
                 ':est' => $this->estado,

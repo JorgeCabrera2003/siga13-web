@@ -44,6 +44,12 @@ final class IdGeneratorAndValidationTest extends TestCase
         $ok = $this->validarPatron('Filtros y Lubricantes', 'nombre_objeto', 'Nombre');
         $this->assertSame('Filtros y Lubricantes', $ok);
 
+        $this->assertSame('V-12345678', $this->normalizarCedulaRif('v', '12345678'));
+        $this->assertSame('E-12345678', $this->normalizarCedulaRif('e', '12345678'));
+        $this->assertNotSame(
+            $this->normalizarCedulaRif('V', '12345678'),
+            $this->normalizarCedulaRif('E', '12345678')
+        );
         $this->assertSame('V-12345678', $this->validarPatron('V-12345678', 'cedula_rif', 'Cédula / RIF'));
         $this->assertSame('J-40248906-4', $this->validarPatron('J-40248906-4', 'cedula_rif', 'Cédula / RIF'));
         $this->assertSame('AB123CD', $this->validarPatron('AB123CD', 'placa', 'Placa'));

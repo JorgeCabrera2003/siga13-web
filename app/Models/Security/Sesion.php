@@ -42,6 +42,7 @@ final class Sesion extends Database
     private function abrir(): array
     {
         return $this->conTransaccion('security', function (PDO $pdo): array {
+            $pdo->exec('UPDATE sesion SET activa = 0 WHERE activa = 1 AND expira_en < NOW()');
             $tokenHash = hash('sha256', bin2hex(random_bytes(32)));
             $pdo->prepare(
                 'INSERT INTO sesion (id_sesion, id_usuario, token_hash, ip_origen, user_agent, fecha_inicio, expira_en, activa)

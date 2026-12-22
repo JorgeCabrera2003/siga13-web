@@ -168,6 +168,19 @@ function esExpresionValida(string $valor, string $patronKey): bool
     return $regex !== null && preg_match($regex, $valor) === 1;
 }
 
+/**
+ * Normaliza y valida Cédula/RIF conservando siempre su prefijo de nacionalidad/tipo (V-, E-, J-, G-, P-)
+ * para diferenciar identidades con igual número (ej. V-12345678 vs E-12345678).
+ */
+function normalizarCedulaRif(string $tipoOCompleto, string $numero = '', string $campo = 'Cédula / RIF'): string
+{
+    $base = trim($numero) !== ''
+        ? (trim($tipoOCompleto) . '-' . trim($numero))
+        : trim($tipoOCompleto);
+    $limpio = strtoupper((string) preg_replace('/\s+/', '', $base));
+    return validarExpresion($limpio, 'cedula_rif', $campo);
+}
+
 function validarExpresion(string $valor, string $patronKey, string $campo, bool $requerido = true): string
 {
     $valor = limpiarTexto($valor);

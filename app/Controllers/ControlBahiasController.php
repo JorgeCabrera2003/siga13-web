@@ -46,6 +46,14 @@ if (isPostRequest()) {
             $trabMap = $trabModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $puestoMap = $puestoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $ordCodMap = $ordenModel->Transaccion(['peticion' => 'mapa_codigos'])['data'] ?? [];
+            $marcaMap = $marcaModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $modeloMap = $modeloModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+
+            $resolverMarcaModelo = static function (array $veh) use ($marcaMap, $modeloMap): array {
+                $mod = !empty($veh['id_modelo']) ? ($modeloMap[(string) $veh['id_modelo']] ?? []) : [];
+                $mar = !empty($mod['id_marca']) ? ($marcaMap[(string) $mod['id_marca']] ?? []) : [];
+                return [$mar['nombre_marca'] ?? null, $mod['nombre_modelo'] ?? null];
+            };
 
             $ordPorPuesto = [];
             $vehEnTaller = [];
@@ -69,8 +77,9 @@ if (isPostRequest()) {
             foreach ($puestos as &$p) {
                 $ord = $ordPorPuesto[(string) $p['id_puesto']] ?? null;
                 $v = $ord ? ($vehMap[(string) $ord['id_vehiculo']] ?? []) : [];
-                $c = $ord ? ($cliMap[(string) $ord['id_cliente']] ?? []) : [];
+                $c = $v ? ($cliMap[(string) ($v['id_cliente'] ?? '')] ?? []) : [];
                 $t = ($ord && !empty($ord['id_trabajador_jefe'])) ? ($trabMap[(string) $ord['id_trabajador_jefe']] ?? []) : [];
+                [$marcaNom, $modeloNom] = $v ? $resolverMarcaModelo($v) : [null, null];
 
                 $p['id_orden'] = $ord['id_orden'] ?? null;
                 $p['codigo_orden'] = $ord['codigo_orden'] ?? null;
@@ -92,8 +101,8 @@ if (isPostRequest()) {
                 $p['id_trabajador_jefe'] = $ord['id_trabajador_jefe'] ?? null;
                 $p['id_vehiculo'] = $v['id_vehiculo'] ?? null;
                 $p['placa'] = $v['placa'] ?? null;
-                $p['marca'] = $v['marca'] ?? null;
-                $p['modelo'] = $v['modelo'] ?? null;
+                $p['marca'] = $marcaNom;
+                $p['modelo'] = $modeloNom;
                 $p['anio'] = $v['anio'] ?? null;
                 $p['color'] = $v['color'] ?? null;
                 $p['kilometraje_actual'] = $v['kilometraje_actual'] ?? null;
@@ -128,6 +137,9 @@ if (isPostRequest()) {
                     continue;
                 }
                 $c = $cliMap[(string) $va['id_cliente']] ?? [];
+                [$marcaNom, $modeloNom] = $resolverMarcaModelo($va);
+                $va['marca'] = $marcaNom ?? '';
+                $va['modelo'] = $modeloNom ?? '';
                 $va['cliente_nombre'] = $c['nombre_razon_social'] ?? 'Cliente';
                 $va['cliente_telefono'] = $c['telefono_whatsapp'] ?? '';
                 $vehiculosDisp[] = $va;
@@ -140,14 +152,15 @@ if (isPostRequest()) {
                 $v = $vehMap[(string) $mv['id_vehiculo']] ?? [];
                 $po = !empty($mv['id_puesto_origen']) ? ($puestoMap[(string) $mv['id_puesto_origen']] ?? []) : [];
                 $pd = !empty($mv['id_puesto_destino']) ? ($puestoMap[(string) $mv['id_puesto_destino']] ?? []) : [];
+                [$marcaNom, $modeloNom] = $v ? $resolverMarcaModelo($v) : ['', ''];
                 $movimientos[] = [
                     'id_movimiento'    => $mv['id_movimiento'],
                     'tipo_movimiento'  => $mv['tipo_movimiento'],
                     'motivo'           => $mv['motivo'],
                     'fecha_movimiento' => $mv['fecha_movimiento'],
                     'placa'            => $v['placa'] ?? '',
-                    'marca'            => $v['marca'] ?? '',
-                    'modelo'           => $v['modelo'] ?? '',
+                    'marca'            => $marcaNom ?? '',
+                    'modelo'           => $modeloNom ?? '',
                     'color'            => $v['color'] ?? '',
                     'puesto_origen'    => $po['codigo_puesto'] ?? null,
                     'puesto_destino'   => $pd['codigo_puesto'] ?? null,
@@ -239,9 +252,10 @@ if (isPostRequest()) {
                     } else {
                         $cedTipo = inputPost('cedula_tipo');
                         $cedNum = inputPost('cedula_num');
-                        $cedulaRif = $cedTipo !== '' && $cedNum !== ''
-                            ? ($cedTipo . '-' . $cedNum)
-                            : inputPost('cedula_rif');
+                        $cedulaRif = normalizarCedulaRif(
+                            $cedTipo !== '' ? $cedTipo : inputPost('cedula_rif'),
+                            $cedTipo !== '' ? $cedNum : ''
+                        );
 
                         $idMarca = inputPost('id_marca');
                         $idModelo = inputPost('id_modelo');
@@ -257,10 +271,7 @@ if (isPostRequest()) {
                         $idCliente = (string) $cliModel->Transaccion(['peticion' => 'buscar_o_registrar'])['data']['id_cliente'];
 
                         $vehModel->setIdCliente($idCliente);
-                        $vehModel->setIdMarca((string) $marcaRow['id_marca']);
-                        $vehModel->setMarca((string) $marcaRow['nombre_marca']);
                         $vehModel->setIdModelo((string) $modeloRow['id_modelo']);
-                        $vehModel->setModelo((string) $modeloRow['nombre_modelo']);
                         $vehModel->setAnio((int) inputPost('anio', date('Y')));
                         $vehModel->setColor(inputPost('color', 'Blanco'));
                         $vehModel->setKilometraje((int) inputPost('kilometraje_actual', '0'));
@@ -270,7 +281,6 @@ if (isPostRequest()) {
                     $vehModel->setIdVehiculo(inputPost('id_vehiculo'));
                     $vRow = $vehModel->Transaccion(['peticion' => 'validar_activo'])['data'];
                     $idVehiculo = (string) $vRow['id_vehiculo'];
-                    $idCliente = (string) $vRow['id_cliente'];
                 }
 
                 $ordenModel->setIdVehiculo($idVehiculo);
@@ -281,7 +291,6 @@ if (isPostRequest()) {
                     throw new RuntimeException("Este vehículo ya se encuentra dentro del taller ({$codOcc}).");
                 }
 
-                $ordenModel->setIdCliente($idCliente);
                 if ($puesto['zona'] === 'Espera_Frente') {
                     $ordenModel->setEstadoOrden('Recepcionada');
                 }

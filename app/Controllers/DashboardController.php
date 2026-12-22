@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Core\Migrator;
 use App\Models\System\CategoriaRepuesto;
+use App\Models\System\MarcaVehiculo;
 use App\Models\System\MetodoPago;
+use App\Models\System\ModeloVehiculo;
 use App\Models\System\OrdenTrabajo;
 use App\Models\System\PuestoTaller;
 use App\Models\System\TasaBcv;
@@ -22,6 +24,8 @@ $puestosGalpon = (int) ((new PuestoTaller())->Transaccion(['peticion' => 'contar
 $puestos = (new PuestoTaller())->Transaccion(['peticion' => 'listar_mapa'])['data'] ?? [];
 $ordenesActivas = (new OrdenTrabajo())->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
 $vehiculosMapa = (new Vehiculo())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+$marcasMapa = (new MarcaVehiculo())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+$modelosMapa = (new ModeloVehiculo())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
 
 $ordPorPuesto = [];
 foreach ($ordenesActivas as $o) {
@@ -36,10 +40,12 @@ $mantenimiento = 0;
 foreach ($puestos as &$p) {
     $ord = $ordPorPuesto[(string) $p['id_puesto']] ?? null;
     $v = $ord ? ($vehiculosMapa[(string) $ord['id_vehiculo']] ?? []) : [];
+    $mod = !empty($v['id_modelo']) ? ($modelosMapa[(string) $v['id_modelo']] ?? []) : [];
+    $mar = !empty($mod['id_marca']) ? ($marcasMapa[(string) $mod['id_marca']] ?? []) : [];
     $p['estado_orden'] = $ord['estado_orden'] ?? null;
     $p['placa'] = $v['placa'] ?? null;
-    $p['marca'] = $v['marca'] ?? null;
-    $p['modelo'] = $v['modelo'] ?? null;
+    $p['marca'] = $mar['nombre_marca'] ?? null;
+    $p['modelo'] = $mod['nombre_modelo'] ?? null;
 
     if (($p['estado_fisico'] ?? '') === 'Mantenimiento') {
         $mantenimiento++;

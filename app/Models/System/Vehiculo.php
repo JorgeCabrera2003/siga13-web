@@ -22,10 +22,7 @@ final class Vehiculo extends Database
     private string $idVehiculo = '';
     private string $idCliente = '';
     private string $placa = '';
-    private ?string $idMarca = null;
-    private string $marca = '';
-    private ?string $idModelo = null;
-    private string $modelo = '';
+    private string $idModelo = '';
     private int $anio = 2020;
     private string $color = 'Blanco';
     private int $kilometraje = 0;
@@ -37,25 +34,9 @@ final class Vehiculo extends Database
         $clean = strtoupper(preg_replace('/\s+/', '', $val) ?? '');
         $this->placa = $this->validarPatron($clean, 'placa', 'Placa del vehículo');
     }
-    public function setIdMarca(?string $val): void
+    public function setIdModelo(string $val): void
     {
-        $v = trim((string) $val);
-        $this->idMarca = $v !== '' ? $this->validarPatron($v, 'id', 'Marca') : null;
-    }
-    public function setMarca(string $val): void
-    {
-        $cap = $this->capitalizarTexto($val, false);
-        $this->marca = mb_substr($this->validarPatron($cap, 'marca_modelo', 'Marca del vehículo'), 0, 50);
-    }
-    public function setIdModelo(?string $val): void
-    {
-        $v = trim((string) $val);
-        $this->idModelo = $v !== '' ? $this->validarPatron($v, 'id', 'Modelo') : null;
-    }
-    public function setModelo(string $val): void
-    {
-        $cap = $this->capitalizarTexto($val, false);
-        $this->modelo = mb_substr($this->validarPatron($cap, 'marca_modelo', 'Modelo del vehículo'), 0, 60);
+        $this->idModelo = $this->validarPatron($val, 'id', 'Modelo del vehículo');
     }
     public function setAnio(int $val): void { $this->anio = max(1970, min((int) date('Y') + 1, $val)); }
     public function setColor(string $val): void
@@ -84,7 +65,7 @@ final class Vehiculo extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_vehiculo, id_cliente, placa, marca, modelo, anio, color, kilometraje_actual
+            'SELECT id_vehiculo, id_cliente, placa, id_modelo, anio, color, kilometraje_actual
              FROM vehiculo
              WHERE estado = 1 AND eliminado_en IS NULL
              ORDER BY placa ASC'
@@ -97,7 +78,7 @@ final class Vehiculo extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_vehiculo, id_cliente, placa, marca, modelo, anio, color, kilometraje_actual FROM vehiculo'
+            'SELECT id_vehiculo, id_cliente, placa, id_modelo, anio, color, kilometraje_actual FROM vehiculo'
         )->fetchAll();
         $this->DestruirConexion();
 
@@ -136,16 +117,13 @@ final class Vehiculo extends Database
         return $this->conTransaccion('system', function (PDO $pdo): array {
             $id = self::generarId('VEHI');
             $pdo->prepare(
-                'INSERT INTO vehiculo (id_vehiculo, id_cliente, placa, id_marca, marca, id_modelo, modelo, anio, color, tipo_combustible, kilometraje_actual, estado)
-                 VALUES (:id, :cli, :pl, :idmar, :mar, :idmod, :mod, :anio, :col, :comb, :km, 1)'
+                'INSERT INTO vehiculo (id_vehiculo, id_cliente, placa, id_modelo, anio, color, tipo_combustible, kilometraje_actual, estado)
+                 VALUES (:id, :cli, :pl, :idmod, :anio, :col, :comb, :km, 1)'
             )->execute([
                 ':id'    => $id,
                 ':cli'   => $this->idCliente,
                 ':pl'    => $this->placa,
-                ':idmar' => $this->idMarca,
-                ':mar'   => $this->marca,
                 ':idmod' => $this->idModelo,
-                ':mod'   => $this->modelo,
                 ':anio'  => $this->anio,
                 ':col'   => $this->color,
                 ':comb'  => 'Gasolina',

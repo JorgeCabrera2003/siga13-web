@@ -26,7 +26,7 @@ final class Cliente extends Database
     private string $tipo = 'Particular';
 
     public function setIdCliente(string $val): void { $this->idCliente = $this->validarPatron($val, 'id', 'Cliente'); }
-    public function setCedulaRif(string $val): void { $this->cedulaRif = strtoupper($this->validarPatron($val, 'cedula_rif', 'Cédula / RIF')); }
+    public function setCedulaRif(string $val): void { $this->cedulaRif = $this->normalizarCedulaRif($val); }
     public function setNombreRazonSocial(string $val): void
     {
         $capitalizado = $this->capitalizarTexto($val, true);

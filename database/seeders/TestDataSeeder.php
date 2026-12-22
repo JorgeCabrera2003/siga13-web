@@ -88,6 +88,7 @@ return new class {
         }
 
         // 4. Clientes (8) y Vehículos (10)
+        $modelosIds = $systemPdo->query("SELECT id_modelo FROM modelo_vehiculo WHERE estado = 1 AND eliminado_en IS NULL ORDER BY id_modelo ASC")->fetchAll(PDO::FETCH_COLUMN);
         $clientes = [];
         $stmtCli = $systemPdo->prepare(
             "INSERT IGNORE INTO cliente (id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, es_confianza_credito, estado)
@@ -95,8 +96,8 @@ return new class {
         );
         $vehiculos = [];
         $stmtVeh = $systemPdo->prepare(
-            "INSERT IGNORE INTO vehiculo (id_vehiculo, id_cliente, placa, marca, modelo, anio, color, serial_carroceria, tipo_combustible, kilometraje_actual, estado)
-             VALUES (:id_vehiculo, :id_cliente, :placa, :marca, :modelo, :anio, :color, :serial_carroceria, :tipo_combustible, :kilometraje_actual, :estado)"
+            "INSERT IGNORE INTO vehiculo (id_vehiculo, id_cliente, placa, id_modelo, anio, color, serial_carroceria, tipo_combustible, kilometraje_actual, estado)
+             VALUES (:id_vehiculo, :id_cliente, :placa, :id_modelo, :anio, :color, :serial_carroceria, :tipo_combustible, :kilometraje_actual, :estado)"
         );
         for ($i = 1; $i <= 8; $i++) {
             $c = $clienteFactory->definition($i);
@@ -104,7 +105,8 @@ return new class {
             if ($stmtCli->rowCount() > 0) {
                 $clientes[] = $c;
                 $count++;
-                $v = $vehiculoFactory->definition($i, ['id_cliente' => $c['id_cliente']]);
+                $idModelo = !empty($modelosIds) ? (string) $modelosIds[($i - 1) % count($modelosIds)] : 'MODV-001';
+                $v = $vehiculoFactory->definition($i, ['id_cliente' => $c['id_cliente'], 'id_modelo' => $idModelo]);
                 $stmtVeh->execute($v);
                 if ($stmtVeh->rowCount() > 0) {
                     $vehiculos[] = $v;
@@ -114,13 +116,13 @@ return new class {
         }
 
         // 5. Órdenes de trabajo de prueba (3) con servicio, repuesto y pago
-        $tasaId = (string) ($systemPdo->query("SELECT id_tasa FROM tasa_bcv ORDER BY fecha_vigencia DESC LIMIT 1")->fetchColumn() ?: 'BCV-2026-001');
-        $tasaValor = (float) ($systemPdo->query("SELECT tasa_bs_por_usd FROM tasa_bcv ORDER BY fecha_vigencia DESC LIMIT 1")->fetchColumn() ?: 52.50);
+        $tasaId = (string) ($systemPdo->query("SELECT id_tasa FROM tasa_bcv ORDER BY hora_registro DESC, creado_en DESC LIMIT 1")->fetchColumn() ?: 'BCV-2026-001');
+        $tasaValor = (float) ($systemPdo->query("SELECT tasa_bs_por_usd FROM tasa_bcv ORDER BY hora_registro DESC, creado_en DESC LIMIT 1")->fetchColumn() ?: 52.50);
 
         $stmtOrd = $systemPdo->prepare(
             "INSERT IGNORE INTO orden_trabajo
-             (id_orden, codigo_orden, id_vehiculo, id_cliente, id_puesto, id_trabajador_jefe, falla_reportada, diagnostico_tecnico, estado_orden, total_mano_obra_usd, total_repuestos_usd, total_general_usd)
-             VALUES (?, ?, ?, ?, ?, 'TRAB-JEF-001', ?, ?, ?, ?, ?, ?)"
+             (id_orden, codigo_orden, id_vehiculo, id_puesto, id_trabajador_jefe, falla_reportada, diagnostico_tecnico, estado_orden, fecha_entrega, total_mano_obra_usd, total_repuestos_usd, total_general_usd)
+             VALUES (?, ?, ?, ?, 'TRAB-JEF-001', ?, ?, ?, ?, ?, ?, ?)"
         );
         $stmtPago = $systemPdo->prepare(
             "INSERT IGNORE INTO pago_transaccion
@@ -135,13 +137,13 @@ return new class {
             $mo = 45.00;
             $repUsd = (float) ($repuestoRows[$k]['precio_venta_usd'] ?? 25.00);
             $tot = $mo + $repUsd;
+            $esCerrada = $estados[$k] === 'Entregada';
 
             $stmtOrd->execute([
                 $idOrd,
                 $codOrd,
                 $veh['id_vehiculo'],
-                $veh['id_cliente'],
-                'PUES-00' . ($k + 1),
+                $esCerrada ? null : ('PUES-00' . ($k + 1)),
                 $faker->randomElement([
                     'Ruido en tren delantero al girar',
                     'Falla de encendido y luz Check Engine',
@@ -149,6 +151,7 @@ return new class {
                 ]),
                 'Inspección completada en bahía asignada.',
                 $estados[$k],
+                $esCerrada ? date('Y-m-d H:i:s') : null,
                 $mo,
                 $repUsd,
                 $tot,

@@ -77,9 +77,9 @@ final class TasaBcv extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $row = $pdo->query(
-            'SELECT id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, fuente, ventana_actualizacion, creado_en, actualizado_en
+            'SELECT id_tasa, fecha_vigencia, hora_registro, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, brecha_pct, fuente, ventana_actualizacion, creado_en
              FROM tasa_bcv
-             ORDER BY fecha_vigencia DESC
+             ORDER BY hora_registro DESC, creado_en DESC
              LIMIT 1'
         )->fetch();
         $this->DestruirConexion();
@@ -99,12 +99,13 @@ final class TasaBcv extends Database
             $row = [
                 'id_tasa'               => '',
                 'fecha_vigencia'        => (new DateTimeImmutable('now', new DateTimeZone(self::TZ_VET)))->format('Y-m-d'),
+                'hora_registro'         => null,
                 'tasa_bs_por_usd'       => 0,
                 'tasa_usdt'             => null,
                 'tasa_paralelo'         => null,
+                'brecha_pct'            => null,
                 'fuente'                => 'Sin datos',
                 'ventana_actualizacion' => 'MANUAL',
-                'actualizado_en'        => null,
             ];
         }
 
@@ -115,8 +116,8 @@ final class TasaBcv extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_historico, id_tasa, fecha_vigencia, hora_registro, tasa_bcv AS tasa_bs_por_usd, tasa_usdt, tasa_paralelo, brecha_pct, ventana_actualizacion, fuente
-             FROM tasa_cambio_historico
+            'SELECT id_tasa AS id_historico, id_tasa, fecha_vigencia, hora_registro, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, brecha_pct, ventana_actualizacion, fuente
+             FROM tasa_bcv
              ORDER BY hora_registro DESC, creado_en DESC
              LIMIT 180'
         )->fetchAll();
@@ -174,16 +175,7 @@ final class TasaBcv extends Database
         $tsNow = $ahora->format('Y-m-d H:i:s');
 
         $row = $this->conTransaccion('system', function (PDO $pdo) use ($hoy, $bcv, $usdt, $paralelo, $fuenteLabel, $ventana, $tsNow): ?array {
-            return $this->guardarTasaYHistorico($pdo, [
-                ':id'      => self::generarId('BCV'),
-                ':fecha'   => $hoy,
-                ':bcv'     => $bcv,
-                ':usdt'    => $usdt,
-                ':par'     => $paralelo,
-                ':fuente'  => $fuenteLabel,
-                ':ventana' => $ventana,
-                ':act'     => $tsNow,
-            ], $hoy, $tsNow);
+            return $this->registrarSnapshot($pdo, $hoy, $tsNow, $bcv, $usdt, $paralelo, $fuenteLabel, $ventana);
         });
 
         return [
@@ -205,16 +197,7 @@ final class TasaBcv extends Database
         $tsNow = $ahora->format('Y-m-d H:i:s');
 
         $row = $this->conTransaccion('system', function (PDO $pdo) use ($fecha, $tsNow): ?array {
-            return $this->guardarTasaYHistorico($pdo, [
-                ':id'      => self::generarId('BCV'),
-                ':fecha'   => $fecha,
-                ':bcv'     => $this->tasaBcv,
-                ':usdt'    => $this->tasaUsdt,
-                ':par'     => null,
-                ':fuente'  => $this->fuente,
-                ':ventana' => 'MANUAL',
-                ':act'     => $tsNow,
-            ], $fecha, $tsNow);
+            return $this->registrarSnapshot($pdo, $fecha, $tsNow, $this->tasaBcv, $this->tasaUsdt, null, $this->fuente, 'MANUAL');
         });
 
         return [
@@ -225,56 +208,42 @@ final class TasaBcv extends Database
         ];
     }
 
-    private function guardarTasaYHistorico(PDO $pdo, array $params, string $fecha, string $tsNow): ?array
-    {
-        $pdo->prepare(
-            'INSERT INTO tasa_bcv (id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, fuente, ventana_actualizacion, actualizado_en)
-             VALUES (:id, :fecha, :bcv, :usdt, :par, :fuente, :ventana, :act)
-             ON DUPLICATE KEY UPDATE
-                tasa_bs_por_usd = VALUES(tasa_bs_por_usd),
-                tasa_usdt = COALESCE(VALUES(tasa_usdt), tasa_usdt),
-                tasa_paralelo = COALESCE(VALUES(tasa_paralelo), tasa_paralelo),
-                fuente = VALUES(fuente),
-                ventana_actualizacion = VALUES(ventana_actualizacion),
-                actualizado_en = VALUES(actualizado_en)'
-        )->execute($params);
-
-        $stmt = $pdo->prepare(
-            'SELECT id_tasa, fecha_vigencia, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, fuente, ventana_actualizacion, creado_en, actualizado_en
-             FROM tasa_bcv WHERE fecha_vigencia = :fecha LIMIT 1'
-        );
-        $stmt->execute([':fecha' => $fecha]);
-        $row = $stmt->fetch() ?: null;
-        if ($row) {
-            $this->registrarSnapshotHistorico($pdo, $row, $tsNow);
-        }
-        return $row;
-    }
-
-    private function registrarSnapshotHistorico(PDO $pdo, array $row, string $horaRegistro): void
-    {
-        $bcv = (float) ($row['tasa_bs_por_usd'] ?? 0);
-        $usdt = $row['tasa_usdt'] !== null ? (float) $row['tasa_usdt'] : null;
+    private function registrarSnapshot(
+        PDO $pdo,
+        string $fecha,
+        string $horaRegistro,
+        float $bcv,
+        ?float $usdt,
+        ?float $paralelo,
+        string $fuente,
+        string $ventana
+    ): ?array {
+        $idTasa = self::generarId('BCV');
         $brecha = ($bcv > 0 && $usdt !== null && $usdt > 0)
             ? round((($usdt - $bcv) / $bcv) * 100, 2)
             : null;
 
-        $idHist = self::generarId('TCH');
         $pdo->prepare(
-            'INSERT INTO tasa_cambio_historico (id_historico, id_tasa, fecha_vigencia, hora_registro, tasa_bcv, tasa_usdt, tasa_paralelo, brecha_pct, ventana_actualizacion, fuente)
-             VALUES (:idh, :idt, :fecha, :hora, :bcv, :usdt, :par, :brecha, :ventana, :fuente)'
+            'INSERT INTO tasa_bcv (id_tasa, fecha_vigencia, hora_registro, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, brecha_pct, fuente, ventana_actualizacion)
+             VALUES (:id, :fecha, :hora, :bcv, :usdt, :par, :brecha, :fuente, :ventana)'
         )->execute([
-            ':idh'     => $idHist,
-            ':idt'     => $row['id_tasa'],
-            ':fecha'   => $row['fecha_vigencia'],
+            ':id'      => $idTasa,
+            ':fecha'   => $fecha,
             ':hora'    => $horaRegistro,
             ':bcv'     => $bcv,
             ':usdt'    => $usdt,
-            ':par'     => $row['tasa_paralelo'] ?? null,
+            ':par'     => $paralelo,
             ':brecha'  => $brecha,
-            ':ventana' => $row['ventana_actualizacion'] ?? 'MANUAL',
-            ':fuente'  => $row['fuente'] ?? 'Manual Taller',
+            ':fuente'  => $fuente,
+            ':ventana' => $ventana,
         ]);
+
+        $stmt = $pdo->prepare(
+            'SELECT id_tasa, fecha_vigencia, hora_registro, tasa_bs_por_usd, tasa_usdt, tasa_paralelo, brecha_pct, fuente, ventana_actualizacion, creado_en
+             FROM tasa_bcv WHERE id_tasa = :id LIMIT 1'
+        );
+        $stmt->execute([':id' => $idTasa]);
+        return $stmt->fetch() ?: null;
     }
 
     private function ventanaActual(DateTimeImmutable $ahora): string
@@ -301,7 +270,7 @@ final class TasaBcv extends Database
         if ($hm >= 1705 && $vent !== 'TARDE' && $vent !== 'MANUAL') {
             return true;
         }
-        if ($hm >= 905 && $hm < 1705 && $vent === 'MANUAL' && empty($ultima['actualizado_en'])) {
+        if ($hm >= 905 && $hm < 1705 && $vent === 'MANUAL' && empty($ultima['hora_registro'])) {
             return true;
         }
 

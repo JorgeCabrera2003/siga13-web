@@ -24,7 +24,6 @@ final class OrdenTrabajo extends Database
 
     private string $idOrden = '';
     private string $idVehiculo = '';
-    private string $idCliente = '';
     private string $idPuesto = '';
     private string $idPuestoDestino = '';
     private string $idTrabajadorJefe = '';
@@ -36,7 +35,6 @@ final class OrdenTrabajo extends Database
 
     public function setIdOrden(string $val): void { $this->idOrden = $this->validarPatron($val, 'id', 'Orden de trabajo'); }
     public function setIdVehiculo(string $val): void { $this->idVehiculo = $this->validarPatron($val, 'id', 'Vehículo'); }
-    public function setIdCliente(string $val): void { $this->idCliente = $this->validarPatron($val, 'id', 'Cliente'); }
     public function setIdPuesto(string $val): void { $this->idPuesto = $this->validarPatron($val, 'id', 'Puesto de taller'); }
     public function setIdPuestoDestino(string $val): void { $this->idPuestoDestino = $this->validarPatron($val, 'id', 'Puesto destino'); }
 
@@ -126,7 +124,7 @@ final class OrdenTrabajo extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_orden, codigo_orden, id_vehiculo, id_cliente, id_puesto, id_trabajador_jefe,
+            'SELECT id_orden, codigo_orden, id_vehiculo, id_puesto, id_trabajador_jefe,
                     falla_reportada, diagnostico_tecnico, estado_orden, fecha_ingreso
              FROM orden_trabajo
              WHERE estado_orden IN ' . self::ESTADOS_ACTIVOS
@@ -219,13 +217,12 @@ final class OrdenTrabajo extends Database
             $fechaIng = $this->fechaIngreso !== '' ? $this->fechaIngreso : date('Y-m-d H:i:s');
 
             $pdo->prepare(
-                'INSERT INTO orden_trabajo (id_orden, codigo_orden, id_vehiculo, id_cliente, id_puesto, id_trabajador_jefe, falla_reportada, estado_orden, fecha_ingreso)
-                 VALUES (:id, :cod, :veh, :cli, :puesto, :mec, :falla, :est, :fecha_ing)'
+                'INSERT INTO orden_trabajo (id_orden, codigo_orden, id_vehiculo, id_puesto, id_trabajador_jefe, falla_reportada, estado_orden, fecha_ingreso)
+                 VALUES (:id, :cod, :veh, :puesto, :mec, :falla, :est, :fecha_ing)'
             )->execute([
                 ':id'        => $idOrden,
                 ':cod'       => $codOrden,
                 ':veh'       => $this->idVehiculo,
-                ':cli'       => $this->idCliente,
                 ':puesto'    => $this->idPuesto,
                 ':mec'       => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
                 ':falla'     => $this->fallaReportada,

@@ -32,7 +32,9 @@ if (isPostRequest()) {
 
             foreach ($usuarios as &$u) {
                 $r = $rolesMapa[(string) $u['id_rol']] ?? [];
-                $t = $trabMapa[(string) $u['id_trabajador']] ?? [];
+                $t = $trabMapa[(string) ($u['id_trabajador'] ?? '')] ?? [];
+                $u['nombre_completo'] = $t['nombre_completo'] ?? ('@' . $u['username']);
+                $u['cedula'] = $t['cedula'] ?? '';
                 $u['nombre_rol'] = $r['nombre_rol'] ?? 'Sin rol';
                 $u['rol_oficial'] = $t['rol_oficial'] ?? 'Empleado';
                 $u['especialidad_principal'] = $t['especialidad_principal'] ?? '';
@@ -64,8 +66,13 @@ if (isPostRequest()) {
             if (!empty($u['id_trabajador'])) {
                 $trabModel->setIdTrabajador((string) $u['id_trabajador']);
                 $t = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+                $u['nombre_completo'] = $t['nombre_completo'] ?? ('@' . $u['username']);
+                $u['cedula'] = $t['cedula'] ?? '';
                 $u['rol_oficial'] = $t['rol_oficial'];
                 $u['especialidad_principal'] = $t['especialidad_principal'];
+            } else {
+                $u['nombre_completo'] = '@' . $u['username'];
+                $u['cedula'] = '';
             }
             jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $u]);
         }
@@ -101,18 +108,20 @@ if (isPostRequest()) {
                 jsonError('El rol seleccionado está suspendido.', 409);
             }
 
+            $nombreReq = inputPost('nombre_completo');
+            if ($nombreReq !== '' && $nombreReq !== (string) $trab['nombre_completo']) {
+                $trabModel->setNombreCompleto($nombreReq);
+                $trabModel->Transaccion(['peticion' => 'actualizar_nombre']);
+            }
+
             $usuModel->setIdTrabajador($idTrab);
-            $usuModel->setCedula((string) $trab['cedula']);
             $usuModel->setIdRol($idRol);
             $usuModel->setUsername(inputPost('username'));
-            $usuModel->setNombreCompleto(inputPost('nombre_completo') ?: (string) $trab['nombre_completo']);
             $usuModel->setCorreo(inputPost('correo'));
             $usuModel->setPassword($pass);
 
             $res = $usuModel->Transaccion(['peticion' => 'registrar']);
             $nuevoId = (string) $res['data']['id_usuario'];
-            $trabModel->setIdUsuarioRef($nuevoId);
-            $trabModel->Transaccion(['peticion' => 'vincular_usuario']);
 
             registrarBitacora('USUA', 'registrar_admin', 'usuario', $nuevoId, $res['data']);
             jsonResponse($res, (int) ($res['resultado'] ?? 201));
@@ -133,9 +142,16 @@ if (isPostRequest()) {
             }
 
             $usuModel->setIdUsuario(inputPost('id_usuario'));
+            $uActual = $usuModel->Transaccion(['peticion' => 'obtener'])['data'];
+            $nombreReq = inputPost('nombre_completo');
+            if ($nombreReq !== '' && !empty($uActual['id_trabajador'])) {
+                $trabModel->setIdTrabajador((string) $uActual['id_trabajador']);
+                $trabModel->setNombreCompleto($nombreReq);
+                $trabModel->Transaccion(['peticion' => 'actualizar_nombre']);
+            }
+
             $usuModel->setIdRol($idRol);
             $usuModel->setUsername(inputPost('username'));
-            $usuModel->setNombreCompleto(inputPost('nombre_completo'));
             $usuModel->setCorreo(inputPost('correo'));
             $usuModel->setEstado(inputPostInt('estado', 1));
             if ($passNueva !== '') {

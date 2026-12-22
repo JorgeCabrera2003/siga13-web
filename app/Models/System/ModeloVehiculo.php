@@ -39,6 +39,7 @@ final class ModeloVehiculo extends Database
         return match ($peticion['peticion'] ?? '') {
             'listar'           => $this->listar(),
             'listar_activos'   => $this->listarActivos(),
+            'mapa_todos'       => $this->mapaTodos(),
             'conteos_por_marca'=> $this->conteosPorMarca(),
             'obtener'          => $this->obtenerPorId(),
             'validar_en_marca' => $this->validarEnMarca(),
@@ -73,6 +74,19 @@ final class ModeloVehiculo extends Database
         )->fetchAll();
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
+    }
+
+    private function mapaTodos(): array
+    {
+        $pdo = $this->LlamarConexion('system');
+        $rows = $pdo->query('SELECT id_modelo, id_marca, nombre_modelo, estado, eliminado_en FROM modelo_vehiculo')->fetchAll();
+        $this->DestruirConexion();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $map[(string) $r['id_modelo']] = $r;
+        }
+        return ['ok' => true, 'resultado' => 200, 'data' => $map];
     }
 
     private function conteosPorMarca(): array

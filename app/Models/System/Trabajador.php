@@ -20,7 +20,7 @@ final class Trabajador extends Database
 
     private string $idTrabajador = '';
     private ?string $idImagen = null;
-    private ?string $idUsuarioRef = null;
+    private string $nombreCompleto = '';
 
     public function setIdTrabajador(string $val): void
     {
@@ -34,11 +34,10 @@ final class Trabajador extends Database
             : $this->validarPatron($val, 'id', 'Imagen');
     }
 
-    public function setIdUsuarioRef(?string $val): void
+    public function setNombreCompleto(string $val): void
     {
-        $this->idUsuarioRef = ($val === null || trim($val) === '')
-            ? null
-            : $this->validarPatron($val, 'id', 'Usuario');
+        $cap = $this->capitalizarTexto($val, true);
+        $this->nombreCompleto = $this->validarPatron($cap, 'nombre_persona', 'Nombre completo');
     }
 
     public function Transaccion(array $peticion): array
@@ -49,7 +48,7 @@ final class Trabajador extends Database
             'listar_activos'        => $this->listarActivos(),
             'listar_mecanicos'      => $this->listarMecanicos(),
             'mapa_todos'            => $this->mapaTodos(),
-            'vincular_usuario'      => $this->vincularUsuario(),
+            'actualizar_nombre'     => $this->actualizarNombre(),
             'actualizar_foto'       => $this->actualizarFoto(),
             'ids_imagenes_en_uso'   => $this->idsImagenesEnUso(),
             default                 => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
@@ -81,9 +80,9 @@ final class Trabajador extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_trabajador, id_usuario_ref, id_imagen, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, estado
+            'SELECT id_trabajador, id_imagen, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, estado
              FROM trabajador
-             WHERE estado = 1
+             WHERE estado = 1 AND eliminado_en IS NULL
              ORDER BY nombre_completo ASC'
         )->fetchAll();
         $this->DestruirConexion();
@@ -107,7 +106,7 @@ final class Trabajador extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_trabajador, id_usuario_ref, id_imagen, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, estado
+            'SELECT id_trabajador, id_imagen, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, estado
              FROM trabajador'
         )->fetchAll();
         $this->DestruirConexion();
@@ -119,7 +118,7 @@ final class Trabajador extends Database
         return ['ok' => true, 'resultado' => 200, 'data' => $map];
     }
 
-    private function vincularUsuario(): array
+    private function actualizarNombre(): array
     {
         return $this->conTransaccion('system', function (PDO $pdo): array {
             $row = $this->buscarRegistroTabla($pdo, 'trabajador', 'id_trabajador', $this->idTrabajador, 'Empleado', false);
@@ -127,9 +126,9 @@ final class Trabajador extends Database
                 throw new RuntimeException('El empleado seleccionado está inactivo.');
             }
 
-            $pdo->prepare('UPDATE trabajador SET id_usuario_ref = :u WHERE id_trabajador = :t')
-                ->execute([':u' => $this->idUsuarioRef, ':t' => $this->idTrabajador]);
-            return ['ok' => true, 'resultado' => 200, 'data' => $row];
+            $pdo->prepare('UPDATE trabajador SET nombre_completo = :nom WHERE id_trabajador = :t')
+                ->execute([':nom' => $this->nombreCompleto, ':t' => $this->idTrabajador]);
+            return ['ok' => true, 'resultado' => 200, 'data' => ['nombre_completo' => $this->nombreCompleto]];
         });
     }
 

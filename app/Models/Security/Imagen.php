@@ -255,15 +255,14 @@ final class Imagen extends Database
                     : $this->generarNotaAutomatica($this->categoriaMedia, $newW, $newH, $pesoOrig, $pesoFinal);
 
                 $pdo->prepare(
-                    'INSERT INTO imagen (id_imagen, titulo, categoria_media, descripcion, proveedor_almacenamiento, ruta_remota, url_acceso, mime_type, peso_bytes, hash_sha256)
-                     VALUES (:id, :tit, :cat, :desc, :prov, :ruta, :url, :mime, :peso, :hash)'
+                    'INSERT INTO imagen (id_imagen, titulo, categoria_media, descripcion, proveedor_almacenamiento, url_acceso, mime_type, peso_bytes, hash_sha256)
+                     VALUES (:id, :tit, :cat, :desc, :prov, :url, :mime, :peso, :hash)'
                 )->execute([
                     ':id'   => $idImagen,
                     ':tit'  => substr($tituloAuto, 0, 100),
                     ':cat'  => $this->categoriaMedia,
                     ':desc' => $descAuto,
                     ':prov' => 'local',
-                    ':ruta' => $urlRelativa,
                     ':url'  => $urlRelativa,
                     ':mime' => $outMime,
                     ':peso' => $pesoFinal,
@@ -307,6 +306,12 @@ final class Imagen extends Database
                 $nuevoPeso = strlen($binario);
                 $nuevoHash = hash('sha256', $binario);
 
+                $stmtDup = $pdo->prepare('SELECT id_imagen, titulo, url_acceso FROM imagen WHERE hash_sha256 = :h AND id_imagen <> :id LIMIT 1');
+                $stmtDup->execute([':h' => $nuevoHash, ':id' => $this->idImagen]);
+                if ($dup = $stmtDup->fetch()) {
+                    throw new InvalidArgumentException("Esa imagen ya existe en la galería con el título '" . ($dup['titulo'] ?: 'Sin título') . "'. Reutilízala sin duplicar el archivo.");
+                }
+
                 $relDir = dirname((string) $actual['url_acceso']);
                 $titParaNombre = $this->titulo !== '' ? $this->titulo : (string) ($actual['titulo'] ?? 'imagen');
                 $fname = $this->construirNombreArchivo($this->categoriaMedia, $titParaNombre, $this->idImagen, $ext);
@@ -327,14 +332,13 @@ final class Imagen extends Database
                 $pdo->prepare(
                     'UPDATE imagen
                      SET titulo = :tit, categoria_media = :cat, descripcion = :desc,
-                         ruta_remota = :ruta, url_acceso = :url, mime_type = :mime, peso_bytes = :peso, hash_sha256 = :hash
+                         url_acceso = :url, mime_type = :mime, peso_bytes = :peso, hash_sha256 = :hash
                      WHERE id_imagen = :id'
                 )->execute([
                     ':id'   => $this->idImagen,
                     ':tit'  => $this->titulo !== '' ? $this->titulo : $actual['titulo'],
                     ':cat'  => $this->categoriaMedia,
                     ':desc' => $this->descripcion !== '' ? $this->descripcion : null,
-                    ':ruta' => $nuevaUrl,
                     ':url'  => $nuevaUrl,
                     ':mime' => $nuevoMime,
                     ':peso' => $nuevoPeso,
@@ -410,8 +414,13 @@ final class Imagen extends Database
             }
             imagedestroy($src);
 
-            file_put_contents($absPath, $binario);
             $hash = hash('sha256', $binario);
+            $stmtDup = $pdo->prepare('SELECT titulo FROM imagen WHERE hash_sha256 = :h AND id_imagen <> :id LIMIT 1');
+            $stmtDup->execute([':h' => $hash, ':id' => $this->idImagen]);
+            if ($dup = $stmtDup->fetch()) {
+                throw new InvalidArgumentException("El resultado coincide exactamente con '" . ($dup['titulo'] ?: 'otra imagen') . "' en galería; se evitó duplicar archivos.");
+            }
+            file_put_contents($absPath, $binario);
             $pdo->prepare('UPDATE imagen SET mime_type = :m, peso_bytes = :p, hash_sha256 = :h WHERE id_imagen = :id')
                 ->execute([':m' => $outMime, ':p' => strlen($binario), ':h' => $hash, ':id' => $this->idImagen]);
 

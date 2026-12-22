@@ -20,11 +20,22 @@ if (isPostRequest()) {
         $usuModel->setIdUsuario($idUsuario);
 
         if ($peticion === 'actualizar_perfil') {
-            $usuModel->setNombreCompleto(inputPost('nombre_completo'));
+            $usuRow = $usuModel->Transaccion(['peticion' => 'obtener'])['data'];
+            $nombreNuevo = inputPost('nombre_completo');
+            $nombreFinal = (string) ($user['nombre_completo'] ?? $usuRow['username']);
+            if ($nombreNuevo !== '' && !empty($usuRow['id_trabajador'])) {
+                $trabModel = new Trabajador();
+                $trabModel->setIdTrabajador((string) $usuRow['id_trabajador']);
+                $trabModel->setNombreCompleto($nombreNuevo);
+                $trabRes = $trabModel->Transaccion(['peticion' => 'actualizar_nombre']);
+                $nombreFinal = (string) $trabRes['data']['nombre_completo'];
+            }
+
             $usuModel->setCorreo(inputPost('correo'));
             $res = $usuModel->Transaccion(['peticion' => 'actualizar_perfil']);
             if (!empty($res['ok'])) {
-                $_SESSION['user']['nombre_completo'] = $res['data']['nombre_completo'];
+                $res['data']['nombre_completo'] = $nombreFinal;
+                $_SESSION['user']['nombre_completo'] = $nombreFinal;
                 $_SESSION['user']['correo'] = $res['data']['correo'];
                 registrarBitacora('SEGU', 'MODIFICAR', 'usuario', $idUsuario, $res['data']);
             }
@@ -136,6 +147,13 @@ if (!empty($perfil['id_trabajador'])) {
     $trabModel->setIdTrabajador((string) $perfil['id_trabajador']);
     $empleado = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
     $empleado['foto_url'] = !empty($empleado['id_imagen']) ? ($imgUrls[(string) $empleado['id_imagen']] ?? null) : null;
+    $perfil['nombre_completo'] = $empleado['nombre_completo'];
+    $perfil['cedula'] = $empleado['cedula'];
+    $_SESSION['user']['nombre_completo'] = $empleado['nombre_completo'];
+    $_SESSION['user']['cedula'] = $empleado['cedula'];
+} else {
+    $perfil['nombre_completo'] = $perfil['username'];
+    $perfil['cedula'] = '';
 }
 
 renderView('auth/perfil', [

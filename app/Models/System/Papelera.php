@@ -61,7 +61,7 @@ final class Papelera extends Database
             'db'       => 'security',
             'etiqueta' => 'Usuarios del Sistema',
             'pk'       => 'id_usuario',
-            'nombre'   => "CONCAT(nombre_completo, ' (@', username, ')')",
+            'nombre'   => "CONCAT('@', username)",
             'detalle'  => 'correo',
             'tiene_estado' => true,
         ],

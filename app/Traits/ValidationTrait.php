@@ -27,6 +27,11 @@ trait ValidationTrait
         return validarExpresion($valor, $patronKey, $campo, $requerido);
     }
 
+    protected function normalizarCedulaRif(string $tipoOCompleto, string $numero = '', string $campo = 'Cédula / RIF'): string
+    {
+        return normalizarCedulaRif($tipoOCompleto, $numero, $campo);
+    }
+
     /**
      * Verifica mediante SELECT que el registro exista en la tabla antes de operar sobre él.
      */

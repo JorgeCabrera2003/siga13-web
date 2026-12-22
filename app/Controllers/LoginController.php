@@ -8,6 +8,7 @@ use App\Models\Security\Permiso;
 use App\Models\Security\Rol;
 use App\Models\Security\Sesion;
 use App\Models\Security\Usuario;
+use App\Models\System\Trabajador;
 
 iniciarSesionSegura();
 exigirMetodoApiPost();
@@ -23,6 +24,17 @@ if (isPostRequest()) {
         $usuario->setPassword(inputPost('password'));
         $res = $usuario->Transaccion(['peticion' => 'autenticar']);
         $userData = $res['data'];
+
+        if (!empty($userData['id_trabajador'])) {
+            $trabModel = new Trabajador();
+            $trabModel->setIdTrabajador((string) $userData['id_trabajador']);
+            $trab = $trabModel->Transaccion(['peticion' => 'obtener'])['data'] ?? [];
+            $userData['nombre_completo'] = $trab['nombre_completo'] ?? $userData['username'];
+            $userData['cedula'] = $trab['cedula'] ?? '';
+        } else {
+            $userData['nombre_completo'] = $userData['username'];
+            $userData['cedula'] = '';
+        }
 
         // Orquestar Rol + Permisos + Módulo + Imagen + Sesión desde modelos dedicados
         $rolModel = new Rol();
