@@ -30,6 +30,12 @@ $(() => {
     let volverAPuesto = false;
 
     vincularCamposValidados([
+        { selector: '#codigo_puesto', patron: 'codigo_puesto', requerido: true, mayusculas: true },
+        { selector: '#zona', patron: 'select', requerido: true },
+        { selector: '#nombre_puesto', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#estado_fisico', patron: 'select', requerido: true },
+        { selector: '#pos_x', patron: 'numero', requerido: true, extra: { min: 1, max: 20, integer: true } },
+        { selector: '#pos_y', patron: 'numero', requerido: true, extra: { min: 1, max: 20, integer: true } },
         { selector: '#atajo_nombre_especialidad', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
     ]);
 
@@ -126,6 +132,7 @@ $(() => {
 
     $('#btnNuevoPuesto').on('click', () => {
         $('#formPuesto')[0].reset();
+        limpiarValidacion('#formPuesto');
         $('#puesto_modo').val('registrar');
         $('#puesto_id').val('');
         poblarEspecialidades('');
@@ -141,6 +148,7 @@ $(() => {
             return;
         }
         const r = res.data;
+        limpiarValidacion('#formPuesto');
         $('#puesto_modo').val('modificar');
         $('#puesto_id').val(r.id_puesto);
         $('#codigo_puesto').val(r.codigo_puesto);
@@ -156,6 +164,18 @@ $(() => {
 
     $('#formPuesto').on('submit', async function (e) {
         e.preventDefault();
+        $('#codigo_puesto').val(String($('#codigo_puesto').val() ?? '').toUpperCase().trim());
+        $('#nombre_puesto').val(capitalizarTexto($('#nombre_puesto').val(), false));
+        const okCod = validarCampo('#codigo_puesto', 'codigo_puesto', true);
+        const okZona = validarCampo('#zona', 'select', true);
+        const okNom = validarCampo('#nombre_puesto', 'nombre_objeto', true);
+        const okEst = validarCampo('#estado_fisico', 'select', true);
+        const okX = validarCampo('#pos_x', 'numero', true, '', { min: 1, max: 20, integer: true });
+        const okY = validarCampo('#pos_y', 'numero', true, '', { min: 1, max: 20, integer: true });
+        if (!okCod || !okZona || !okNom || !okEst || !okX || !okY) {
+            mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
+            return;
+        }
         const payload = {
             id_puesto: $('#puesto_id').val(),
             codigo_puesto: $('#codigo_puesto').val(),

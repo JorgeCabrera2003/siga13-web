@@ -5,6 +5,7 @@ import {
     modificarRol,
     eliminarRol,
 } from '../Controllers/RolController.js';
+import { validarCampo, vincularCamposValidados, capitalizarTexto, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
@@ -18,6 +19,11 @@ $(() => {
     const modal = modalEl ? new bootstrap.Modal(modalEl) : null;
 
     let modulosCatalogo = [];
+
+    vincularCamposValidados([
+        { selector: '#nombre_rol', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false, extra: { min: 3 } },
+        { selector: '#rol_descripcion', patron: 'descripcion', requerido: false },
+    ]);
 
     function renderMatrizPermisos(permisosRol = [], esRolPrincipal = false) {
         const mapa = new Map(permisosRol.map((p) => [p.id_modulo, p]));
@@ -136,7 +142,7 @@ $(() => {
 
     $('#btnNuevoRol').on('click', () => {
         $('#formRol')[0].reset();
-        $('#formRol').removeClass('was-validated');
+        limpiarValidacion('#formRol');
         $('#rol_id').val('');
         $('#rol_modo').val('registrar');
         $('#wrapRolEstado').addClass('d-none');
@@ -155,7 +161,7 @@ $(() => {
         }
         const r = res.data;
         const esPrincipal = r.id_rol === 'ROL-GER-001';
-        $('#formRol').removeClass('was-validated');
+        limpiarValidacion('#formRol');
         $('#rol_id').val(r.id_rol);
         $('#rol_modo').val('modificar');
         $('#nombre_rol').val(r.nombre_rol);
@@ -183,13 +189,15 @@ $(() => {
 
     $('#formRol').on('submit', async function (e) {
         e.preventDefault();
-        const form = this;
-        const nom = $('#nombre_rol').val().trim();
-        if (nom.length < 3) {
-            form.classList.add('was-validated');
-            mostrarToast('Escribe un nombre válido para el rol.', 'warning');
+        $('#nombre_rol').val(capitalizarTexto($('#nombre_rol').val(), false));
+        const okNom = validarCampo('#nombre_rol', 'texto', true, 'Escribe un nombre válido (mínimo 3 caracteres).', { min: 3, max: 80 })
+            && validarCampo('#nombre_rol', 'nombre_objeto', true);
+        const okDesc = validarCampo('#rol_descripcion', 'descripcion', false);
+        if (!okNom || !okDesc) {
+            mostrarToast('Revisa los campos marcados en rojo.', 'warning');
             return;
         }
+        const nom = $('#nombre_rol').val().trim();
 
         const $btn = $('#btnGuardarRol');
         setBotonCargando($btn, true);

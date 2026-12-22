@@ -3,6 +3,7 @@ import {
     sincronizarTasasApi,
     registrarTasaManual,
 } from '../Controllers/TasaBcvController.js';
+import { validarCampo, vincularCamposValidados, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
@@ -42,6 +43,12 @@ $(() => {
 
     let tasaBcvActual = 0;
     let tasaUsdtActual = 0;
+
+    vincularCamposValidados([
+        { selector: '#man_fecha', patron: 'fecha', requerido: true },
+        { selector: '#man_bcv', patron: 'numero', requerido: true, extra: { min: 0.01 } },
+        { selector: '#man_usdt', patron: 'numero', requerido: false, extra: { min: 0.01 } },
+    ]);
 
     function recalcularDesdeUsd() {
         const usd = Math.max(0, Number($('#calcMontoUsd').val()) || 0);
@@ -158,6 +165,7 @@ $(() => {
     });
 
     $('#btnManualTasa').on('click', () => {
+        limpiarValidacion('#formTasaManual');
         if (tasaBcvActual > 0) $('#man_bcv').val(tasaBcvActual);
         if (tasaUsdtActual > 0) $('#man_usdt').val(tasaUsdtActual);
         modalManual?.show();
@@ -165,9 +173,11 @@ $(() => {
 
     $('#formTasaManual').on('submit', async function (e) {
         e.preventDefault();
-        const bcv = Number($('#man_bcv').val());
-        if (!Number.isFinite(bcv) || bcv <= 0) {
-            mostrarToast('Ingresa un valor válido mayor a cero para la tasa BCV.', 'warning');
+        const okFecha = validarCampo('#man_fecha', 'fecha', true);
+        const okBcv = validarCampo('#man_bcv', 'numero', true, 'Ingresa una tasa BCV válida mayor a cero.', { min: 0.01 });
+        const okUsdt = validarCampo('#man_usdt', 'numero', false, 'Ingresa una tasa USDT válida mayor a cero.', { min: 0.01 });
+        if (!okFecha || !okBcv || !okUsdt) {
+            mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
             return;
         }
         const res = await registrarTasaManual({

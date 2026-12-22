@@ -93,6 +93,7 @@ $(() => {
         if (!modalFoto) return;
         const obj = String($(this).data('objetivo') || 'ambos');
         $formFoto[0].reset();
+        limpiarValidacion($formFoto);
         $inpObjetivo.val(obj);
         const currentImg = obj === 'empleado'
             ? $('#empleadoFotoContainer img').attr('src')
@@ -106,19 +107,17 @@ $(() => {
     });
 
     $inpFoto.on('change', function () {
+        const ok = validarCampo(this, 'archivo', true, '', {
+            mimes: ['image/jpeg', 'image/png', 'image/webp'],
+            maxBytes: 2 * 1024 * 1024,
+            msgFormato: 'Solo se permiten imágenes JPG, PNG o WebP.',
+        });
+        if (!ok) {
+            mostrarToast('Selecciona una imagen JPG, PNG o WebP menor a 2 MB.', 'error');
+            return;
+        }
         const file = this.files?.[0];
         if (!file) return;
-
-        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-            mostrarToast('Solo se permiten imágenes JPG, PNG o WebP.', 'error');
-            $(this).val('');
-            return;
-        }
-        if (file.size > 2 * 1024 * 1024) {
-            mostrarToast('La imagen supera el máximo de 2 MB.', 'error');
-            $(this).val('');
-            return;
-        }
 
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -129,9 +128,14 @@ $(() => {
 
     $formFoto.on('submit', async (e) => {
         e.preventDefault();
+        const ok = validarCampo($inpFoto, 'archivo', true, 'Selecciona primero una foto para subir.', {
+            mimes: ['image/jpeg', 'image/png', 'image/webp'],
+            maxBytes: 2 * 1024 * 1024,
+            msgFormato: 'Solo se permiten imágenes JPG, PNG o WebP.',
+        });
         const file = $inpFoto[0]?.files?.[0];
-        if (!file) {
-            mostrarToast('Selecciona primero una foto para subir.', 'warning');
+        if (!ok || !file) {
+            mostrarToast('Selecciona primero una foto válida para subir.', 'warning');
             return;
         }
 

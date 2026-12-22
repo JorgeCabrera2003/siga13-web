@@ -6,6 +6,7 @@ import {
     modificarUsuario,
     eliminarUsuario,
 } from '../Controllers/UsuarioController.js';
+import { validarCampo, vincularCamposValidados, capitalizarTexto, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
@@ -35,6 +36,25 @@ $(() => {
 
     let rolesCatalogo = [];
     let empleadosMapa = new Map();
+
+    const esRegistroUsuario = () => $('#usu_modo').val() !== 'modificar';
+    const reglaPassConf = {
+        selector: '#usu_password_conf',
+        patron: 'coincide',
+        requerido: () => esRegistroUsuario() || String($('#usu_password').val() ?? '') !== '',
+        mensaje: 'Las contraseñas no coinciden.',
+        extra: { target: '#usu_password', min: 4 },
+    };
+
+    vincularCamposValidados([
+        { selector: '#usu_trabajador', patron: 'select', requerido: esRegistroUsuario },
+        { selector: '#usu_nombre', patron: 'nombre_persona', requerido: true, capitalizar: true, capitalizarEstricto: true },
+        { selector: '#usu_rol', patron: 'select', requerido: true },
+        { selector: '#usu_username', patron: 'usuario', requerido: true },
+        { selector: '#usu_correo', patron: 'correo', requerido: true },
+        { selector: '#usu_password', patron: 'password', requerido: esRegistroUsuario, revalidarCon: reglaPassConf },
+        reglaPassConf,
+    ]);
 
     function poblarRoles(roles) {
         rolesCatalogo = Array.isArray(roles) ? roles : [];
@@ -142,6 +162,9 @@ $(() => {
         if (!$('#usu_correo').val() && sugUsername) {
             $('#usu_correo').val(`${sugUsername}@auto2013.local`);
         }
+        validarCampo('#usu_nombre', 'nombre_persona', true);
+        validarCampo('#usu_username', 'usuario', true);
+        validarCampo('#usu_correo', 'correo', true);
     });
 
     $('.js-toggle-pass').on('click', function () {
@@ -153,7 +176,7 @@ $(() => {
 
     $('#btnNuevoUsuario').on('click', async () => {
         $('#formUsuario')[0].reset();
-        $('#formUsuario').removeClass('was-validated');
+        limpiarValidacion('#formUsuario');
         $('#usu_id').val('');
         $('#usu_modo').val('registrar');
         $('#wrapUsuTrabajador').removeClass('d-none');
@@ -177,7 +200,7 @@ $(() => {
         const u = res.data;
         const esPropio = u.id_usuario === selfId || u.id_usuario === 'USUA-ADM-001' || u.id_usuario === 'USUA-GER-001';
         $('#formUsuario')[0].reset();
-        $('#formUsuario').removeClass('was-validated');
+        limpiarValidacion('#formUsuario');
         $('#usu_id').val(u.id_usuario);
         $('#usu_modo').val('modificar');
         $('#wrapUsuTrabajador').addClass('d-none');
@@ -214,20 +237,27 @@ $(() => {
     $('#formUsuario').on('submit', async function (e) {
         e.preventDefault();
         const modo = $('#usu_modo').val();
-        const pass = $('#usu_password').val();
-        const conf = $('#usu_password_conf').val();
+        const esReg = modo !== 'modificar';
+        $('#usu_nombre').val(capitalizarTexto($('#usu_nombre').val(), true));
 
-        if (modo === 'registrar' && (!pass || pass.length < 4)) {
-            mostrarToast('La contraseña debe tener al menos 4 caracteres.', 'warning');
-            return;
+        const pass = String($('#usu_password').val() ?? '');
+        const conf = String($('#usu_password_conf').val() ?? '');
+        const requierePass = esReg || pass !== '' || conf !== '';
+
+        let ok = true;
+        if (esReg) {
+            ok = validarCampo('#usu_trabajador', 'select', true) && ok;
         }
-        if ((pass !== '' || conf !== '') && pass !== conf) {
-            mostrarToast('Las contraseñas no coinciden.', 'warning');
-            return;
+        ok = validarCampo('#usu_nombre', 'nombre_persona', true) && ok;
+        ok = validarCampo('#usu_rol', 'select', true) && ok;
+        ok = validarCampo('#usu_username', 'usuario', true) && ok;
+        ok = validarCampo('#usu_correo', 'correo', true) && ok;
+        ok = validarCampo('#usu_password', 'password', esReg) && ok;
+        if (requierePass) {
+            ok = validarCampo('#usu_password_conf', 'coincide', true, 'Las contraseñas no coinciden.', { target: '#usu_password', min: 4 }) && ok;
         }
-        if (!this.checkValidity()) {
-            this.classList.add('was-validated');
-            mostrarToast('Completa todos los campos obligatorios con formato válido.', 'warning');
+        if (!ok) {
+            mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
             return;
         }
 

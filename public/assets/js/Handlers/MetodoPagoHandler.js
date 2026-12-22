@@ -5,6 +5,7 @@ import {
     modificarMetodoPago,
     eliminarMetodoPago,
 } from '../Controllers/MetodoPagoController.js';
+import { validarCampo, vincularCamposValidados, capitalizarTexto, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
@@ -16,6 +17,11 @@ $(() => {
     const canDelete = String($tabla.data('canDelete')) === '1';
     const modalEl = document.getElementById('modalMetodoPago');
     const modal = modalEl ? new bootstrap.Modal(modalEl) : null;
+
+    vincularCamposValidados([
+        { selector: '#mpag_nombre', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#mpag_moneda', patron: 'select', requerido: true },
+    ]);
 
     function renderFila(r) {
         const esUsd = r.moneda_base === 'USD';
@@ -56,7 +62,7 @@ $(() => {
 
     $('#btnNuevoMetodoPago').on('click', () => {
         $('#formMetodoPago')[0].reset();
-        $('#formMetodoPago').removeClass('was-validated');
+        limpiarValidacion('#formMetodoPago');
         $('#mpag_id').val('');
         $('#mpag_modo').val('registrar');
         $('#wrapMpagEstado').addClass('d-none');
@@ -72,7 +78,7 @@ $(() => {
             return;
         }
         const m = res.data;
-        $('#formMetodoPago').removeClass('was-validated');
+        limpiarValidacion('#formMetodoPago');
         $('#mpag_id').val(m.id_metodo_pago);
         $('#mpag_modo').val('modificar');
         $('#mpag_nombre').val(m.nombre);
@@ -100,9 +106,11 @@ $(() => {
 
     $('#formMetodoPago').on('submit', async function (e) {
         e.preventDefault();
-        if (!this.checkValidity()) {
-            this.classList.add('was-validated');
-            mostrarToast('Escribe el nombre de la forma de cobro.', 'warning');
+        $('#mpag_nombre').val(capitalizarTexto($('#mpag_nombre').val(), false));
+        const okNom = validarCampo('#mpag_nombre', 'nombre_objeto', true);
+        const okMon = validarCampo('#mpag_moneda', 'select', true);
+        if (!okNom || !okMon) {
+            mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
             return;
         }
         const $btn = $('#btnGuardarMetodoPago');

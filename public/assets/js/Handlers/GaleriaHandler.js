@@ -8,6 +8,7 @@ import {
     restaurarImagen,
     eliminarImagenDefinitivo,
 } from '../Controllers/GaleriaController.js';
+import { validarCampo, vincularCamposValidados, capitalizarTexto, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import {
     mostrarToast,
     confirmarAccion,
@@ -51,6 +52,20 @@ $(() => {
     let estadoActual = 'activas';
     let grupoActual = 'todas';
     let enlaceRapidoActual = '';
+
+    const esSubidaGaleria = () => $('#gal_modo').val() === 'subir';
+    const optsFotoGaleria = {
+        mimes: ['image/jpeg', 'image/png', 'image/webp'],
+        maxBytes: 5 * 1024 * 1024,
+        msgFormato: 'Solo se permiten imágenes JPG, PNG o WebP.',
+    };
+
+    vincularCamposValidados([
+        { selector: '#gal_foto', patron: 'archivo', requerido: esSubidaGaleria, extra: optsFotoGaleria },
+        { selector: '#gal_titulo', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#gal_categoria', patron: 'select', requerido: true },
+        { selector: '#gal_descripcion', patron: 'descripcion', requerido: false },
+    ]);
 
     function perteneceAGrupo(cat, grupo) {
         if (grupo === 'todas') return true;
@@ -179,6 +194,7 @@ $(() => {
 
     function abrirModalSubir() {
         $('#formGaleria')[0].reset();
+        limpiarValidacion('#formGaleria');
         $('#gal_modo').val('subir');
         $('#gal_id_imagen').val('');
         $('#modalGaleriaTitulo').text('Subir Imagen a Galería');
@@ -198,6 +214,7 @@ $(() => {
             }
             const r = res.data;
             $('#formGaleria')[0].reset();
+            limpiarValidacion('#formGaleria');
             $('#gal_modo').val('modificar');
             $('#gal_id_imagen').val(r.id_imagen);
             $('#gal_titulo').val(r.titulo || '');
@@ -231,6 +248,7 @@ $(() => {
                 const base = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim();
                 const tituloAuto = base.replace(/\b\w/g, (c) => c.toUpperCase());
                 $('#gal_titulo').val(tituloAuto.slice(0, 100));
+                validarCampo('#gal_titulo', 'nombre_objeto', true);
             }
 
             const img = new Image();
@@ -241,6 +259,7 @@ $(() => {
                     $('#gal_descripcion').val(
                         `Área: ${area} · ${img.naturalWidth}x${img.naturalHeight} px · Peso original ${formatearPeso(file.size)} (se optimizará a WebP al guardar).`
                     );
+                    validarCampo('#gal_descripcion', 'descripcion', false);
                 }
             };
             img.src = dataUrl;
@@ -268,17 +287,14 @@ $(() => {
 
     $('#formGaleria').on('submit', async function (e) {
         e.preventDefault();
-        const modo = $('#gal_modo').val();
-        const titulo = String($('#gal_titulo').val() || '').trim();
-        const file = $('#gal_foto')[0]?.files?.[0];
+        $('#gal_titulo').val(capitalizarTexto($('#gal_titulo').val(), false));
+        const okFoto = validarCampo('#gal_foto', 'archivo', esSubidaGaleria, 'Selecciona una imagen antes de guardar.', optsFotoGaleria);
+        const okTitulo = validarCampo('#gal_titulo', 'nombre_objeto', true);
+        const okCat = validarCampo('#gal_categoria', 'select', true);
+        const okDesc = validarCampo('#gal_descripcion', 'descripcion', false);
 
-        if (!titulo) {
-            mostrarToast('Escribe un título descriptivo para la imagen.', 'warning');
-            $('#gal_titulo').trigger('focus');
-            return;
-        }
-        if (modo === 'subir' && !file) {
-            mostrarToast('Selecciona una imagen antes de guardar.', 'warning');
+        if (!okFoto || !okTitulo || !okCat || !okDesc) {
+            mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
             return;
         }
 
@@ -286,7 +302,7 @@ $(() => {
         setBotonCargando($btn, true, true);
         try {
             const fd = new FormData(this);
-            const res = modo === 'subir' ? await subirImagen(fd) : await modificarImagen(fd);
+            const res = esSubidaGaleria() ? await subirImagen(fd) : await modificarImagen(fd);
             if (!res.ok) {
                 mostrarToast(res.mensaje || 'No se pudo guardar la imagen.', 'error');
                 return;

@@ -7,6 +7,7 @@ import {
     limpiarBackupsAntiguos,
     urlDescargaBackup,
 } from '../Controllers/BackupController.js';
+import { validarCampo, vincularCamposValidados, limpiarValidacion } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
@@ -55,6 +56,13 @@ $(() => {
     const modalCrear = modalCrearEl ? new bootstrap.Modal(modalCrearEl) : null;
     const modalSubirEl = document.getElementById('modalSubirBackup');
     const modalSubir = modalSubirEl ? new bootstrap.Modal(modalSubirEl) : null;
+
+    vincularCamposValidados([
+        { selector: '#bk_alcance', patron: 'select', requerido: true },
+        { selector: '#bk_nota', patron: 'descripcion', requerido: false },
+        { selector: '#bk_archivo_zip', patron: 'archivo', requerido: true, extra: { exts: ['.zip'], maxBytes: 100 * 1024 * 1024, msgFormato: 'Solo se permiten archivos comprimidos .zip.' } },
+        { selector: '#bk_nota_subida', patron: 'descripcion', requerido: false },
+    ]);
 
     function inicializarTooltips(scope = document) {
         $(scope).find('[data-bs-toggle="tooltip"]').each(function () {
@@ -146,18 +154,23 @@ $(() => {
 
     $('#btnCrearBackup').on('click', () => {
         $('#formCrearBackup')[0].reset();
+        limpiarValidacion('#formCrearBackup');
         $('#bk_media').prop('checked', true);
         modalCrear?.show();
     });
 
     $('#btnSubirBackup').on('click', () => {
         $('#formSubirBackup')[0].reset();
-        $('#formSubirBackup').removeClass('was-validated');
+        limpiarValidacion('#formSubirBackup');
         modalSubir?.show();
     });
 
     $('#formCrearBackup').on('submit', async function (e) {
         e.preventDefault();
+        if (!validarCampo('#bk_alcance', 'select', true) || !validarCampo('#bk_nota', 'descripcion', false)) {
+            mostrarToast('Revisa los datos antes de generar el respaldo.', 'warning');
+            return;
+        }
         const $btn = $('#btnConfirmarCrearBackup');
         setBotonCargando($btn, true);
         try {
@@ -178,12 +191,17 @@ $(() => {
 
     $('#formSubirBackup').on('submit', async function (e) {
         e.preventDefault();
-        const file = $('#bk_archivo_zip')[0]?.files?.[0];
-        if (!file) {
-            this.classList.add('was-validated');
-            mostrarToast('Selecciona primero el archivo .zip de respaldo.', 'warning');
+        const okZip = validarCampo('#bk_archivo_zip', 'archivo', true, 'Selecciona primero el archivo .zip de respaldo.', {
+            exts: ['.zip'],
+            maxBytes: 100 * 1024 * 1024,
+            msgFormato: 'Solo se permiten archivos comprimidos .zip.',
+        });
+        const okNota = validarCampo('#bk_nota_subida', 'descripcion', false);
+        if (!okZip || !okNota) {
+            mostrarToast('Selecciona un archivo .zip válido antes de cargar.', 'warning');
             return;
         }
+        const file = $('#bk_archivo_zip')[0]?.files?.[0];
         const $btn = $('#btnConfirmarSubirBackup');
         setBotonCargando($btn, true);
         try {

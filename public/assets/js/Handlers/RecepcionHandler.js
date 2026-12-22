@@ -71,11 +71,25 @@ $(() => {
     let volverAWizard = false;
     let fotosCola = []; // [{ file, url, zona }]
 
+    const optsFotoEvidencia = {
+        mimes: ['image/jpeg', 'image/png', 'image/webp'],
+        maxBytes: 5 * 1024 * 1024,
+        msgFormato: 'Solo se permiten imágenes JPG, PNG o WebP.',
+    };
+
     vincularCamposValidados([
-        { selector: '#rec_rap_cedula_num', patron: 'cedula_num', requerido: true },
-        { selector: '#rec_rap_cliente', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: true },
-        { selector: '#rec_rap_tel', patron: 'telefono', requerido: false },
+        { selector: '#rec_id_vehiculo', patron: 'select', requerido: true },
+        { selector: '#rec_rap_cedula_num', patron: 'cedula_num', requerido: true, soloCedulaNum: true },
+        { selector: '#rec_rap_cliente', patron: 'nombre_persona', requerido: true, capitalizar: true, capitalizarEstricto: true },
+        { selector: '#rec_rap_tel', patron: 'telefono', requerido: false, telefono: true },
         { selector: '#rec_rap_placa', patron: 'placa', requerido: true, mayusculas: true },
+        { selector: '#rec_rap_marca', patron: 'select', requerido: true },
+        { selector: '#rec_rap_modelo', patron: 'select', requerido: true },
+        { selector: '#rec_rap_anio', patron: 'numero', requerido: false, extra: { min: 1970, max: new Date().getFullYear() + 1, integer: true } },
+        { selector: '#rec_fecha', patron: 'fecha', requerido: true },
+        { selector: '#rec_falla', patron: 'texto', requerido: true, extra: { min: 3, max: 400 } },
+        { selector: '#rec_km', patron: 'numero', requerido: true, extra: { min: 0, integer: true } },
+        { selector: '#det_foto_archivo', patron: 'archivo', requerido: true, extra: optsFotoEvidencia },
         { selector: '#atajo_nombre_marca', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
         { selector: '#atajo_mod_id_marca', patron: 'select', requerido: true },
         { selector: '#atajo_nombre_modelo', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
@@ -132,19 +146,18 @@ $(() => {
             $('#rec_rap_placa').val(String($('#rec_rap_placa').val() || '').replace(/\s+/g, '').toUpperCase());
 
             ok = validarCampo('#rec_rap_cedula_num', 'cedula_num', true) && ok;
-            ok = validarCampo('#rec_rap_cliente', 'nombre_objeto', true) && ok;
+            ok = validarCampo('#rec_rap_cliente', 'nombre_persona', true) && ok;
             ok = validarCampo('#rec_rap_tel', 'telefono', false) && ok;
             ok = validarCampo('#rec_rap_placa', 'placa', true) && ok;
             ok = validarCampo('#rec_rap_marca', 'select', true) && ok;
             ok = validarCampo('#rec_rap_modelo', 'select', true) && ok;
+            ok = validarCampo('#rec_rap_anio', 'numero', false, '', { min: 1970, max: new Date().getFullYear() + 1, integer: true }) && ok;
         } else {
             ok = validarCampo('#rec_id_vehiculo', 'select', true) && ok;
         }
 
-        const falla = String($('#rec_falla').val() || '').trim();
-        const fallaValida = falla.length >= 3;
-        $('#rec_falla').toggleClass('is-invalid', !fallaValida).toggleClass('is-valid', fallaValida);
-        if (!fallaValida) ok = false;
+        ok = validarCampo('#rec_fecha', 'fecha', true) && ok;
+        ok = validarCampo('#rec_falla', 'texto', true, '', { min: 3, max: 400 }) && ok;
 
         if (!ok) {
             mostrarToast('Completa los datos obligatorios del vehículo y la falla antes de continuar.', 'warning');
@@ -153,9 +166,7 @@ $(() => {
     }
 
     function validarPaso2() {
-        const km = Number($('#rec_km').val());
-        const ok = !Number.isNaN(km) && km >= 0;
-        $('#rec_km').toggleClass('is-invalid', !ok);
+        const ok = validarCampo('#rec_km', 'numero', true, 'Ingresa un kilometraje válido mayor o igual a cero.', { min: 0, integer: true });
         if (!ok) {
             mostrarToast('Ingresa un kilometraje válido mayor o igual a cero.', 'warning');
         }
@@ -653,6 +664,8 @@ $(() => {
         $('#detRecNotasWrap').toggleClass('d-none', !notas);
         $('#detRecNotas').text(notas);
 
+        $('#formRecAgregarFoto')[0]?.reset();
+        limpiarValidacion('#formRecAgregarFoto');
         $('#formRecAgregarFoto').toggleClass('d-none', !f.id_recepcion);
         renderFotosDetalle(d.evidencias || []);
         detalleModal?.show();
@@ -670,9 +683,10 @@ $(() => {
     $('#formRecAgregarFoto').on('submit', async function (e) {
         e.preventDefault();
         const idRec = String($('#det_id_recepcion').val() || '');
+        const okArchivo = validarCampo('#det_foto_archivo', 'archivo', true, 'Selecciona primero una imagen para adjuntar.', optsFotoEvidencia);
         const fileEl = $('#det_foto_archivo')[0];
-        if (!idRec || !fileEl?.files?.length) {
-            mostrarToast('Selecciona primero una imagen para adjuntar.', 'warning');
+        if (!idRec || !okArchivo || !fileEl?.files?.length) {
+            mostrarToast('Selecciona primero una imagen válida para adjuntar.', 'warning');
             return;
         }
         const fd = new FormData();

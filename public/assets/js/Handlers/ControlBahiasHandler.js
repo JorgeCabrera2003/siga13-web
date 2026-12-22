@@ -433,6 +433,9 @@ $(() => {
     }
 
     vincularCamposValidados([
+        { selector: '#est_id_vehiculo', patron: 'select', requerido: true },
+        { selector: '#est_fecha_ingreso', patron: 'fecha', requerido: true },
+        { selector: '#est_falla', patron: 'texto', requerido: true, extra: { min: 3, max: 500 } },
         { selector: '#rap_cedula_num', patron: 'cedula_num', requerido: true, soloCedulaNum: true },
         { selector: '#rap_cliente', patron: 'nombre_persona', requerido: true, capitalizar: true, capitalizarEstricto: true },
         { selector: '#rap_tel', patron: 'telefono', requerido: false, telefono: true },
@@ -442,6 +445,8 @@ $(() => {
         { selector: '#atajo_nombre_marca', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
         { selector: '#atajo_mod_id_marca', patron: 'select', requerido: true },
         { selector: '#atajo_nombre_modelo', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#adv_fecha_ingreso', patron: 'fecha', requerido: true },
+        { selector: '#adv_diagnostico', patron: 'texto', requerido: false, extra: { min: 0, max: 800 } },
     ]);
 
     async function cargarMapa(preserveFlip = false) {
@@ -746,10 +751,11 @@ $(() => {
         const esRapido = $('#est_modo_rapido').val() === '1';
         const idPuesto = String($('#est_id_puesto').val() || '');
         const falla = String($('#est_falla').val() || '').trim();
+        const okFecha = validarCampo('#est_fecha_ingreso', 'fecha', true);
+        const okFalla = validarCampo('#est_falla', 'texto', true, '', { min: 3, max: 500 });
 
-        if (falla.length < 3) {
-            mostrarToast('Describe brevemente el motivo o falla de ingreso.', 'warning');
-            $('#est_falla').trigger('focus');
+        if (!okFecha || !okFalla) {
+            mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
             return;
         }
 
@@ -786,11 +792,12 @@ $(() => {
                 falla_reportada: falla,
             });
         } else {
-            const idVeh = String($('#est_id_vehiculo').val() || '');
-            if (!idVeh) {
+            const okVeh = validarCampo('#est_id_vehiculo', 'select', true, 'Selecciona un vehículo o registra uno nuevo.');
+            if (!okVeh) {
                 mostrarToast('Selecciona un vehículo o registra uno nuevo en la pestaña "Cliente y Vehículo Nuevo".', 'warning');
                 return;
             }
+            const idVeh = String($('#est_id_vehiculo').val() || '');
             res = await ingresarVehiculoBahia({
                 id_puesto: idPuesto,
                 id_vehiculo: idVeh,

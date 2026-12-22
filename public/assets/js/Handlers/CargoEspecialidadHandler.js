@@ -33,7 +33,9 @@ $(() => {
 
     vincularCamposValidados([
         { selector: '#carg_nombre', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#carg_desc', patron: 'descripcion', requerido: false },
         { selector: '#esp_nombre', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#esp_desc', patron: 'descripcion', requerido: false },
     ]);
 
     function renderFilaEspecialidad(r) {
@@ -156,7 +158,7 @@ $(() => {
     $('#formCargoTrabajador').on('submit', async (e) => {
         e.preventDefault();
         $('#carg_nombre').val(capitalizarTexto($('#carg_nombre').val(), false));
-        if (!validarCampo('#carg_nombre', 'nombre_objeto', true)) return;
+        if (!validarCampo('#carg_nombre', 'nombre_objeto', true) || !validarCampo('#carg_desc', 'descripcion', false)) return;
 
         const id = String($('#carg_id').val() || '');
         const payload = {
@@ -230,7 +232,7 @@ $(() => {
     $('#formEspecialidadTrabajador').on('submit', async (e) => {
         e.preventDefault();
         $('#esp_nombre').val(capitalizarTexto($('#esp_nombre').val(), false));
-        if (!validarCampo('#esp_nombre', 'nombre_objeto', true)) return;
+        if (!validarCampo('#esp_nombre', 'nombre_objeto', true) || !validarCampo('#esp_desc', 'descripcion', false)) return;
 
         const id = String($('#esp_id').val() || '');
         const payload = {

@@ -65,6 +65,10 @@ $(() => {
         { selector: '#veh_placa', patron: 'placa', requerido: true, mayusculas: true },
         { selector: '#veh_marca', patron: 'select', requerido: true },
         { selector: '#veh_modelo', patron: 'select', requerido: true },
+        { selector: '#veh_anio', patron: 'numero', requerido: true, extra: { min: 1970, max: new Date().getFullYear() + 1, integer: true } },
+        { selector: '#veh_color', patron: 'select', requerido: true },
+        { selector: '#veh_km', patron: 'numero', requerido: false, extra: { min: 0, integer: true } },
+        { selector: '#veh_serial', patron: 'vin', requerido: false, mayusculas: true },
         { selector: '#atajo_nombre_marca', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
         { selector: '#atajo_mod_id_marca', patron: 'select', requerido: true },
         { selector: '#atajo_nombre_modelo', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
@@ -387,7 +391,11 @@ $(() => {
         const okPla = validarCampo($inpPlaca, 'placa', true);
         const okMar = validarCampo($selMarca, 'select', true);
         const okMod = validarCampo($selModelo, 'select', true);
-        if (!okCli || !okPla || !okMar || !okMod) {
+        const okAnio = validarCampo($inpAnio, 'numero', true, '', { min: 1970, max: new Date().getFullYear() + 1, integer: true });
+        const okColor = validarCampo($selColor, 'select', true);
+        const okKm = validarCampo($inpKm, 'numero', false, '', { min: 0, integer: true });
+        const okVin = validarCampo($inpSerial, 'vin', false);
+        if (!okCli || !okPla || !okMar || !okMod || !okAnio || !okColor || !okKm || !okVin) {
             mostrarToast('Completa todos los campos obligatorios con formato válido.', 'warning');
             return;
         }

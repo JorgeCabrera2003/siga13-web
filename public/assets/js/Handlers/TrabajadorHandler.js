@@ -68,6 +68,9 @@ $(() => {
         { selector: '#trab_nombre', patron: 'nombre_persona', requerido: true, capitalizar: true, capitalizarEstricto: true },
         { selector: '#trab_telefono', patron: 'telefono', requerido: false },
         { selector: '#trab_cargo', patron: 'select', requerido: true },
+        { selector: '#trab_tipo_pago', patron: 'select', requerido: true },
+        { selector: '#trab_monto', patron: 'numero', requerido: () => $('#trab_tipo_pago').val() === 'sueldo_fijo', extra: { min: 0 } },
+        { selector: '#trab_foto', patron: 'archivo', requerido: false, extra: { mimes: ['image/jpeg', 'image/png', 'image/webp'], maxBytes: 5 * 1024 * 1024 } },
         { selector: '#atajo_nombre_cargo', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
         { selector: '#atajo_nombre_especialidad', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
     ]);
@@ -346,7 +349,8 @@ $(() => {
         const okNom = validarCampo($inpNombre, 'nombre_persona', true);
         const okTel = validarCampo($inpTel, 'telefono', false);
         const okCar = validarCampo($selCargo, 'select', true);
-        if (!okCed || !okNom || !okTel || !okCar) {
+        const okMonto = validarCampo('#trab_monto', 'numero', () => $('#trab_tipo_pago').val() === 'sueldo_fijo', '', { min: 0 });
+        if (!okCed || !okNom || !okTel || !okCar || !okMonto) {
             mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
             return;
         }
