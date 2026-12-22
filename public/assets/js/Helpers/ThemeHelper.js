@@ -1,15 +1,15 @@
 /**
- * Gestión de tema Claro / Oscuro / Automático según preferencia del sistema (Windows/Android/iOS).
+ * Gestión de tema Claro / Oscuro / Taller (Alto Contraste) / Automático según preferencia del sistema.
  */
 const THEME_STORAGE_KEY = 's13-theme';
 
 export function resolveTheme(pref) {
-    if (pref === 'light' || pref === 'dark') return pref;
+    if (pref === 'light' || pref === 'dark' || pref === 'workshop') return pref;
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
 export function applyTheme(pref = 'auto', save = true) {
-    const normalized = ['light', 'dark', 'auto'].includes(pref) ? pref : 'auto';
+    const normalized = ['light', 'dark', 'workshop', 'auto'].includes(pref) ? pref : 'auto';
     if (save) {
         try { localStorage.setItem(THEME_STORAGE_KEY, normalized); } catch {}
     }

@@ -22,34 +22,25 @@
                 <div class="row g-3 mb-3">
                     <div class="col-12" id="wrapTipo">
                         <label for="tipo" class="form-label fw-semibold small">¿Qué tipo de artículo agrupa? <span class="s13-req">*</span></label>
-                        <div class="input-group has-validation">
-                            <span class="input-group-text"><i class="bi bi-boxes" aria-hidden="true"></i></span>
-                            <select class="form-select" id="tipo" name="tipo" required>
-                                <option value="repuesto">Repuesto (para venta o instalación)</option>
-                                <option value="consumible">Material de taller (silicón, grasa, teipe)</option>
-                            </select>
-                        </div>
+                        <select class="form-select" id="tipo" name="tipo" required>
+                            <option value="repuesto">Repuesto (para venta o instalación)</option>
+                            <option value="consumible">Material de taller (silicón, grasa, teipe)</option>
+                        </select>
                     </div>
                     <div class="col-12 col-sm-5 d-none" id="wrapEstado">
                         <label for="estado" class="form-label fw-semibold small">¿Sigue en uso?</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-toggle-on" aria-hidden="true"></i></span>
-                            <select class="form-select" id="estado" name="estado">
-                                <option value="1">Sí, activo</option>
-                                <option value="0">No, desactivado</option>
-                            </select>
-                        </div>
+                        <select class="form-select" id="estado" name="estado">
+                            <option value="1">Sí, activo</option>
+                            <option value="0">No, desactivado</option>
+                        </select>
                     </div>
                 </div>
 
                 <div class="mb-1">
                     <label for="descripcion" class="form-label fw-semibold small">Nota corta (opcional)</label>
-                    <div class="input-group has-validation s13-input-group-top">
-                        <span class="input-group-text"><i class="bi bi-text-left" aria-hidden="true"></i></span>
-                        <textarea class="form-control" id="descripcion" name="descripcion" rows="2"
-                                  placeholder="Ej. Pastillas, discos, bombas y ligas de freno" maxlength="180"></textarea>
-                        <div class="invalid-feedback">Usa máximo 180 caracteres.</div>
-                    </div>
+                    <textarea class="form-control" id="descripcion" name="descripcion" rows="2"
+                              placeholder="Ej. Pastillas, discos, bombas y ligas de freno" maxlength="180"></textarea>
+                    <div class="invalid-feedback">Usa máximo 180 caracteres.</div>
                 </div>
             </div>
             <?php renderBlock('partials/modal_footer', [

@@ -70,10 +70,13 @@ export async function confirmarAccion(titulo, texto = '', textoConfirmar = 'Sí,
 export function setBotonCargando(btnEl, cargando = true, ocultarTexto = false) {
     const $btn = $(btnEl);
     if (!$btn.length) return;
-    $btn.prop('disabled', Boolean(cargando));
-    $btn.find('.s13-btn-spinner').toggleClass('d-none', !cargando);
+    const isBusy = Boolean(cargando);
+    $btn.prop('disabled', isBusy)
+        .toggleClass('is-loading', isBusy)
+        .attr('aria-busy', isBusy ? 'true' : 'false');
+    $btn.find('.s13-btn-spinner').toggleClass('d-none', !isBusy);
     if (ocultarTexto) {
-        $btn.find('.s13-btn-label').toggleClass('d-none', Boolean(cargando));
+        $btn.find('.s13-btn-label').toggleClass('d-none', isBusy);
     }
 }
 

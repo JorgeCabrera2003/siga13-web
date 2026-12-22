@@ -68,11 +68,8 @@
                                 </div>
                                 <div class="col-12 col-sm-7">
                                     <label for="rap_cliente" class="form-label fw-semibold small">Nombre del Cliente <span class="s13-req">*</span></label>
-                                    <div class="input-group has-validation">
-                                        <span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span>
-                                        <input type="text" id="rap_cliente" class="form-control" placeholder="Ej. Carlos Pérez" maxlength="80">
-                                        <div class="invalid-feedback">Escribe un nombre válido (3 a 80 caracteres).</div>
-                                    </div>
+                                    <input type="text" id="rap_cliente" class="form-control" placeholder="Ej. Carlos Pérez" maxlength="80">
+                                    <div class="invalid-feedback">Escribe un nombre válido (3 a 80 caracteres).</div>
                                 </div>
 
                                 <div class="col-12 col-sm-4">
@@ -93,26 +90,22 @@
                                 </div>
                                 <div class="col-6 col-sm-4">
                                     <label for="rap_color" class="form-label fw-semibold small">Color <span class="s13-req">*</span></label>
-                                    <div class="input-group has-validation">
-                                        <span class="input-group-text"><i class="bi bi-palette" aria-hidden="true"></i></span>
-                                        <select id="rap_color" class="form-select">
-                                            <option value="Blanco">Blanco</option>
-                                            <option value="Gris">Gris</option>
-                                            <option value="Plata">Plata</option>
-                                            <option value="Negro">Negro</option>
-                                            <option value="Azul">Azul</option>
-                                            <option value="Rojo">Rojo</option>
-                                            <option value="Verde">Verde</option>
-                                            <option value="Dorado">Dorado</option>
-                                            <option value="Vinotinto">Vinotinto</option>
-                                        </select>
-                                    </div>
+                                    <select id="rap_color" class="form-select">
+                                        <option value="Blanco">Blanco</option>
+                                        <option value="Gris">Gris</option>
+                                        <option value="Plata">Plata</option>
+                                        <option value="Negro">Negro</option>
+                                        <option value="Azul">Azul</option>
+                                        <option value="Rojo">Rojo</option>
+                                        <option value="Verde">Verde</option>
+                                        <option value="Dorado">Dorado</option>
+                                        <option value="Vinotinto">Vinotinto</option>
+                                    </select>
                                 </div>
 
                                 <div class="col-12 col-sm-6">
                                     <label for="rap_id_marca" class="form-label fw-semibold small">Marca <span class="s13-req">*</span></label>
                                     <div class="input-group has-validation">
-                                        <span class="input-group-text"><i class="bi bi-tag" aria-hidden="true"></i></span>
                                         <select id="rap_id_marca" class="form-select">
                                             <option value="">Selecciona una marca...</option>
                                         </select>
@@ -126,7 +119,6 @@
                                 <div class="col-12 col-sm-6">
                                     <label for="rap_id_modelo" class="form-label fw-semibold small">Modelo <span class="s13-req">*</span></label>
                                     <div class="input-group has-validation">
-                                        <span class="input-group-text"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
                                         <select id="rap_id_modelo" class="form-select" disabled>
                                             <option value="">Elige primero la marca...</option>
                                         </select>
@@ -151,14 +143,11 @@
                         </div>
                         <div class="col-12 col-sm-6">
                             <label for="est_estado_inicial" class="form-label fw-semibold">Estado inicial</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="bi bi-flag" aria-hidden="true"></i></span>
-                                <select id="est_estado_inicial" name="estado_orden" class="form-select">
-                                    <option value="En_Diagnostico">En Diagnóstico</option>
-                                    <option value="Recepcionada">En Espera</option>
-                                    <option value="En_Reparacion">En Reparación</option>
-                                </select>
-                            </div>
+                            <select id="est_estado_inicial" name="estado_orden" class="form-select">
+                                <option value="En_Diagnostico">En Diagnóstico</option>
+                                <option value="Recepcionada">En Espera</option>
+                                <option value="En_Reparacion">En Reparación</option>
+                            </select>
                         </div>
                         <div class="col-12">
                             <label for="est_mecanico" class="form-label fw-semibold">Mecánico responsable <span class="s13-muted fw-normal">(opcional)</span></label>
@@ -169,10 +158,8 @@
                         </div>
                         <div class="col-12">
                             <label for="est_falla" class="form-label fw-semibold">Motivo o falla <span class="s13-req">*</span></label>
-                            <div class="input-group has-validation s13-input-group-top">
-                                <span class="input-group-text"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
-                                <textarea id="est_falla" name="falla_reportada" class="form-control" rows="2" required maxlength="500" placeholder="Ej. Ruido al frenar y escaneo."></textarea>
-                            </div>
+                            <textarea id="est_falla" name="falla_reportada" class="form-control" rows="2" required maxlength="500" placeholder="Ej. Ruido al frenar y escaneo."></textarea>
+                            <div class="invalid-feedback">Describe brevemente la falla o motivo de ingreso.</div>
                         </div>
                     </div>
 

@@ -174,6 +174,9 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                                 <button type="button" class="s13-theme-btn" data-theme-value="dark">
                                     <i class="bi bi-moon-stars" aria-hidden="true"></i><span>Oscuro</span>
                                 </button>
+                                <button type="button" class="s13-theme-btn" data-theme-value="workshop" title="Alto contraste para luz solar directa">
+                                    <i class="bi bi-brightness-high-fill" aria-hidden="true"></i><span>Taller</span>
+                                </button>
                                 <button type="button" class="s13-theme-btn" data-theme-value="auto">
                                     <i class="bi bi-laptop" aria-hidden="true"></i><span>Sistema</span>
                                 </button>

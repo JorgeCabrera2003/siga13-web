@@ -41,11 +41,11 @@ const COLOR_MAP = {
 };
 
 const ESTADO_ORDEN_META = {
-    Recepcionada: { label: 'En Espera', cls: 's13-badge-warning' },
-    En_Diagnostico: { label: 'Diagnóstico', cls: 's13-badge-info' },
-    Presupuestada: { label: 'Presupuesto', cls: 's13-badge-info' },
-    En_Reparacion: { label: 'En Reparación', cls: 's13-badge-info' },
-    Listo_Entrega: { label: 'Listo Entrega', cls: 's13-badge-success' },
+    Recepcionada: { label: 'En Espera', cls: 's13-badge-warning', icon: 'bi-hourglass-split' },
+    En_Diagnostico: { label: 'Diagnóstico', cls: 's13-badge-info', icon: 'bi-activity' },
+    Presupuestada: { label: 'Presupuesto', cls: 's13-badge-info', icon: 'bi-receipt' },
+    En_Reparacion: { label: 'En Reparación', cls: 's13-badge-info', icon: 'bi-wrench-adjustable' },
+    Listo_Entrega: { label: 'Listo Entrega', cls: 's13-badge-success', icon: 'bi-check-circle-fill' },
 };
 
 function resolverColorHex(nombreColor) {
@@ -199,7 +199,7 @@ $(() => {
 
         if (esTargetTraslado) stateClass += ' is-transfer-target';
 
-        const estMeta = ESTADO_ORDEN_META[p.estado_orden] || { label: p.estado_orden, cls: 's13-badge-neutral' };
+        const estMeta = ESTADO_ORDEN_META[p.estado_orden] || { label: p.estado_orden, cls: 's13-badge-neutral', icon: 'bi-circle-fill' };
         const diasMeta = ocupado ? metaDiasEstadia(calcularDiasTaller(p)) : null;
         const headRightHtml = ocupado
             ? `<span class="s13-days-pill ${diasMeta.cls}" title="Ingresó el ${escapeHtml(fmtFechaCorta(p.fecha_ingreso))} (${escapeHtml(diasMeta.texto)} en taller)"><i class="bi bi-hourglass-split" aria-hidden="true"></i>${escapeHtml(diasMeta.texto)}</span>`
@@ -224,8 +224,8 @@ $(() => {
                     <div class="min-w-0 flex-grow-1">
                         <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
                             <span class="s13-plate-tag">${escapeHtml(p.placa)}</span>
-                            <span class="badge ${estMeta.cls}">${escapeHtml(estMeta.label)}</span>
-                            ${p.mecanico_nombre ? `<span class="badge s13-badge-neutral text-truncate" style="max-width: 95px;">${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
+                            <span class="badge ${estMeta.cls}"><i class="bi ${estMeta.icon}" aria-hidden="true"></i>${escapeHtml(estMeta.label)}</span>
+                            ${p.mecanico_nombre ? `<span class="badge s13-badge-neutral text-truncate" style="max-width: 95px;"><i class="bi bi-person" aria-hidden="true"></i>${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
                         </div>
                         <div class="small fw-bold text-truncate" title="${escapeHtml(`${p.marca} ${p.modelo}`)}">${escapeHtml(`${p.marca} ${p.modelo}`)}</div>
                         <div class="small s13-muted text-truncate" style="font-size: 0.75rem;">${escapeHtml(p.cliente_nombre || '')}</div>
@@ -253,8 +253,8 @@ $(() => {
                     <div class="fw-bold text-truncate" style="font-size: 0.78rem;" title="${escapeHtml(`${p.marca} ${p.modelo} · ${p.cliente_nombre || ''}`)}">${escapeHtml(`${p.marca} ${p.modelo}`)}</div>
                     <div class="s13-muted text-truncate" style="font-size: 0.71rem;">${escapeHtml(p.cliente_nombre || '')}</div>
                     <div class="mt-1 d-flex justify-content-center align-items-center gap-1 flex-wrap">
-                        <span class="badge ${estMeta.cls}">${escapeHtml(estMeta.label)}</span>
-                        ${p.mecanico_nombre ? `<span class="badge s13-badge-neutral text-truncate" style="max-width: 90px;">${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
+                        <span class="badge ${estMeta.cls}"><i class="bi ${estMeta.icon}" aria-hidden="true"></i>${escapeHtml(estMeta.label)}</span>
+                        ${p.mecanico_nombre ? `<span class="badge s13-badge-neutral text-truncate" style="max-width: 90px;"><i class="bi bi-person" aria-hidden="true"></i>${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
                     </div>
                 </div>`;
         } else {

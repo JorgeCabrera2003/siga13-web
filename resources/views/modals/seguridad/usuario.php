@@ -29,21 +29,15 @@
 
                     <div class="col-12 col-sm-6">
                         <label for="usu_nombre" class="form-label fw-semibold small">Nombre visible <span class="s13-req">*</span></label>
-                        <div class="input-group has-validation">
-                            <span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span>
-                            <input type="text" id="usu_nombre" name="nombre_completo" class="form-control" maxlength="80"
-                                   placeholder="Nombre completo en sistema" required>
-                        </div>
+                        <input type="text" id="usu_nombre" name="nombre_completo" class="form-control" maxlength="80"
+                               placeholder="Nombre completo en sistema" required>
                     </div>
 
                     <div class="col-12 col-sm-6">
                         <label for="usu_rol" class="form-label fw-semibold small">Rol asignado <span class="s13-req">*</span></label>
-                        <div class="input-group has-validation">
-                            <span class="input-group-text"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
-                            <select id="usu_rol" name="id_rol" class="form-select" required>
-                                <option value="">Selecciona un rol...</option>
-                            </select>
-                        </div>
+                        <select id="usu_rol" name="id_rol" class="form-select" required>
+                            <option value="">Selecciona un rol...</option>
+                        </select>
                     </div>
 
                     <div class="col-12 col-sm-6">
@@ -90,13 +84,10 @@
 
                     <div class="col-12 d-none" id="wrapUsuEstado">
                         <label for="usu_estado" class="form-label fw-semibold small">Estado de la cuenta</label>
-                        <div class="input-group">
-                            <span class="input-group-text"><i class="bi bi-toggle-on" aria-hidden="true"></i></span>
-                            <select id="usu_estado" name="estado" class="form-select">
-                                <option value="1">Activa (puede entrar al sistema)</option>
-                                <option value="0">Suspendida (acceso bloqueado)</option>
-                            </select>
-                        </div>
+                        <select id="usu_estado" name="estado" class="form-select">
+                            <option value="1">Activa (puede entrar al sistema)</option>
+                            <option value="0">Suspendida (acceso bloqueado)</option>
+                        </select>
                     </div>
                 </div>
             </div>
