@@ -37,7 +37,7 @@
     <div class="s13-panel-head d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3">
         <div class="flex-grow-1" style="min-width: 0;">
             <h2 class="h6 fw-bold mb-1">Recepción e Inspección de Vehículos</h2>
-            <p class="s13-muted small mb-0">Registra la entrada, kilometraje, nivel de gasolina, daños visibles y fotos del vehículo al llegar al taller.</p>
+            <p class="s13-muted small mb-0">Control de ingreso, estado físico y ubicación en bahías.</p>
         </div>
 
         <div class="d-flex flex-wrap align-items-center gap-2 flex-shrink-0">
@@ -66,16 +66,15 @@
                    data-can-delete="<?= tienePermiso('RECE', 'puede_eliminar') ? '1' : '0' ?>">
                 <thead>
                     <tr>
-                        <th>Orden y Fecha</th>
+                        <th>Orden</th>
                         <th>Vehículo</th>
                         <th>Cliente</th>
-                        <th>Inspección</th>
-                        <th>Ubicación y Estado</th>
+                        <th class="text-nowrap">Estado y Bahía</th>
                         <th class="text-end">Opciones</th>
                     </tr>
                 </thead>
                 <tbody id="tbodyRecepciones">
-                    <tr><td colspan="6" class="text-center py-4 s13-muted">Cargando recepciones...</td></tr>
+                    <tr><td colspan="5" class="text-center py-4 s13-muted">Cargando recepciones...</td></tr>
                 </tbody>
             </table>
         </div>

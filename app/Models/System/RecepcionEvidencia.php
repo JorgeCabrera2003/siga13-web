@@ -45,6 +45,7 @@ final class RecepcionEvidencia extends Database
         return match ($peticion['peticion'] ?? '') {
             'listar_por_recepcion' => $this->listarPorRecepcion(),
             'mapa_conteos'         => $this->mapaConteos(),
+            'mapa_resumen'         => $this->mapaResumen(),
             'registrar'            => $this->registrar(),
             'eliminar'             => $this->eliminar(),
             default                => ['ok' => false, 'resultado' => 400, 'mensaje' => 'Petición no válida.'],
@@ -79,6 +80,35 @@ final class RecepcionEvidencia extends Database
         $map = [];
         foreach ($rows as $r) {
             $map[(string) $r['id_recepcion']] = (int) $r['total'];
+        }
+        return ['ok' => true, 'resultado' => 200, 'data' => $map];
+    }
+
+    /**
+     * Resumen por recepción: total de fotos e imagen portada (primera subida).
+     *
+     * @return array<string, mixed>
+     */
+    private function mapaResumen(): array
+    {
+        $pdo = $this->LlamarConexion('system');
+        $rows = $pdo->query(
+            'SELECT id_recepcion, id_imagen
+             FROM recepcion_evidencia
+             ORDER BY creado_en ASC'
+        )->fetchAll();
+        $this->DestruirConexion();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $idRec = (string) $r['id_recepcion'];
+            if (!isset($map[$idRec])) {
+                $map[$idRec] = [
+                    'total'             => 0,
+                    'id_imagen_portada' => (string) $r['id_imagen'],
+                ];
+            }
+            $map[$idRec]['total']++;
         }
         return ['ok' => true, 'resultado' => 200, 'data' => $map];
     }

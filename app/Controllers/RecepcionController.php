@@ -54,7 +54,13 @@ if (isPostRequest()) {
         if ($peticion === 'listar') {
             $ordenes = $ordenModel->Transaccion(['peticion' => 'listar_historial'])['data'] ?? [];
             $fichas = $recModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
-            $conteosFotos = $evModel->Transaccion(['peticion' => 'mapa_conteos'])['data'] ?? [];
+            $resumenFotos = $evModel->Transaccion(['peticion' => 'mapa_resumen'])['data'] ?? [];
+            $imgEnrMap = [];
+            if (!empty($resumenFotos)) {
+                foreach ($imgModel->Transaccion(['peticion' => 'listar'])['data'] ?? [] as $imgRow) {
+                    $imgEnrMap[(string) $imgRow['id_imagen']] = $imgRow;
+                }
+            }
             $vehMap = $vehModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $cargosMapa = $cargoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
@@ -104,6 +110,8 @@ if (isPostRequest()) {
 
                 $danios = $f && !empty($f['zonas_danio_json']) ? (json_decode((string) $f['zonas_danio_json'], true) ?: []) : [];
                 $idRec = $f['id_recepcion'] ?? '';
+                $fotoInfo = $idRec !== '' ? ($resumenFotos[$idRec] ?? null) : null;
+                $fotoPortada = $fotoInfo ? ($imgEnrMap[(string) $fotoInfo['id_imagen_portada']] ?? null) : null;
 
                 $recepciones[] = [
                     'id_recepcion'        => $idRec,
@@ -122,12 +130,15 @@ if (isPostRequest()) {
                     'cliente_telefono'    => $c['telefono'] ?? '',
                     'codigo_puesto'       => $puesto['codigo_puesto'] ?? null,
                     'nombre_puesto'       => $puesto['nombre_puesto'] ?? null,
+                    'zona_puesto'         => $puesto['zona'] ?? null,
                     'mecanico_nombre'     => $mec['nombre_completo'] ?? null,
                     'recibido_por_nombre' => $recPor['nombre_completo'] ?? null,
                     'kilometraje_ingreso' => (int) ($f['kilometraje_ingreso'] ?? ($v['kilometraje_actual'] ?? 0)),
                     'nivel_combustible'   => $f['nivel_combustible'] ?? '1/4',
                     'danios_count'        => count($danios),
-                    'fotos_count'         => $idRec !== '' ? (int) ($conteosFotos[$idRec] ?? 0) : 0,
+                    'fotos_count'         => (int) ($fotoInfo['total'] ?? 0),
+                    'foto_portada_url'    => $fotoPortada['url_completa'] ?? null,
+                    'foto_thumb_url'      => $fotoPortada['thumb_url'] ?? ($fotoPortada['url_completa'] ?? null),
                 ];
             }
 
@@ -243,12 +254,19 @@ if (isPostRequest()) {
             if ($ficha && !empty($ficha['id_recepcion'])) {
                 $evModel->setIdRecepcion((string) $ficha['id_recepcion']);
                 $evs = $evModel->Transaccion(['peticion' => 'listar_por_recepcion'])['data'] ?? [];
-                $imgUrls = $imgModel->Transaccion(['peticion' => 'mapa_urls'])['data'] ?? [];
-                foreach ($evs as $ev) {
-                    $url = $imgUrls[(string) $ev['id_imagen']] ?? null;
-                    if ($url !== null) {
-                        $ev['foto_url'] = $url;
-                        $evidencias[] = $ev;
+                if (!empty($evs)) {
+                    $imgEnrMap = [];
+                    foreach ($imgModel->Transaccion(['peticion' => 'listar'])['data'] ?? [] as $imgRow) {
+                        $imgEnrMap[(string) $imgRow['id_imagen']] = $imgRow;
+                    }
+                    foreach ($evs as $ev) {
+                        $imgRow = $imgEnrMap[(string) $ev['id_imagen']] ?? null;
+                        if ($imgRow !== null) {
+                            $ev['foto_url'] = $imgRow['url_completa'] ?? ($imgRow['url_acceso'] ?? '');
+                            $ev['thumb_url'] = $imgRow['thumb_url'] ?? $ev['foto_url'];
+                            $ev['ia_url'] = $imgRow['ia_url'] ?? $ev['foto_url'];
+                            $evidencias[] = $ev;
+                        }
                     }
                 }
             }

@@ -14,7 +14,7 @@ import {
     formatearTelefonoInput,
     limpiarValidacion,
 } from '../Helpers/ValidadorHelper.js';
-import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { mostrarToast, confirmarAccion, mostrarFotoAmpliada, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 const ZONAS_LABELS = {
@@ -40,6 +40,15 @@ const CHECKLIST_LABELS = {
 };
 
 const ESTADOS_CERRADOS = new Set(['Entregada', 'Rechazada_Pagada']);
+const ESTADO_LABELS = {
+    Recepcionada: 'Recepcionada',
+    En_Diagnostico: 'En Diagnóstico',
+    En_Reparacion: 'En Reparación',
+    Esperando_Repuesto: 'Esperando Repuesto',
+    Listo_Entrega: 'Listo para Entrega',
+    Entregada: 'Entregada',
+    Rechazada_Pagada: 'Cerrada / Pagada',
+};
 
 $(() => {
     const $tabla = $('#tablaRecepciones');
@@ -82,6 +91,19 @@ $(() => {
         const d = new Date(String(str).replace(' ', 'T'));
         if (Number.isNaN(d.getTime())) return str;
         return d.toLocaleString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function formatearFechaCorta(str) {
+        if (!str) return '—';
+        const d = new Date(String(str).replace(' ', 'T'));
+        if (Number.isNaN(d.getTime())) return String(str).slice(0, 10);
+        return d.toLocaleDateString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+
+    function resolverUrlImagen(url) {
+        if (!url) return '';
+        const raw = String(url);
+        return raw.startsWith('http') ? raw : `${window.BASE_URL}${raw.replace(/^\/+/, '')}`;
     }
 
     function irAPaso(paso) {
@@ -371,45 +393,51 @@ $(() => {
     });
 
     function mapFilaRecepcion(r) {
-        const estadoTxt = String(r.estado_orden || 'Recepcionada').replace(/_/g, ' ');
+        const estadoTxt = ESTADO_LABELS[r.estado_orden] || String(r.estado_orden || 'Recepcionada').replace(/_/g, ' ');
         const badgeEst = ESTADOS_CERRADOS.has(r.estado_orden) ? 's13-badge-neutral' : 's13-badge-info';
-        const danios = Number(r.danios_count || 0);
         const fotos = Number(r.fotos_count || 0);
-        const km = Number(r.kilometraje_ingreso || 0).toLocaleString('es-VE');
+        const zonaCorta = r.zona_puesto === 'Espera_Frente' ? 'Frente' : 'Galpón';
+        const fullUrl = resolverUrlImagen(r.foto_portada_url);
+        const thumbUrl = resolverUrlImagen(r.foto_thumb_url || r.foto_portada_url);
+
+        const thumbHtml = fotos > 0 && thumbUrl
+            ? `
+                <button type="button" class="s13-rec-thumb btn-rec-detalle" data-id="${escapeHtml(r.id_orden)}" title="Ver ficha (${fotos} foto${fotos === 1 ? '' : 's'})" aria-label="Ver fotos de ${escapeHtml(r.placa)}">
+                    <img src="${escapeHtml(thumbUrl)}" data-fallback="${escapeHtml(fullUrl)}" onerror="this.onerror=null;if(this.dataset.fallback){this.src=this.dataset.fallback;}" alt="Foto ${escapeHtml(r.placa)}" loading="lazy">
+                    <span class="s13-rec-thumb-badge"><i class="bi bi-camera me-1" aria-hidden="true"></i>${fotos}</span>
+                </button>`
+            : '';
 
         return `
             <tr data-row-id="${escapeHtml(r.id_orden)}">
                 <td>
-                    <div class="fw-bold small s13-tabular">${escapeHtml(r.codigo_orden)}</div>
-                    <div class="small s13-muted s13-tabular">${escapeHtml(formatearFechaHora(r.fecha_ingreso))}</div>
+                    <div class="fw-bold small s13-tabular text-nowrap">${escapeHtml(r.codigo_orden)}</div>
+                    <div class="small s13-muted s13-tabular text-nowrap">${escapeHtml(formatearFechaCorta(r.fecha_ingreso))}</div>
                 </td>
                 <td>
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                        <span class="s13-plate-mini">${escapeHtml(r.placa)}</span>
-                        <span class="fw-semibold small">${escapeHtml(r.marca)} ${escapeHtml(r.modelo)}</span>
+                    <div class="d-flex align-items-center gap-2">
+                        ${thumbHtml}
+                        <div style="min-width: 0;">
+                            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                                <span class="s13-plate-mini">${escapeHtml(r.placa)}</span>
+                                <span class="fw-semibold small text-nowrap">${escapeHtml(r.marca)} ${escapeHtml(r.modelo)}</span>
+                            </div>
+                            <div class="small s13-muted text-truncate" style="max-width: 245px; cursor: help;" data-bs-toggle="tooltip" title="${escapeHtml(r.falla_reportada || 'Sin descripción')}">${escapeHtml(r.falla_reportada || '')}</div>
+                        </div>
                     </div>
-                    <div class="small s13-muted text-truncate" style="max-width: 240px; cursor: help;" data-bs-toggle="tooltip" title="${escapeHtml(r.falla_reportada || 'Sin descripción')}">${escapeHtml(r.falla_reportada || '')}</div>
                 </td>
                 <td>
-                    <div class="fw-semibold small">${escapeHtml(r.cliente_nombre)}</div>
-                    <div class="small s13-muted s13-tabular">${escapeHtml(r.cliente_cedula)}</div>
-                </td>
-                <td>
-                    <div class="d-flex flex-wrap gap-1">
-                        <span class="badge s13-badge-neutral s13-tabular">${km} km</span>
-                        <span class="badge s13-badge-info">${escapeHtml(r.nivel_combustible || '1/4')}</span>
-                        <span class="badge ${danios > 0 ? 's13-badge-warning' : 's13-badge-success'}">${danios > 0 ? `${danios} daño${danios === 1 ? '' : 's'}` : 'Sin daños'}</span>
-                        ${fotos > 0 ? `<span class="badge s13-badge-neutral"><i class="bi bi-camera me-1"></i>${fotos}</span>` : ''}
-                    </div>
+                    <div class="fw-semibold small text-truncate" style="max-width: 210px;" title="${escapeHtml(r.cliente_nombre)}">${escapeHtml(r.cliente_nombre)}</div>
+                    <div class="small s13-muted s13-tabular text-nowrap">${escapeHtml(r.cliente_cedula)}</div>
                 </td>
                 <td>
                     <div class="d-flex flex-column gap-1 align-items-start">
                         <span class="badge ${badgeEst}">${escapeHtml(estadoTxt)}</span>
-                        <span class="small s13-muted">${r.codigo_puesto ? `${escapeHtml(r.codigo_puesto)} · ${escapeHtml(r.nombre_puesto)}` : 'En cola'}</span>
+                        <span class="small s13-muted text-nowrap">${r.codigo_puesto ? `${escapeHtml(r.codigo_puesto)} · ${escapeHtml(zonaCorta)}` : 'En cola de espera'}</span>
                     </div>
                 </td>
                 <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-sm s13-btn-ghost btn-rec-detalle" data-id="${escapeHtml(r.id_orden)}">
+                    <button type="button" class="btn btn-sm s13-btn-ghost s13-btn-compact btn-rec-detalle" data-id="${escapeHtml(r.id_orden)}">
                         <i class="bi bi-clipboard2-check" aria-hidden="true"></i><span>Ver Ficha</span>
                     </button>
                 </td>
@@ -428,7 +456,7 @@ $(() => {
     }
 
     async function cargarTodo() {
-        showTableSkeleton($tabla, 6, 5);
+        showTableSkeleton($tabla, 5, 5);
         const res = await listarRecepciones();
         if (!res.ok || !res.data) {
             mostrarToast(res.mensaje || 'No se pudo cargar Recepción de Vehículos.', 'error');
@@ -501,25 +529,45 @@ $(() => {
     });
 
     // Ficha de detalle + fotos ImgProxy
+    function renderMedidorGasolina(nivel) {
+        const niveles = { Reserva: 1, '1/4': 2, '1/2': 3, '3/4': 4, Lleno: 5 };
+        const activos = niveles[nivel] || 2;
+        const lowCls = activos <= 1 ? ' is-low' : '';
+        return Array.from({ length: 5 }, (_, i) => `<span class="s13-fuel-seg${i < activos ? ` is-on${lowCls}` : ''}"></span>`).join('');
+    }
+
     function renderFotosDetalle(evidencias) {
         const $grid = $('#detRecFotosGrid');
-        if (!evidencias.length) {
+        const total = evidencias.length;
+        $('#detRecFotosCount').text(total === 0 ? 'Sin fotos' : `${total} foto${total === 1 ? '' : 's'}`);
+        if (!total) {
             $grid.html('<div class="col-12 small s13-muted py-2">No hay fotografías adjuntas en esta recepción todavía.</div>');
             return;
         }
         $grid.html(evidencias.map((ev) => {
-            const fullUrl = ev.foto_url.startsWith('http') ? ev.foto_url : `${window.BASE_URL}${String(ev.foto_url).replace(/^\/+/, '')}`;
+            const fullUrl = resolverUrlImagen(ev.foto_url);
+            const thumbUrl = resolverUrlImagen(ev.thumb_url || ev.foto_url);
+            const iaUrl = resolverUrlImagen(ev.ia_url || ev.foto_url);
+            const notaTxt = ev.nota_foto || ev.zona_vehiculo || 'Evidencia de ingreso';
             return `
-                <div class="col-6 col-sm-4">
-                    <div class="s13-gallery-card h-100">
-                        <div class="s13-gallery-thumb">
-                            <img src="${escapeHtml(fullUrl)}" alt="${escapeHtml(ev.zona_vehiculo)}">
+                <div class="col-6 col-md-4">
+                    <div class="s13-gallery-card h-100 d-flex flex-column">
+                        <button type="button"
+                                class="s13-gallery-thumb border-0 p-0 js-det-ver-foto"
+                                data-full="${escapeHtml(iaUrl)}"
+                                data-zona="${escapeHtml(ev.zona_vehiculo || 'Recepción')}"
+                                data-nota="${escapeHtml(notaTxt)}"
+                                aria-label="Ampliar foto de ${escapeHtml(ev.zona_vehiculo || 'recepción')}">
+                            <img src="${escapeHtml(thumbUrl)}"
+                                 data-fallback="${escapeHtml(fullUrl)}"
+                                 onerror="this.onerror=null;if(this.dataset.fallback){this.src=this.dataset.fallback;}"
+                                 alt="${escapeHtml(ev.zona_vehiculo || 'Foto de recepción')}">
                             <span class="s13-gallery-badge">${escapeHtml(ev.zona_vehiculo)}</span>
-                        </div>
-                        <div class="p-2 d-flex justify-content-between align-items-center gap-1">
-                            <span class="small s13-muted text-truncate">${escapeHtml(ev.nota_foto || ev.zona_vehiculo)}</span>
-                            <button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft py-0 px-2 js-det-del-foto" data-id="${escapeHtml(ev.id_evidencia)}" title="Quitar foto" style="min-height: 28px;">
-                                <i class="bi bi-trash3"></i>
+                        </button>
+                        <div class="p-2 d-flex justify-content-between align-items-center gap-2 mt-auto">
+                            <span class="small s13-muted text-truncate" title="${escapeHtml(notaTxt)}">${escapeHtml(notaTxt)}</span>
+                            <button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft py-0 px-2 flex-shrink-0 js-det-del-foto" data-id="${escapeHtml(ev.id_evidencia)}" title="Quitar foto" aria-label="Quitar foto" style="min-height: 30px;">
+                                <i class="bi bi-trash3" aria-hidden="true"></i>
                             </button>
                         </div>
                     </div>
@@ -540,23 +588,45 @@ $(() => {
         const v = d.vehiculo || {};
         const c = d.cliente || {};
 
+        const estadoTxt = ESTADO_LABELS[o.estado_orden] || String(o.estado_orden || 'Recepcionada').replace(/_/g, ' ');
+        const esCerrada = ESTADOS_CERRADOS.has(o.estado_orden);
+
         $('#det_id_recepcion').val(f.id_recepcion || '');
         $('#det_id_orden').val(o.id_orden || '');
         $('#detRecPlaca').text(v.placa || '—');
         $('#detRecCodigo').text(o.codigo_orden || '—');
-        $('#detRecVehiculo').text(`${v.nombre_marca || ''} ${v.nombre_modelo || ''} (${v.color || ''} ${v.anio || ''})`.trim());
-        $('#detRecCliente').text(`${c.nombre_completo || c.nombre_razon_social || 'Cliente'} · ${c.cedula_rif || ''} · ${c.telefono || 'Sin teléfono'}`);
-        $('#detRecKm').text(`${Number(f.kilometraje_ingreso ?? v.kilometraje_actual ?? 0).toLocaleString('es-VE')} km`);
-        $('#detRecGas').text(`Gasolina: ${f.nivel_combustible || '1/4'}`);
+        $('#detRecEstado')
+            .text(estadoTxt)
+            .toggleClass('s13-badge-neutral', esCerrada)
+            .toggleClass('s13-badge-info', !esCerrada);
+        $('#detRecFecha').text(`Ingreso: ${formatearFechaHora(o.fecha_ingreso)}`);
+
+        $('#detRecVehiculo').text(`${v.nombre_marca || ''} ${v.nombre_modelo || ''}`.trim() || 'Vehículo');
+        const vehMetaPartes = [v.anio, v.color, v.tipo_combustible].filter(Boolean);
+        if (v.serial_carroceria) vehMetaPartes.push(`Serial: ${v.serial_carroceria}`);
+        $('#detRecVehMeta').text(vehMetaPartes.join(' · ') || 'Sin detalles técnicos');
+
+        $('#detRecCliente').text(c.nombre_completo || c.nombre_razon_social || 'Cliente');
+        $('#detRecClienteMeta').text([c.cedula_rif, c.telefono || 'Sin teléfono'].filter(Boolean).join(' · '));
+
         $('#detRecBahia').text(d.puesto?.codigo_puesto ? `${d.puesto.codigo_puesto} · ${d.puesto.nombre_puesto}` : 'Sin bahía asignada');
         $('#detRecFalla').text(o.falla_reportada || 'Sin descripción');
 
         const recTxt = d.recibido_por?.nombre_completo ? `Recibió: ${d.recibido_por.nombre_completo}` : 'Recibió: Personal de turno';
-        const mecTxt = d.mecanico?.nombre_completo ? ` · Mecánico: ${d.mecanico.nombre_completo}` : '';
+        const mecTxt = d.mecanico?.nombre_completo ? ` · Mecánico: ${d.mecanico.nombre_completo}` : ' · Sin mecánico asignado';
         $('#detRecResponsables').text(`${recTxt}${mecTxt}`);
+
+        const nivelGas = f.nivel_combustible || '1/4';
+        $('#detRecKm').text(`${Number(f.kilometraje_ingreso ?? v.kilometraje_actual ?? 0).toLocaleString('es-VE')} km`);
+        $('#detRecGas').text(nivelGas);
+        $('#detRecGasMeter').html(renderMedidorGasolina(nivelGas));
 
         let danios = [];
         try { danios = f.zonas_danio_json ? JSON.parse(f.zonas_danio_json) : []; } catch {}
+        $('#detRecDaniosResumen')
+            .text(danios.length ? `${danios.length} zona${danios.length === 1 ? '' : 's'} con detalle` : 'Sin daños visibles')
+            .toggleClass('s13-badge-warning', danios.length > 0)
+            .toggleClass('s13-badge-success', danios.length === 0);
         $('#detRecDanios').html(
             danios.length
                 ? danios.map((z) => `<span class="badge s13-badge-warning"><i class="bi bi-exclamation-diamond me-1"></i>${escapeHtml(ZONAS_LABELS[z] || z)}</span>`).join('')
@@ -565,14 +635,21 @@ $(() => {
 
         let chk = {};
         try { chk = f.checklist_json ? JSON.parse(f.checklist_json) : {}; } catch {}
+        const entriesChk = Object.entries(CHECKLIST_LABELS);
+        const presentCount = entriesChk.filter(([k]) => Boolean(chk[k])).length;
+        $('#detRecChecklistCount').text(`${presentCount} de ${entriesChk.length} ítems`);
         $('#detRecChecklist').html(
-            Object.entries(CHECKLIST_LABELS).map(([k, lbl]) => {
+            entriesChk.map(([k, lbl]) => {
                 const ok = Boolean(chk[k]);
                 return `<span class="badge ${ok ? 's13-badge-success' : 's13-badge-neutral'}"><i class="bi ${ok ? 'bi-check-lg' : 'bi-dash'} me-1"></i>${escapeHtml(lbl)}</span>`;
             }).join('')
         );
 
-        const notas = [f.accesorios_notas, f.observaciones_cliente].filter(Boolean).join(' · ');
+        const fallaNorm = String(o.falla_reportada || '').trim().toLowerCase();
+        const notasUnicas = [f.accesorios_notas, f.observaciones_cliente]
+            .map((x) => String(x || '').trim())
+            .filter((txt, idx, arr) => txt !== '' && txt.toLowerCase() !== fallaNorm && arr.indexOf(txt) === idx);
+        const notas = notasUnicas.join(' · ');
         $('#detRecNotasWrap').toggleClass('d-none', !notas);
         $('#detRecNotas').text(notas);
 
@@ -580,6 +657,11 @@ $(() => {
         renderFotosDetalle(d.evidencias || []);
         detalleModal?.show();
     }
+
+    $('#detRecFotosGrid').on('click', '.js-det-ver-foto', function () {
+        const $btn = $(this);
+        mostrarFotoAmpliada($btn.data('full'), $btn.data('zona'), $btn.data('nota'));
+    });
 
     $tbody.on('click', '.btn-rec-detalle', function () {
         abrirDetalleOrden(String($(this).data('id') || ''));

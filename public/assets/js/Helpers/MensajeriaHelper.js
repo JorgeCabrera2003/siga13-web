@@ -80,6 +80,22 @@ export function setBotonCargando(btnEl, cargando = true, ocultarTexto = false) {
     }
 }
 
+export async function mostrarFotoAmpliada(url, titulo = 'Evidencia fotográfica', descripcion = '') {
+    if (!url || typeof Swal === 'undefined') return;
+    const palette = getSwalColors();
+    await Swal.fire({
+        title: String(titulo || 'Evidencia fotográfica'),
+        text: String(descripcion || ''),
+        imageUrl: url,
+        imageAlt: String(titulo || 'Foto de vehículo'),
+        confirmButtonText: 'Cerrar',
+        width: 'min(92vw, 720px)',
+        background: palette.background,
+        color: palette.color,
+        confirmButtonColor: palette.confirmButtonColor,
+    });
+}
+
 export function escapeHtml(str) {
     return String(str ?? '')
         .replace(/&/g, '&amp;')

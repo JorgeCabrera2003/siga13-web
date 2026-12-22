@@ -2754,6 +2754,54 @@ a.s13-method-pill.is-more:hover {
   }
 }
 
+.s13-rec-thumb {
+  position: relative;
+  width: 56px;
+  height: 40px;
+  border-radius: var(--s13-radius-xs);
+  border: 1px solid var(--s13-border-strong);
+  background: var(--s13-bg-subtle);
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.s13-rec-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.s13-rec-thumb-badge {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.3;
+  background: rgba(15, 23, 42, 0.85);
+  color: #FFFFFF;
+}
+
+.s13-fuel-meter {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+  height: 7px;
+}
+.s13-fuel-seg {
+  border-radius: 2px;
+  background: color-mix(in oklch, var(--s13-border-strong) 45%, transparent);
+}
+.s13-fuel-seg.is-on {
+  background: var(--s13-status-success-solid);
+}
+.s13-fuel-seg.is-on.is-low {
+  background: var(--s13-status-warning-solid);
+}
+
 /* === MOVIMIENTO REDUCIDO ESTRICTO (WCAG / USUARIOS SENSIBLES) === */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
