@@ -1550,7 +1550,7 @@ div.dt-container .page-item.active .page-link {
   background: var(--s13-bg-surface);
   border: 1px solid var(--s13-border-subtle);
   border-radius: var(--s13-radius-md);
-  padding: 1.15rem 1.25rem;
+  padding: 1rem 1.15rem;
   box-shadow: var(--s13-shadow-sm);
   transition: transform 180ms var(--s13-ease), box-shadow 180ms ease, border-color 180ms ease;
 }
@@ -1583,6 +1583,13 @@ div.dt-container .page-item.active .page-link {
   font-family: var(--s13-font-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.022em;
+}
+.s13-kpi-card .h4 {
+  font-size: clamp(1.12rem, 1.32vw, 1.35rem);
+}
+.s13-kpi-foot {
+  font-size: 0.78rem;
+  line-height: 1.3;
 }
 
 .s13-kpi-mini {
@@ -1627,6 +1634,55 @@ div.dt-container .page-item.active .page-link {
   background: var(--s13-bg-subtle);
   border: 1px solid var(--s13-border-subtle);
   color: var(--s13-text-muted);
+}
+
+.s13-kpi-progress {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--s13-radius-pill);
+  background: var(--s13-bg-subtle);
+  border: 1px solid var(--s13-border-subtle);
+  overflow: hidden;
+}
+.s13-kpi-progress-bar {
+  height: 100%;
+  border-radius: var(--s13-radius-pill);
+  background: linear-gradient(90deg, var(--s13-action-accent), var(--s13-orange));
+  transition: width 320ms var(--s13-ease);
+}
+.s13-kpi-progress-bar.is-high {
+  background: var(--s13-status-danger-solid);
+}
+
+.s13-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.s13-method-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  padding: 0.22rem 0.56rem;
+  border-radius: var(--s13-radius-pill);
+  background: var(--s13-bg-subtle);
+  border: 1px solid var(--s13-border-subtle);
+  color: var(--s13-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.s13-method-pill.is-more {
+  color: var(--s13-action-primary);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+[data-bs-theme="dark"] a.s13-method-pill.is-more {
+  color: var(--s13-p-royal-400);
+}
+a.s13-method-pill.is-more:hover {
+  border-color: var(--s13-border-strong);
+  background: var(--s13-action-primary-soft);
 }
 
 .s13-bay-tile {
@@ -2336,8 +2392,10 @@ div.dt-container .page-item.active .page-link {
 @media (max-width: 575.98px) {
   .s13-bahias-search,
   .s13-bahias-seg,
+  .s13-dash-seg,
   .s13-bahias-btns { width: 100%; }
-  .s13-bahias-seg .s13-seg-btn { flex: 1 1 0; justify-content: center; }
+  .s13-bahias-seg .s13-seg-btn,
+  .s13-dash-seg .s13-seg-btn { flex: 1 1 0; justify-content: center; }
 }
 
 .s13-mov-card {

@@ -18,7 +18,14 @@ $tasa = (new TasaBcv())->Transaccion(['peticion' => 'vigente', 'auto_sync' => tr
     ?? ['tasa_bs_por_usd' => 0, 'tasa_usdt' => null, 'fecha_vigencia' => date('Y-m-d'), 'fuente' => 'N/D'];
 
 $categoriasActivas = (int) ((new CategoriaRepuesto())->Transaccion(['peticion' => 'contar_activos'])['data']['total'] ?? 0);
-$metodosPago = (int) ((new MetodoPago())->Transaccion(['peticion' => 'contar_activos'])['data']['total'] ?? 0);
+$metodosLista = (new MetodoPago())->Transaccion(['peticion' => 'listar'])['data'] ?? [];
+$metodosActivosNombres = [];
+foreach ($metodosLista as $mp) {
+    if ((int) ($mp['estado'] ?? 0) === 1 && !empty($mp['nombre'])) {
+        $metodosActivosNombres[] = (string) $mp['nombre'];
+    }
+}
+$metodosPago = count($metodosActivosNombres);
 $puestosGalpon = (int) ((new PuestoTaller())->Transaccion(['peticion' => 'contar_galpon'])['data']['total'] ?? 0);
 
 $puestos = (new PuestoTaller())->Transaccion(['peticion' => 'listar_mapa'])['data'] ?? [];
@@ -57,6 +64,9 @@ foreach ($puestos as &$p) {
 }
 unset($p);
 
+$totalPuestos = count($puestos);
+$ocupacionPct = $totalPuestos > 0 ? (int) round(($ocupados / $totalPuestos) * 100) : 0;
+
 $migraciones = (new Migrator())->status();
 $migracionesEjecutadas = count(array_filter($migraciones, static fn(array $m): bool => ($m['estado'] ?? '') === 'EJECUTADA'));
 
@@ -65,10 +75,13 @@ renderView('dashboard/index', [
         'tasa_bcv'               => $tasa,
         'categorias_activas'     => $categoriasActivas,
         'metodos_pago'           => $metodosPago,
+        'metodos_pago_nombres'   => $metodosActivosNombres,
         'puestos_galpon'         => $puestosGalpon,
+        'puestos_total'          => $totalPuestos,
         'puestos_ocupados'       => $ocupados,
         'puestos_libres'         => $libres,
         'puestos_mantenimiento'  => $mantenimiento,
+        'ocupacion_pct'          => $ocupacionPct,
         'migraciones_ejecutadas' => $migracionesEjecutadas,
         'puestos'                => $puestos,
     ],
