@@ -3,31 +3,31 @@ import { mostrarToast, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 const ACCION_META = {
-    LOGIN:               { label: 'Inicio de sesión', badge: 'bg-success-subtle text-success-emphasis', icon: 'bi-box-arrow-in-right' },
-    LOGOUT:              { label: 'Cierre de sesión', badge: 'bg-secondary-subtle text-secondary-emphasis', icon: 'bi-box-arrow-left' },
-    REGISTRAR:           { label: 'Registro nuevo', badge: 'bg-primary-subtle text-primary-emphasis', icon: 'bi-plus-circle' },
-    REGISTRAR_SUBIDA:    { label: 'Foto subida', badge: 'bg-primary-subtle text-primary-emphasis', icon: 'bi-cloud-arrow-up' },
-    REGISTRAR_MANUAL:    { label: 'Registro manual', badge: 'bg-primary-subtle text-primary-emphasis', icon: 'bi-pencil' },
-    MODIFICAR:           { label: 'Actualización', badge: 'bg-info-subtle text-info-emphasis', icon: 'bi-pencil-square' },
-    CAMBIAR_ESTADO_FISICO: { label: 'Cambio de estado', badge: 'bg-warning-subtle text-warning-emphasis', icon: 'bi-toggles' },
-    CAMBIAR_ESTADO_PUESTO: { label: 'Estado de bahía', badge: 'bg-warning-subtle text-warning-emphasis', icon: 'bi-toggles' },
-    MANIPULAR:           { label: 'Edición de imagen', badge: 'bg-info-subtle text-info-emphasis', icon: 'bi-aspect-ratio' },
-    ELIMINAR:            { label: 'Enviado a papelera', badge: 'bg-danger-subtle text-danger-emphasis', icon: 'bi-trash3' },
-    RESTAURAR:           { label: 'Restaurado', badge: 'bg-success-subtle text-success-emphasis', icon: 'bi-arrow-counterclockwise' },
-    ELIMINAR_DEFINITIVO: { label: 'Borrado definitivo', badge: 'bg-danger-subtle text-danger-emphasis', icon: 'bi-x-octagon' },
-    INGRESAR:            { label: 'Ingreso de vehículo', badge: 'bg-primary-subtle text-primary-emphasis', icon: 'bi-car-front' },
-    INGRESAR_RAPIDO:     { label: 'Ingreso rápido', badge: 'bg-primary-subtle text-primary-emphasis', icon: 'bi-car-front-fill' },
-    TRASLADAR:           { label: 'Traslado de bahía', badge: 'bg-info-subtle text-info-emphasis', icon: 'bi-arrows-move' },
-    LIBERAR:             { label: 'Salida de vehículo', badge: 'bg-success-subtle text-success-emphasis', icon: 'bi-box-arrow-right' },
-    ACTUALIZAR_ORDEN:    { label: 'Estado de orden', badge: 'bg-warning-subtle text-warning-emphasis', icon: 'bi-tools' },
-    SINCRONIZAR_API:     { label: 'Sincronización BCV', badge: 'bg-info-subtle text-info-emphasis', icon: 'bi-arrow-repeat' },
+    LOGIN:               { label: 'Inicio de sesión', badge: 's13-badge-success', icon: 'bi-box-arrow-in-right' },
+    LOGOUT:              { label: 'Cierre de sesión', badge: 's13-badge-neutral', icon: 'bi-box-arrow-left' },
+    REGISTRAR:           { label: 'Registro nuevo', badge: 's13-badge-info', icon: 'bi-plus-circle' },
+    REGISTRAR_SUBIDA:    { label: 'Foto subida', badge: 's13-badge-info', icon: 'bi-cloud-arrow-up' },
+    REGISTRAR_MANUAL:    { label: 'Registro manual', badge: 's13-badge-info', icon: 'bi-pencil' },
+    MODIFICAR:           { label: 'Actualización', badge: 's13-badge-info', icon: 'bi-pencil-square' },
+    CAMBIAR_ESTADO_FISICO: { label: 'Cambio de estado', badge: 's13-badge-warning', icon: 'bi-toggles' },
+    CAMBIAR_ESTADO_PUESTO: { label: 'Estado de bahía', badge: 's13-badge-warning', icon: 'bi-toggles' },
+    MANIPULAR:           { label: 'Edición de imagen', badge: 's13-badge-info', icon: 'bi-aspect-ratio' },
+    ELIMINAR:            { label: 'Enviado a papelera', badge: 's13-badge-danger', icon: 'bi-trash3' },
+    RESTAURAR:           { label: 'Restaurado', badge: 's13-badge-success', icon: 'bi-arrow-counterclockwise' },
+    ELIMINAR_DEFINITIVO: { label: 'Borrado definitivo', badge: 's13-badge-danger', icon: 'bi-x-octagon' },
+    INGRESAR:            { label: 'Ingreso de vehículo', badge: 's13-badge-info', icon: 'bi-car-front' },
+    INGRESAR_RAPIDO:     { label: 'Ingreso rápido', badge: 's13-badge-info', icon: 'bi-car-front-fill' },
+    TRASLADAR:           { label: 'Traslado de bahía', badge: 's13-badge-info', icon: 'bi-arrows-move' },
+    LIBERAR:             { label: 'Salida de vehículo', badge: 's13-badge-success', icon: 'bi-box-arrow-right' },
+    ACTUALIZAR_ORDEN:    { label: 'Estado de orden', badge: 's13-badge-warning', icon: 'bi-tools' },
+    SINCRONIZAR_API:     { label: 'Sincronización BCV', badge: 's13-badge-info', icon: 'bi-arrow-repeat' },
 };
 
 function describirAccion(accionRaw) {
     const key = String(accionRaw || '').toUpperCase();
     return ACCION_META[key] || {
         label: key.replaceAll('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase()),
-        badge: 'bg-secondary-subtle text-secondary-emphasis',
+        badge: 's13-badge-neutral',
         icon: 'bi-activity',
     };
 }
@@ -103,11 +103,11 @@ $(() => {
                         <div class="small s13-muted">@${escapeHtml(r.username)}</div>
                     </div>
                 </td>
-                <td><span class="badge bg-primary-subtle text-primary-emphasis">${escapeHtml(r.nombre_modulo)}</span></td>
+                <td><span class="badge s13-badge-info">${escapeHtml(r.nombre_modulo)}</span></td>
                 <td><span class="badge ${meta.badge}"><i class="bi ${meta.icon} me-1"></i>${escapeHtml(meta.label)}</span></td>
                 <td class="small s13-muted text-truncate" style="max-width: 240px;" data-bs-toggle="tooltip" title="${escapeHtml(resumen)}">${escapeHtml(resumen)}</td>
                 <td class="text-end text-nowrap">
-                    <button type="button" class="btn btn-sm s13-btn-secondary js-bita-ver" data-id="${escapeHtml(r.id_bitacora)}" title="Ver detalle del movimiento">
+                    <button type="button" class="btn btn-sm s13-btn-ghost js-bita-ver" data-id="${escapeHtml(r.id_bitacora)}" title="Ver detalle del movimiento">
                         <i class="bi bi-eye"></i><span>Detalle</span>
                     </button>
                 </td>

@@ -3,12 +3,16 @@
  * Adapta colores automáticamente al tema activo (Claro / Oscuro).
  */
 function getSwalColors() {
+    const cs = getComputedStyle(document.documentElement);
+    const pick = (token, fallback) => cs.getPropertyValue(token).trim() || fallback;
     const isDark = $('html').attr('data-bs-theme') === 'dark';
+
     return {
-        background: isDark ? '#191B20' : '#FFFFFF',
-        color: isDark ? '#F1F3F5' : '#0F172A',
-        confirmButtonColor: isDark ? '#2563EB' : '#0F294A',
-        cancelButtonColor: isDark ? '#2C303A' : '#64748B',
+        background: pick('--s13-bg-surface', isDark ? '#191B20' : '#FFFFFF'),
+        color: pick('--s13-text-primary', isDark ? '#F1F3F5' : '#0F172A'),
+        confirmButtonColor: pick('--s13-action-primary', isDark ? '#3B82F6' : '#0F294A'),
+        cancelButtonColor: pick('--s13-text-muted', isDark ? '#9CA3AF' : '#475569'),
+        dangerButtonColor: pick('--s13-status-danger-solid', '#DC2626'),
     };
 }
 
@@ -53,7 +57,7 @@ export async function confirmarAccion(titulo, texto = '', textoConfirmar = 'Sí,
         reverseButtons: true,
         background: palette.background,
         color: palette.color,
-        confirmButtonColor: icono === 'warning' ? '#DC2626' : palette.confirmButtonColor,
+        confirmButtonColor: icono === 'warning' ? palette.dangerButtonColor : palette.confirmButtonColor,
         cancelButtonColor: palette.cancelButtonColor,
     });
 

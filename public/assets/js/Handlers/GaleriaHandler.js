@@ -80,7 +80,7 @@ $(() => {
             </button>
             ${esBloqueada ? `
             <button type="button" class="btn btn-sm s13-btn-secondary flex-fill text-nowrap" disabled title="${escapeHtml(r.motivo_bloqueo || 'Imagen protegida por el sistema')}" aria-label="Imagen protegida">
-                <i class="bi bi-lock-fill text-warning"></i><span>Protegida</span>
+                <i class="bi bi-lock-fill" style="color: var(--s13-status-warning-text);"></i><span>Protegida</span>
             </button>
             ` : `
             <button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft flex-fill text-nowrap js-gal-eliminar" data-id="${escapeHtml(r.id_imagen)}" title="Mover a papelera" aria-label="Mover a papelera">

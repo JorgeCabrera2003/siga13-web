@@ -23,7 +23,7 @@
                     </tr>
                 </thead>
                 <tbody id="tbodyCategorias">
-                    <tr><td colspan="5" class="text-center py-4 text-muted">Cargando lista...</td></tr>
+                    <tr><td colspan="5" class="text-center py-4 s13-muted">Cargando lista...</td></tr>
                 </tbody>
             </table>
         </div>

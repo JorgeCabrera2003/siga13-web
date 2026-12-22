@@ -53,8 +53,8 @@
 
     <?php if (!empty($canDelete)): ?>
     <div class="px-4 py-2 border-bottom d-none justify-content-between align-items-center gap-2 flex-wrap"
-         id="barLimpiarBackups" style="border-color: var(--s13-border) !important;">
-        <span class="small s13-muted"><i class="bi bi-info-circle me-1"></i>Tienes más de 5 copias guardadas. Puedes depurar las más antiguas para liberar espacio.</span>
+         id="barLimpiarBackups">
+        <span class="small s13-muted d-inline-flex align-items-center gap-1"><i class="bi bi-info-circle" aria-hidden="true"></i>Tienes más de 5 copias guardadas. Puedes depurar las más antiguas para liberar espacio.</span>
         <button type="button" id="btnLimpiarBackups" class="btn btn-sm s13-btn-secondary">
             <i class="bi bi-broom"></i><span>Conservar solo últimas 5</span>
         </button>

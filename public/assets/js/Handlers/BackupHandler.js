@@ -11,9 +11,9 @@ import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 const ALCANCE_META = {
-    completo:  { label: 'Base Completa', badge: 'bg-primary-subtle text-primary-emphasis', desc: 'Bases de Seguridad y Taller' },
-    sistema:   { label: 'Solo Taller', badge: 'bg-info-subtle text-info-emphasis', desc: 'Solo Base Operativa del Taller' },
-    seguridad: { label: 'Solo Seguridad', badge: 'bg-secondary-subtle text-secondary-emphasis', desc: 'Solo Usuarios, Roles y Bitácora' },
+    completo:  { label: 'Base Completa', badge: 's13-badge-info', desc: 'Bases de Seguridad y Taller' },
+    sistema:   { label: 'Solo Taller', badge: 's13-badge-info', desc: 'Solo Base Operativa del Taller' },
+    seguridad: { label: 'Solo Seguridad', badge: 's13-badge-neutral', desc: 'Solo Usuarios, Roles y Bitácora' },
 };
 
 const ORIGEN_LABEL = {
@@ -74,18 +74,18 @@ $(() => {
         const shaCorto = r.sha256 ? String(r.sha256).slice(0, 12) : '—';
         const estadoHtml = r.integro
             ? `<span class="badge s13-badge-success" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="Integridad verificada · Huella ${escapeHtml(shaCorto)}"><i class="bi bi-check-circle me-1"></i>Verificado</span>`
-            : '<span class="badge bg-danger-subtle text-danger-emphasis" data-bs-toggle="tooltip" tabindex="0" title="El archivo no existe o fue modificado"><i class="bi bi-exclamation-triangle me-1"></i>Alterado</span>';
+            : '<span class="badge s13-badge-danger" data-bs-toggle="tooltip" tabindex="0" title="El archivo no existe o fue modificado"><i class="bi bi-exclamation-triangle"></i>Alterado</span>';
 
         const btnDescargar = r.archivo_existe
-            ? `<a href="${escapeHtml(urlDescargaBackup(r.id_respaldo))}" class="btn btn-sm s13-btn-secondary" title="Descargar copia (.zip)"><i class="bi bi-download"></i><span>Descargar</span></a>`
-            : `<button type="button" class="btn btn-sm s13-btn-secondary" disabled title="Archivo ausente en disco"><i class="bi bi-download"></i><span>Descargar</span></button>`;
+            ? `<a href="${escapeHtml(urlDescargaBackup(r.id_respaldo))}" class="btn btn-sm s13-btn-ghost" title="Descargar copia (.zip)"><i class="bi bi-download"></i><span>Descargar</span></a>`
+            : `<button type="button" class="btn btn-sm s13-btn-ghost" disabled title="Archivo ausente en disco"><i class="bi bi-download"></i><span>Descargar</span></button>`;
 
         const btnRestaurar = canEdit
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary js-bk-restaurar" data-id="${escapeHtml(r.id_respaldo)}" data-fecha="${escapeHtml(fh)}" ${!r.integro ? 'disabled title="No verificada"' : 'title="Restaurar esta copia"'}><i class="bi bi-arrow-counterclockwise text-primary"></i><span>Restaurar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost js-bk-restaurar" data-id="${escapeHtml(r.id_respaldo)}" data-fecha="${escapeHtml(fh)}" ${!r.integro ? 'disabled title="No verificada"' : 'title="Restaurar esta copia"'}><i class="bi bi-arrow-counterclockwise s13-topbar-icon"></i><span>Restaurar</span></button>`
             : '';
 
         const btnEliminar = canDelete
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-bk-eliminar" data-id="${escapeHtml(r.id_respaldo)}" data-fecha="${escapeHtml(fh)}" title="Eliminar respaldo del servidor"><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft js-bk-eliminar" data-id="${escapeHtml(r.id_respaldo)}" data-fecha="${escapeHtml(fh)}" title="Eliminar respaldo del servidor"><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `

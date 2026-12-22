@@ -15,7 +15,7 @@ $fotoEmpleadoUrl = $fotoEmpleadoUrl ?? '';
                     <?php if ($fotoUsuarioUrl !== ''): ?>
                         <img src="<?= e($fotoUsuarioUrl) ?>" alt="Vista previa">
                     <?php else: ?>
-                        <i class="bi bi-person-bounding-box fs-1 text-muted"></i>
+                        <i class="bi bi-person-bounding-box fs-1 s13-muted" aria-hidden="true"></i>
                     <?php endif; ?>
                 </div>
 

@@ -36,7 +36,7 @@
         </div>
     </div>
 
-    <div class="px-4 py-3 border-bottom d-flex flex-wrap flex-xl-nowrap align-items-end gap-2" style="border-color: var(--s13-border) !important;">
+    <div class="px-4 py-3 border-bottom d-flex flex-wrap flex-xl-nowrap align-items-end gap-2">
         <div style="flex: 1 1 190px; min-width: 170px;">
             <label for="filtroBitaModulo" class="form-label small fw-semibold mb-1">Área / Módulo</label>
             <div class="input-group input-group-sm">

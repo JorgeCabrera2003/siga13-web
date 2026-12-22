@@ -7,9 +7,9 @@ import { mostrarToast, setBotonCargando, escapeHtml } from '../Helpers/Mensajeri
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 const VENTANA_BADGE = {
-    MANANA: '<span class="badge bg-info-subtle text-info-emphasis">Mañana (09:05 a.m.)</span>',
-    TARDE: '<span class="badge bg-primary-subtle text-primary-emphasis">Tarde (05:05 p.m.)</span>',
-    MANUAL: '<span class="badge bg-secondary-subtle text-secondary-emphasis">Manual</span>',
+    MANANA: '<span class="badge s13-badge-info">Mañana (09:05 a.m.)</span>',
+    TARDE: '<span class="badge s13-badge-info">Tarde (05:05 p.m.)</span>',
+    MANUAL: '<span class="badge s13-badge-neutral">Manual</span>',
 };
 
 function fmtBs(val) {
@@ -91,7 +91,7 @@ $(() => {
 
     function renderFila(r) {
         const brecha = r.brecha_pct !== null && r.brecha_pct !== undefined
-            ? `<span class="badge bg-warning-subtle text-warning-emphasis s13-tabular">${Number(r.brecha_pct) >= 0 ? '+' : ''}${Number(r.brecha_pct).toFixed(2).replace('.', ',')}%</span>`
+            ? `<span class="badge s13-badge-warning s13-tabular">${Number(r.brecha_pct) >= 0 ? '+' : ''}${Number(r.brecha_pct).toFixed(2).replace('.', ',')}%</span>`
             : '<span class="s13-muted">—</span>';
 
         return `<tr>

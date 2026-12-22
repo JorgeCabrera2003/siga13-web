@@ -31,7 +31,7 @@ $guiaGeneral = $helpConfig['general'] ?? [];
                 </span>
                 <div>
                     <div class="fw-bold small mb-1">¿Para qué sirve esta pantalla?</div>
-                    <p class="small text-muted mb-0"><?= e($moduloAyuda['resumen']) ?></p>
+                    <p class="small s13-muted mb-0"><?= e($moduloAyuda['resumen']) ?></p>
                 </div>
             </div>
         </section>
@@ -39,14 +39,14 @@ $guiaGeneral = $helpConfig['general'] ?? [];
         <!-- Guías específicas de este módulo -->
         <section aria-label="Guías del módulo">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <span class="small fw-bold text-uppercase text-muted" style="letter-spacing: 0.04em;">
+                <span class="small fw-bold text-uppercase s13-muted" style="letter-spacing: 0.04em;">
                     Qué puedes aprender aquí
                 </span>
                 <span class="s13-soft-pill"><?= count($moduloAyuda['secciones']) ?> guías</span>
             </div>
 
             <?php if (empty($moduloAyuda['secciones'])): ?>
-                <div class="s13-help-card small text-muted">
+                <div class="s13-help-card small s13-muted">
                     Este módulo aún no tiene recorridos específicos registrados. Usa la guía general de navegación abajo.
                 </div>
             <?php else: ?>
@@ -62,13 +62,13 @@ $guiaGeneral = $helpConfig['general'] ?? [];
         <?php if (!empty($guiaGeneral)): ?>
         <section class="pt-3 border-top mt-auto" aria-label="Ayuda general del sistema">
             <button type="button"
-                    class="btn btn-sm s13-topbar-btn w-100 justify-content-between"
+                    class="s13-topbar-btn w-100 justify-content-between"
                     data-bs-toggle="collapse"
                     data-bs-target="#s13HelpGeneralCollapse"
                     aria-expanded="false"
                     aria-controls="s13HelpGeneralCollapse">
-                <span><i class="bi bi-compass me-2 text-primary"></i>Navegación general del sistema</span>
-                <i class="bi bi-chevron-down"></i>
+                <span class="d-inline-flex align-items-center gap-2"><i class="bi bi-compass s13-topbar-icon" aria-hidden="true"></i>Navegación general del sistema</span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
             </button>
             <div class="collapse mt-3" id="s13HelpGeneralCollapse">
                 <div class="d-flex flex-column gap-3">

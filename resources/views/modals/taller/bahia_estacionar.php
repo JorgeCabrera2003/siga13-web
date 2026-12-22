@@ -5,15 +5,15 @@
         <div class="modal-content">
             <?php renderBlock('partials/modal_header', ['idTitulo' => 'modalEstacionarTitulo', 'titulo' => 'Estacionar Vehículo']); ?>
             <div class="modal-body">
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom" style="border-color: var(--s13-border) !important;">
-                    <div>
-                        <span class="badge bg-success-subtle text-success-emphasis me-1" id="estBadgePuesto">B-01</span>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge s13-badge-success s13-tabular" id="estBadgePuesto">B-01</span>
                         <span class="fw-semibold small" id="estNombrePuesto">Bahía libre</span>
-                        <span class="small s13-muted ms-2">(<span class="s13-req">*</span> obligatorios)</span>
+                        <span class="small s13-muted">(<span class="s13-req">*</span> obligatorios)</span>
                     </div>
                     <?php if ($canEdit): ?>
                     <button type="button" id="btnMarcarMantenimiento" class="btn btn-sm s13-btn-secondary">
-                        <i class="bi bi-cone-striped text-warning"></i><span>Mantenimiento</span>
+                        <i class="bi bi-cone-striped" style="color: var(--s13-status-warning-text);" aria-hidden="true"></i><span>Mantenimiento</span>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -21,13 +21,13 @@
                 <!-- Pestañas: Vehículo ya registrado vs Ingreso rápido nuevo -->
                 <ul class="nav nav-pills gap-2 mb-3" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active fw-semibold" id="tabBtnVehExistente" data-bs-toggle="pill" data-bs-target="#paneVehExistente" type="button" role="tab">
-                            <i class="bi bi-car-front me-1"></i>Vehículo Registrado
+                        <button class="nav-link active fw-semibold d-inline-flex align-items-center gap-2" id="tabBtnVehExistente" data-bs-toggle="pill" data-bs-target="#paneVehExistente" type="button" role="tab">
+                            <i class="bi bi-car-front" aria-hidden="true"></i><span>Vehículo Registrado</span>
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-semibold" id="tabBtnVehNuevo" data-bs-toggle="pill" data-bs-target="#paneVehNuevo" type="button" role="tab">
-                            <i class="bi bi-plus-circle me-1"></i>Cliente y Vehículo Nuevo
+                        <button class="nav-link fw-semibold d-inline-flex align-items-center gap-2" id="tabBtnVehNuevo" data-bs-toggle="pill" data-bs-target="#paneVehNuevo" type="button" role="tab">
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i><span>Cliente y Vehículo Nuevo</span>
                         </button>
                     </li>
                 </ul>
@@ -116,9 +116,9 @@
                                         <select id="rap_id_marca" class="form-select">
                                             <option value="">Selecciona una marca...</option>
                                         </select>
-                                        <button type="button" id="btnAtajoNuevaMarca" class="btn s13-btn-secondary px-2 flex-shrink-0"
+                                        <button type="button" id="btnAtajoNuevaMarca" class="btn s13-btn-secondary px-3 flex-shrink-0"
                                                 title="Crear nueva marca sin salir" aria-label="Crear nueva marca">
-                                            <i class="bi bi-plus-lg"></i>
+                                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                         </button>
                                         <div class="invalid-feedback">Selecciona la marca del vehículo.</div>
                                     </div>
@@ -130,9 +130,9 @@
                                         <select id="rap_id_modelo" class="form-select" disabled>
                                             <option value="">Elige primero la marca...</option>
                                         </select>
-                                        <button type="button" id="btnAtajoNuevoModelo" class="btn s13-btn-secondary px-2 flex-shrink-0"
+                                        <button type="button" id="btnAtajoNuevoModelo" class="btn s13-btn-secondary px-3 flex-shrink-0"
                                                 title="Crear nuevo modelo sin salir" aria-label="Crear nuevo modelo">
-                                            <i class="bi bi-plus-lg"></i>
+                                            <i class="bi bi-plus-lg" aria-hidden="true"></i>
                                         </button>
                                         <div class="invalid-feedback">Selecciona el modelo del vehículo.</div>
                                     </div>

@@ -12,7 +12,7 @@ export async function refrescarNotificacionesTopbar() {
 
     const res = await listarNotificaciones();
     if (!res.ok || !res.data) {
-        $list.html('<div class="p-3 text-center small text-muted">No se pudieron cargar las notificaciones.</div>');
+        $list.html('<div class="p-3 text-center small s13-muted">No se pudieron cargar las notificaciones.</div>');
         return;
     }
 
@@ -26,7 +26,7 @@ export async function refrescarNotificacionesTopbar() {
     }
 
     if (!items.length) {
-        $list.html('<div class="p-3 text-center small text-muted">No tienes notificaciones nuevas.</div>');
+        $list.html('<div class="p-3 text-center small s13-muted">No tienes notificaciones nuevas.</div>');
         return;
     }
 
@@ -37,9 +37,9 @@ export async function refrescarNotificacionesTopbar() {
                     data-id="${escapeHtml(n.id_notificacion)}" data-leida="${leida ? '1' : '0'}">
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <span class="fw-semibold small text-truncate">${escapeHtml(n.titulo)}</span>
-                    ${!leida ? '<span class="badge bg-primary rounded-pill" style="font-size:0.65rem;">Nueva</span>' : ''}
+                    ${!leida ? '<span class="badge s13-badge-info rounded-pill" style="font-size:0.65rem;">Nueva</span>' : ''}
                 </div>
-                <div class="small text-muted text-truncate">${escapeHtml(n.mensaje)}</div>
+                <div class="small s13-muted text-truncate">${escapeHtml(n.mensaje)}</div>
             </button>
         `;
     }).join(''));

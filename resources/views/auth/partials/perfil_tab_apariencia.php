@@ -1,9 +1,12 @@
 <!-- Pestaña 5 de Perfil: Apariencia del Sistema -->
 <section class="tab-pane fade" id="tabPerfilApariencia" role="tabpanel" aria-labelledby="tabBtnApariencia">
-    <div class="card border-0 shadow-sm">
+    <div class="card">
         <div class="card-header">
-            <h3 class="h6 fw-bold mb-0"><i class="bi bi-palette me-2 text-warning"></i>Tema Visual del Sistema</h3>
-            <small class="text-muted">Elige cómo prefieres trabajar en el taller o deja que el sistema se adapte a tu dispositivo.</small>
+            <h3 class="h6 fw-bold mb-1 d-flex align-items-center gap-2">
+                <i class="bi bi-palette" style="color: var(--s13-orange);" aria-hidden="true"></i>
+                <span>Tema Visual del Sistema</span>
+            </h3>
+            <small class="s13-muted">Elige cómo prefieres trabajar en el taller o deja que el sistema se adapte a tu dispositivo.</small>
         </div>
         <div class="card-body">
             <div class="row g-3">
@@ -11,33 +14,36 @@
                     <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="light">
                         <div class="d-flex justify-content-between align-items-center w-100">
                             <div class="d-flex align-items-center gap-2 fw-bold">
-                                <i class="bi bi-sun text-warning"></i><span>Modo Claro</span>
+                                <i class="bi bi-sun" style="color: var(--s13-status-warning-text);" aria-hidden="true"></i>
+                                <span>Modo Claro</span>
                             </div>
                             <span class="s13-theme-status"></span>
                         </div>
-                        <div class="small text-muted">Ideal para talleres con mucha iluminación natural durante el día.</div>
+                        <div class="small s13-muted">Ideal para talleres con mucha iluminación natural durante el día.</div>
                     </button>
                 </div>
                 <div class="col-12 col-md-4">
                     <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="dark">
                         <div class="d-flex justify-content-between align-items-center w-100">
                             <div class="d-flex align-items-center gap-2 fw-bold">
-                                <i class="bi bi-moon-stars text-primary"></i><span>Modo Oscuro</span>
+                                <i class="bi bi-moon-stars s13-topbar-icon" aria-hidden="true"></i>
+                                <span>Modo Oscuro</span>
                             </div>
                             <span class="s13-theme-status"></span>
                         </div>
-                        <div class="small text-muted">Descansa la vista con tonos oscuros neutros en jornadas largas.</div>
+                        <div class="small s13-muted">Descansa la vista con tonos oscuros neutros en jornadas largas.</div>
                     </button>
                 </div>
                 <div class="col-12 col-md-4">
                     <button type="button" class="s13-theme-card s13-theme-btn" data-theme-value="auto">
                         <div class="d-flex justify-content-between align-items-center w-100">
                             <div class="d-flex align-items-center gap-2 fw-bold">
-                                <i class="bi bi-laptop text-success"></i><span>Automático (Sistema)</span>
+                                <i class="bi bi-laptop" style="color: var(--s13-status-success-text);" aria-hidden="true"></i>
+                                <span>Automático (Sistema)</span>
                             </div>
                             <span class="s13-theme-status"></span>
                         </div>
-                        <div class="small text-muted">Cambia solo según la configuración de tu Windows o teléfono.</div>
+                        <div class="small s13-muted">Cambia solo según la configuración de tu Windows o teléfono.</div>
                     </button>
                 </div>
             </div>

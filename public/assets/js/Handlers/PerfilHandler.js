@@ -76,17 +76,17 @@ $(() => {
             const iniTopbar = String($('#s13TopbarAvatar').data('iniciales') || 'US');
             $('#perfilAvatarContainer').text(iniPerfil);
             $('#s13TopbarAvatar').text(iniTopbar);
-            $('#usuarioFotoResumenContainer').html(`<span class="fw-bold small text-muted">${escapeHtml(iniPerfil)}</span>`);
+            $('#usuarioFotoResumenContainer').html(`<span class="fw-bold small s13-muted">${escapeHtml(iniPerfil)}</span>`);
             $('#usuarioFotoEstadoTxt').text('Usando iniciales');
         }
         if (objetivo === 'empleado' || objetivo === 'ambos') {
             const $emp = $('#empleadoFotoContainer');
             if ($emp.length) {
-                $emp.html('<i class="bi bi-person-bounding-box fs-3 text-muted"></i>');
+                $emp.html('<i class="bi bi-person-bounding-box fs-3 s13-muted"></i>');
                 $emp.siblings().find('.fw-semibold').text('Sin foto registrada aún');
             }
         }
-        $previewBox.html('<i class="bi bi-person-bounding-box fs-1 text-muted"></i>');
+        $previewBox.html('<i class="bi bi-person-bounding-box fs-1 s13-muted"></i>');
     }
 
     $(document).on('click', '.s13-open-foto-modal', function () {
@@ -100,7 +100,7 @@ $(() => {
         if (currentImg) {
             $previewBox.html(`<img src="${escapeHtml(currentImg)}" alt="Vista previa">`);
         } else {
-            $previewBox.html('<i class="bi bi-person-bounding-box fs-1 text-muted"></i>');
+            $previewBox.html('<i class="bi bi-person-bounding-box fs-1 s13-muted"></i>');
         }
         modalFoto.show();
     });

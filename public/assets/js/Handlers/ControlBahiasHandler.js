@@ -41,11 +41,11 @@ const COLOR_MAP = {
 };
 
 const ESTADO_ORDEN_META = {
-    Recepcionada: { label: 'En Espera', cls: 'bg-warning-subtle text-warning-emphasis' },
-    En_Diagnostico: { label: 'Diagnóstico', cls: 'bg-info-subtle text-info-emphasis' },
-    Presupuestada: { label: 'Presupuesto', cls: 'bg-primary-subtle text-primary-emphasis' },
-    En_Reparacion: { label: 'En Reparación', cls: 'bg-primary-subtle text-primary-emphasis' },
-    Listo_Entrega: { label: 'Listo Entrega', cls: 'bg-success-subtle text-success-emphasis' },
+    Recepcionada: { label: 'En Espera', cls: 's13-badge-warning' },
+    En_Diagnostico: { label: 'Diagnóstico', cls: 's13-badge-info' },
+    Presupuestada: { label: 'Presupuesto', cls: 's13-badge-info' },
+    En_Reparacion: { label: 'En Reparación', cls: 's13-badge-info' },
+    Listo_Entrega: { label: 'Listo Entrega', cls: 's13-badge-success' },
 };
 
 function resolverColorHex(nombreColor) {
@@ -197,7 +197,7 @@ $(() => {
 
         if (esTargetTraslado) stateClass += ' is-transfer-target';
 
-        const estMeta = ESTADO_ORDEN_META[p.estado_orden] || { label: p.estado_orden, cls: 'bg-secondary-subtle text-secondary-emphasis' };
+        const estMeta = ESTADO_ORDEN_META[p.estado_orden] || { label: p.estado_orden, cls: 's13-badge-neutral' };
         const diasMeta = ocupado ? metaDiasEstadia(calcularDiasTaller(p)) : null;
         const headRightHtml = ocupado
             ? `<span class="s13-days-pill ${diasMeta.cls}" title="Ingresó el ${escapeHtml(fmtFechaCorta(p.fecha_ingreso))} (${escapeHtml(diasMeta.texto)} en taller)"><i class="bi bi-hourglass-split" aria-hidden="true"></i>${escapeHtml(diasMeta.texto)}</span>`
@@ -206,7 +206,7 @@ $(() => {
         let bodyHtml = '';
         if (esMant) {
             bodyHtml = `
-                <div class="s13-bay-empty-icon text-warning"><i class="bi bi-cone-striped"></i></div>
+                <div class="s13-bay-empty-icon" style="color: var(--s13-status-warning-text);"><i class="bi bi-cone-striped"></i></div>
                 <div class="small fw-semibold">En Mantenimiento</div>
                 ${canEdit ? '<div class="small s13-muted">Toca para habilitar</div>' : ''}`;
         } else if (ocupado) {
@@ -220,12 +220,12 @@ $(() => {
                     <div class="small s13-muted text-truncate">${escapeHtml(p.cliente_nombre || '')}</div>
                     <div class="mt-1 d-flex justify-content-center align-items-center gap-1 flex-wrap">
                         <span class="badge ${estMeta.cls}">${escapeHtml(estMeta.label)}</span>
-                        ${p.mecanico_nombre ? `<span class="badge bg-secondary-subtle text-secondary-emphasis text-truncate" style="max-width: 110px;">${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
+                        ${p.mecanico_nombre ? `<span class="badge s13-badge-neutral text-truncate" style="max-width: 110px;">${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
                     </div>
                 </div>`;
         } else {
             bodyHtml = `
-                <div class="s13-bay-empty-icon ${esTargetTraslado ? 'text-primary' : ''}"><i class="bi ${esTargetTraslado ? 'bi-arrow-down-circle-fill' : 'bi-plus-circle'}"></i></div>
+                <div class="s13-bay-empty-icon ${esTargetTraslado ? 's13-topbar-icon' : ''}"><i class="bi ${esTargetTraslado ? 'bi-arrow-down-circle-fill' : 'bi-plus-circle'}"></i></div>
                 <div class="small fw-semibold">${esTargetTraslado ? 'Mover aquí' : 'Disponible'}</div>
                 <div class="small s13-muted text-truncate w-100 text-center">${escapeHtml(p.especialidad_sugerida || (esEspera ? 'Espera rápida' : 'Multiuso'))}</div>`;
         }
@@ -319,9 +319,9 @@ $(() => {
 
         const visibles = mostrarTodosMovs ? movs : movs.slice(0, 6);
         const iconMap = {
-            INGRESO: { ico: 'bi-box-arrow-in-right', badge: 'bg-success-subtle text-success-emphasis', lbl: 'Ingreso' },
-            TRASLADO: { ico: 'bi-arrows-move', badge: 'bg-primary-subtle text-primary-emphasis', lbl: 'Traslado' },
-            SALIDA: { ico: 'bi-box-arrow-right', badge: 'bg-warning-subtle text-warning-emphasis', lbl: 'Salida' },
+            INGRESO: { ico: 'bi-box-arrow-in-right', badge: 's13-badge-success', lbl: 'Ingreso' },
+            TRASLADO: { ico: 'bi-arrows-move', badge: 's13-badge-info', lbl: 'Traslado' },
+            SALIDA: { ico: 'bi-box-arrow-right', badge: 's13-badge-warning', lbl: 'Salida' },
         };
 
         $('#movimientosTimeline').html(visibles.map((m) => {

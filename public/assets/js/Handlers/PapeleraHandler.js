@@ -15,22 +15,22 @@ $(() => {
         const key = `${r.entidad}::${r.id_registro}`;
         return `
             <tr data-row-id="${escapeHtml(key)}">
-                <td><span class="badge bg-primary-subtle text-primary-emphasis">${escapeHtml(r.modulo_nombre)}</span></td>
+                <td><span class="badge s13-badge-info">${escapeHtml(r.modulo_nombre)}</span></td>
                 <td class="fw-semibold">${escapeHtml(r.nombre_elemento)}</td>
-                <td class="small text-muted">${escapeHtml(r.detalle_elemento || '—')}</td>
+                <td class="small s13-muted">${escapeHtml(r.detalle_elemento || '—')}</td>
                 <td class="small">${escapeHtml(r.eliminado_por || 'sistema')}</td>
-                <td class="small text-muted">${escapeHtml(r.eliminado_en || '')}</td>
+                <td class="small s13-muted">${escapeHtml(r.eliminado_en || '')}</td>
                 <td class="text-end text-nowrap">
                     <div class="d-inline-flex flex-nowrap justify-content-end gap-1">
-                        <button type="button" class="btn btn-sm s13-btn-secondary btn-restaurar"
+                        <button type="button" class="btn btn-sm s13-btn-ghost btn-restaurar"
                                 data-key="${escapeHtml(key)}"
                                 data-entidad="${escapeHtml(r.entidad)}"
                                 data-id="${escapeHtml(r.id_registro)}"
                                 data-nombre="${escapeHtml(r.nombre_elemento)}"
                                 title="Restaurar elemento">
-                            <i class="bi bi-arrow-counterclockwise text-success"></i><span>Restaurar</span>
+                            <i class="bi bi-arrow-counterclockwise" style="color: var(--s13-status-success-text);"></i><span>Restaurar</span>
                         </button>
-                        <button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft btn-borrar-def"
+                        <button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft btn-borrar-def"
                                 data-key="${escapeHtml(key)}"
                                 data-entidad="${escapeHtml(r.entidad)}"
                                 data-id="${escapeHtml(r.id_registro)}"

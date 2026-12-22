@@ -1,5 +1,5 @@
 <!-- Portada Social de Perfil + Navegación por Pestañas -->
-<section class="card border-0 shadow-sm mb-4 s13-fade-in" aria-label="Portada de perfil">
+<section class="card mb-4 s13-fade-in" aria-label="Portada de perfil">
     <div class="s13-profile-cover"></div>
     <div class="card-body pt-0">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
@@ -21,15 +21,15 @@
                     <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
                         <h2 class="h4 fw-bold mb-0" id="perfilHeroNombre"><?= e($perfil['nombre_completo'] ?? '') ?></h2>
                         <span class="badge <?= $esActivo ? 's13-badge-success' : 's13-badge-warning' ?>">
-                            <i class="bi bi-circle-fill me-1" style="font-size: 0.48rem; vertical-align: middle;"></i>
-                            <?= $esActivo ? 'Cuenta Activa' : 'Inactiva' ?>
+                            <i class="bi bi-circle-fill" style="font-size: 0.48rem;" aria-hidden="true"></i>
+                            <span><?= $esActivo ? 'Cuenta Activa' : 'Inactiva' ?></span>
                         </span>
                     </div>
-                    <div class="d-flex flex-wrap align-items-center gap-3 small text-muted">
-                        <span><i class="bi bi-at"></i><?= e($perfil['username'] ?? '') ?></span>
-                        <span><i class="bi bi-briefcase me-1 text-primary"></i><?= e($empleado['rol_oficial'] ?? ($perfil['nombre_rol'] ?? '')) ?></span>
-                        <span><i class="bi bi-person-vcard me-1"></i>Cédula: <?= e($perfil['cedula'] ?? '—') ?></span>
-                        <span><i class="bi bi-clock me-1"></i>Último acceso: <?= e(formatearFecha($perfil['ultimo_acceso'] ?? null, 'd/m/Y g:i a')) ?></span>
+                    <div class="d-flex flex-wrap align-items-center gap-3 small s13-muted">
+                        <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-at" aria-hidden="true"></i><?= e($perfil['username'] ?? '') ?></span>
+                        <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-briefcase s13-topbar-icon" aria-hidden="true"></i><?= e($empleado['rol_oficial'] ?? ($perfil['nombre_rol'] ?? '')) ?></span>
+                        <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-person-vcard" aria-hidden="true"></i>Cédula: <?= e($perfil['cedula'] ?? '—') ?></span>
+                        <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-clock" aria-hidden="true"></i>Último acceso: <?= e(formatearFecha($perfil['ultimo_acceso'] ?? null, 'd/m/Y g:i a')) ?></span>
                     </div>
                 </div>
             </div>

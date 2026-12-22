@@ -32,7 +32,7 @@ renderBlock('layouts/app_top', ['activePage' => $activePage, 'pageTitle' => $pag
 
     <div class="p-4">
         <div id="galeriaLoading" class="text-center py-5 d-none">
-            <div class="spinner-border text-primary" role="status" aria-hidden="true"></div>
+            <div class="spinner-border s13-topbar-icon" role="status" aria-hidden="true"></div>
             <p class="s13-muted small mt-2 mb-0">Cargando imágenes...</p>
         </div>
 

@@ -18,7 +18,7 @@ $tonoClass = in_array($tono ?? 'royal', ['royal', 'orange', 'success', 'danger',
                     <span class="badge s13-badge-success" style="font-size: 0.68rem;">Sin guardar datos</span>
                 <?php endif; ?>
             </div>
-            <p class="small text-muted mb-3"><?= e($descripcion ?? '') ?></p>
+            <p class="small s13-muted mb-3"><?= e($descripcion ?? '') ?></p>
             <button type="button"
                     class="btn btn-sm s13-help-action-btn s13-tour-trigger"
                     data-tour-page="<?= e($tour_page ?? 'Dashboard') ?>"

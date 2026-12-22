@@ -9,9 +9,9 @@ import { mostrarToast, confirmarAccion, escapeHtml } from '../Helpers/Mensajeria
 import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
 
 const BADGE_ESTADO = {
-    Disponible: '<span class="badge bg-success-subtle text-success-emphasis">Disponible</span>',
-    Mantenimiento: '<span class="badge bg-warning-subtle text-warning-emphasis">En Mantenimiento</span>',
-    Inactivo: '<span class="badge bg-secondary-subtle text-secondary-emphasis">Inactivo</span>',
+    Disponible: '<span class="badge s13-badge-success">Disponible</span>',
+    Mantenimiento: '<span class="badge s13-badge-warning">En Mantenimiento</span>',
+    Inactivo: '<span class="badge s13-badge-neutral">Inactivo</span>',
 };
 
 $(() => {
@@ -34,19 +34,19 @@ $(() => {
     function renderFila(r) {
         const coordTitle = `Coordenadas: (${Number(r.pos_x)}, ${Number(r.pos_y)})`;
         const zonaTxt = r.zona === 'Espera_Frente'
-            ? `<span class="badge bg-warning-subtle text-warning-emphasis" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="${escapeHtml(coordTitle)}">Espera al Frente</span>`
-            : `<span class="badge bg-primary-subtle text-primary-emphasis" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="${escapeHtml(coordTitle)}">Galpón</span>`;
+            ? `<span class="badge s13-badge-warning" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="${escapeHtml(coordTitle)}">Espera al Frente</span>`
+            : `<span class="badge s13-badge-info" data-bs-toggle="tooltip" tabindex="0" style="cursor:help;" title="${escapeHtml(coordTitle)}">Galpón</span>`;
         const ocupado = Number(r.vehiculos_activos || 0) > 0;
 
         const btnEdit = canEdit
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary js-pues-edit" data-id="${escapeHtml(r.id_puesto)}" title="Editar puesto"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost js-pues-edit" data-id="${escapeHtml(r.id_puesto)}" title="Editar puesto"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-pues-del" data-id="${escapeHtml(r.id_puesto)}" data-cod="${escapeHtml(r.codigo_puesto)}" ${ocupado ? 'disabled title="Tiene un vehículo estacionado"' : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft js-pues-del" data-id="${escapeHtml(r.id_puesto)}" data-cod="${escapeHtml(r.codigo_puesto)}" ${ocupado ? 'disabled title="Tiene un vehículo estacionado"' : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `<tr>
-            <td><span class="fw-bold">${escapeHtml(r.codigo_puesto)}</span>${ocupado ? ' <span class="badge bg-info-subtle text-info-emphasis ms-1">Ocupado</span>' : ''}</td>
+            <td><span class="fw-bold">${escapeHtml(r.codigo_puesto)}</span>${ocupado ? ' <span class="badge s13-badge-info ms-1">Ocupado</span>' : ''}</td>
             <td><span class="fw-semibold">${escapeHtml(r.nombre_puesto)}</span></td>
             <td>${zonaTxt}</td>
             <td><span class="small s13-muted">${escapeHtml(r.especialidad_sugerida || 'General')}</span></td>

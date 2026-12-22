@@ -37,12 +37,14 @@
 </section>
 
 <!-- Aviso fijo cuando el modo "Elegir bahía destino para trasladar" está activo -->
-<div id="bannerModoTraslado" class="alert alert-primary d-none d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 shadow-sm" role="status">
-    <div class="d-flex align-items-center gap-2">
-        <i class="bi bi-arrows-move fs-5"></i>
+<div id="bannerModoTraslado" class="s13-panel p-3 d-none d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4"
+     style="background: var(--s13-status-info-bg); border-color: var(--s13-status-info-border) !important;" role="status">
+    <div class="d-flex align-items-center gap-2 fw-semibold small" style="color: var(--s13-status-info-text);">
+        <i class="bi bi-arrows-move fs-5" aria-hidden="true"></i>
         <span id="txtModoTraslado">Toca cualquier puesto disponible (borde verde) para mover el vehículo hacia allí.</span>
     </div>
-    <button type="button" id="btnCancelarTraslado" class="btn btn-sm btn-light fw-semibold">
-        <i class="bi bi-x-lg me-1"></i>Cancelar traslado
+    <button type="button" id="btnCancelarTraslado" class="btn btn-sm s13-btn-secondary">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+        <span>Cancelar traslado</span>
     </button>
 </div>

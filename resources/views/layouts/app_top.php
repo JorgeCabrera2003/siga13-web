@@ -27,8 +27,7 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                 <small class="text-white-50">Auto 2013 C.A.</small>
             </div>
             <button type="button" id="btnColapsarSidebar"
-                    class="btn btn-sm btn-outline-light flex-shrink-0 d-inline-flex align-items-center justify-content-center p-0 s13-sidebar-head-btn"
-                    style="width: 36px; height: 36px;"
+                    class="s13-sidebar-head-btn flex-shrink-0"
                     title="Ocultar menú lateral" aria-label="Ocultar menú lateral"
                     aria-controls="s13Sidebar" aria-expanded="true">
                 <i class="bi bi-layout-sidebar-inset" aria-hidden="true"></i>
@@ -41,10 +40,9 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                 <input type="search" id="s13MenuFilter" class="form-control s13-sidebar-search"
                        placeholder="Filtrar módulos..." aria-label="Filtrar módulos del menú" autocomplete="off">
             </div>
-            <button type="button" id="btnPlegarMenu" class="btn btn-sm btn-outline-light flex-shrink-0 d-inline-flex align-items-center justify-content-center p-0"
-                    style="width: 36px; height: 36px;"
+            <button type="button" id="btnPlegarMenu" class="s13-sidebar-head-btn flex-shrink-0"
                     title="Plegar todas las categorías" aria-label="Plegar todas las categorías">
-                <i class="bi bi-arrows-collapse"></i>
+                <i class="bi bi-arrows-collapse" aria-hidden="true"></i>
             </button>
         </div>
 
@@ -58,8 +56,8 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
             ?>
             <div class="s13-menu-group mb-1">
                 <button class="s13-group-btn" type="button" data-bs-toggle="collapse" data-bs-target="#<?= e($grp['id']) ?>" aria-expanded="<?= $expanded ? 'true' : 'false' ?>">
-                    <span><i class="bi <?= e($grp['icono']) ?> me-2"></i><?= e($grp['titulo']) ?></span>
-                    <i class="bi bi-chevron-down"></i>
+                    <span><i class="bi <?= e($grp['icono']) ?>" aria-hidden="true"></i><?= e($grp['titulo']) ?></span>
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
                 </button>
                 <div class="collapse <?= $expanded ? 'show' : '' ?>" id="<?= e($grp['id']) ?>">
                     <div class="d-flex flex-column gap-1 ps-1">
@@ -74,14 +72,14 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                         <a href="<?= pageUrl($item['ruta']) ?>"
                            class="s13-nav-link <?= $isCurrent ? 'active' : '' ?>"
                            data-menu-name="<?= e(mb_strtolower($item['nombre'])) ?>">
-                            <span class="text-truncate"><i class="bi <?= e($item['icono']) ?> me-2"></i><?= e($item['nombre']) ?></span>
+                            <span class="text-truncate"><i class="bi <?= e($item['icono']) ?>" aria-hidden="true"></i><?= e($item['nombre']) ?></span>
                         </a>
                         <?php else: ?>
                         <span class="s13-nav-link disabled-soon"
                               data-menu-name="<?= e(mb_strtolower($item['nombre'])) ?>"
                               title="Planificado para próximos sprints"
                               aria-disabled="true">
-                            <span class="text-truncate"><i class="bi <?= e($item['icono']) ?> me-2"></i><?= e($item['nombre']) ?></span>
+                            <span class="text-truncate"><i class="bi <?= e($item['icono']) ?>" aria-hidden="true"></i><?= e($item['nombre']) ?></span>
                             <span class="badge bg-white bg-opacity-10 text-white-50 flex-shrink-0" style="font-size:0.65rem;">Pronto</span>
                         </span>
                         <?php endif; ?>
@@ -105,7 +103,7 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
         <header class="s13-topbar d-flex flex-wrap justify-content-between align-items-center gap-2">
             <div class="d-flex align-items-center gap-2">
                 <button type="button" id="btnToggleSidebar"
-                        class="btn btn-sm s13-topbar-btn s13-sidebar-toggle-btn flex-shrink-0"
+                        class="s13-topbar-btn s13-sidebar-toggle-btn flex-shrink-0"
                         title="Desplegar menú lateral"
                         aria-label="Desplegar menú lateral"
                         aria-controls="s13Sidebar"
@@ -117,39 +115,40 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
 
             <div class="d-flex align-items-center gap-2" id="s13TopbarActions">
                 <!-- Botón global de Ayuda y Tutoriales -->
-                <button type="button" id="btnAbrirAyuda" class="btn btn-sm s13-topbar-btn"
+                <button type="button" id="btnAbrirAyuda" class="s13-topbar-btn"
                         data-bs-toggle="offcanvas" data-bs-target="#s13HelpDrawer" aria-controls="s13HelpDrawer">
-                    <i class="bi bi-question-circle text-primary"></i>
+                    <i class="bi bi-question-circle s13-topbar-icon" aria-hidden="true"></i>
                     <span>Ayuda</span>
                 </button>
 
                 <!-- Desplegable de Notificaciones -->
                 <div class="dropdown" id="s13NotifWrap">
-                    <button type="button" id="s13NotifDropdownBtn" class="btn btn-sm s13-topbar-btn position-relative"
+                    <button type="button" id="s13NotifDropdownBtn" class="s13-topbar-btn position-relative"
                             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notificaciones">
-                        <i class="bi bi-bell"></i>
+                        <i class="bi bi-bell" aria-hidden="true"></i>
                         <span class="d-none d-md-inline">Avisos</span>
-                        <span id="s13NotifBadge" class="badge rounded-pill text-bg-danger d-none">0</span>
+                        <span id="s13NotifBadge" class="badge rounded-pill s13-badge-danger s13-tabular d-none">0</span>
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end shadow-sm s13-notif-dropdown p-0 overflow-hidden" aria-labelledby="s13NotifDropdownBtn">
+                    <div class="dropdown-menu dropdown-menu-end s13-notif-dropdown p-0 overflow-hidden" aria-labelledby="s13NotifDropdownBtn">
                         <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
-                            <span class="fw-bold small"><i class="bi bi-bell me-1 text-primary"></i>Notificaciones</span>
-                            <button type="button" id="btnMarcarTodasLeidas" class="btn btn-link btn-sm p-0 text-decoration-none small">Marcar leídas</button>
+                            <span class="fw-bold small d-inline-flex align-items-center gap-1"><i class="bi bi-bell s13-topbar-icon" aria-hidden="true"></i>Notificaciones</span>
+                            <button type="button" id="btnMarcarTodasLeidas" class="btn btn-sm s13-btn-ghost">Marcar leídas</button>
                         </div>
                         <div id="s13NotifList" class="list-group list-group-flush" style="max-height: 280px; overflow-y: auto;">
-                            <div class="p-3 text-center small text-muted">Cargando notificaciones...</div>
+                            <div class="p-3 text-center small s13-muted">Cargando notificaciones...</div>
                         </div>
                         <div class="p-2 border-top text-center">
-                            <a href="<?= pageUrl('Notificacion') ?>" class="btn btn-sm btn-link text-decoration-none fw-semibold">
-                                <i class="bi bi-list-ul me-1"></i>Ver todas las notificaciones
+                            <a href="<?= pageUrl('Notificacion') ?>" class="btn btn-sm s13-btn-ghost w-100">
+                                <span>Ver todas las notificaciones</span>
+                                <i class="bi bi-arrow-right" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
                 </div>
 
-                <!-- Desplegable del Usuario (Admin) -->
+                <!-- Desplegable del Usuario -->
                 <div class="dropdown" id="s13UserMenuWrap">
-                    <button type="button" id="s13UserDropdownBtn" class="btn btn-sm s13-topbar-btn dropdown-toggle"
+                    <button type="button" id="s13UserDropdownBtn" class="s13-topbar-btn dropdown-toggle"
                             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                         <span class="s13-avatar-badge" id="s13TopbarAvatar" data-iniciales="<?= e($iniciales) ?>">
                             <?php if ($fotoTopbarUrl !== ''): ?>
@@ -160,33 +159,33 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                         </span>
                         <span class="text-truncate" style="max-width: 110px;"><?= e($username) ?></span>
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end shadow-sm s13-user-dropdown p-3" aria-labelledby="s13UserDropdownBtn">
+                    <div class="dropdown-menu dropdown-menu-end s13-user-dropdown p-3" aria-labelledby="s13UserDropdownBtn">
                         <div class="pb-3 mb-3 border-bottom">
                             <div class="fw-bold small text-truncate"><?= e($nombreUsuario) ?></div>
-                            <div class="text-muted" style="font-size: 0.78rem;">@<?= e($username) ?> · <?= e($nombreRol) ?></div>
+                            <div class="s13-muted" style="font-size: 0.78rem;">@<?= e($username) ?> · <?= e($nombreRol) ?></div>
                         </div>
 
                         <div class="mb-3">
-                            <div class="small fw-semibold text-muted mb-2"><i class="bi bi-palette me-1"></i>Tema del sistema</div>
+                            <div class="small fw-semibold s13-muted mb-2 d-flex align-items-center gap-1"><i class="bi bi-palette" aria-hidden="true"></i>Tema del sistema</div>
                             <div class="s13-theme-switch" role="group" aria-label="Selector de tema">
-                                <button type="button" class="btn btn-sm s13-theme-btn" data-theme-value="light">
-                                    <i class="bi bi-sun me-1"></i>Claro
+                                <button type="button" class="s13-theme-btn" data-theme-value="light">
+                                    <i class="bi bi-sun" aria-hidden="true"></i><span>Claro</span>
                                 </button>
-                                <button type="button" class="btn btn-sm s13-theme-btn" data-theme-value="dark">
-                                    <i class="bi bi-moon-stars me-1"></i>Oscuro
+                                <button type="button" class="s13-theme-btn" data-theme-value="dark">
+                                    <i class="bi bi-moon-stars" aria-hidden="true"></i><span>Oscuro</span>
                                 </button>
-                                <button type="button" class="btn btn-sm s13-theme-btn" data-theme-value="auto">
-                                    <i class="bi bi-laptop me-1"></i>Sistema
+                                <button type="button" class="s13-theme-btn" data-theme-value="auto">
+                                    <i class="bi bi-laptop" aria-hidden="true"></i><span>Sistema</span>
                                 </button>
                             </div>
                         </div>
 
                         <div class="d-grid gap-2">
-                            <a href="<?= pageUrl('Perfil') ?>" class="btn btn-sm s13-menu-action text-start">
-                                <i class="bi bi-person-badge me-2 text-primary"></i>Mi Perfil de Usuario
+                            <a href="<?= pageUrl('Perfil') ?>" class="s13-menu-action text-decoration-none">
+                                <i class="bi bi-person-badge s13-topbar-icon" aria-hidden="true"></i><span>Mi Perfil de Usuario</span>
                             </a>
-                            <a href="<?= pageUrl('Logout') ?>" class="btn btn-sm s13-menu-action danger text-start">
-                                <i class="bi bi-box-arrow-right me-2"></i>Cerrar Sesión
+                            <a href="<?= pageUrl('Logout') ?>" class="s13-menu-action danger text-decoration-none">
+                                <i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Cerrar Sesión</span>
                             </a>
                         </div>
                     </div>
@@ -194,4 +193,4 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
             </div>
         </header>
 
-        <main id="mainContent" class="p-4 flex-grow-1">
+        <main id="mainContent" class="s13-main-content flex-grow-1">

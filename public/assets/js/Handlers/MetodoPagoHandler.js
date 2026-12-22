@@ -23,18 +23,18 @@ $(() => {
         const activo = Number(r.estado) === 1;
 
         const btnEdit = canEdit
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary js-mpag-edit" data-id="${escapeHtml(r.id_metodo_pago)}" title="Editar método"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost js-mpag-edit" data-id="${escapeHtml(r.id_metodo_pago)}" title="Editar método"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-mpag-del" data-id="${escapeHtml(r.id_metodo_pago)}" data-nom="${escapeHtml(r.nombre)}" title="Enviar a papelera"><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft js-mpag-del" data-id="${escapeHtml(r.id_metodo_pago)}" data-nom="${escapeHtml(r.nombre)}" title="Enviar a papelera"><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `
             <tr>
                 <td class="fw-bold">${escapeHtml(r.nombre)}</td>
-                <td><span class="badge ${esUsd ? 'bg-success-subtle text-success-emphasis' : 'bg-primary-subtle text-primary-emphasis'}">${esUsd ? 'Dólares (USD)' : 'Bolívares (Bs)'}</span></td>
-                <td><span class="badge ${esCuotas ? 'bg-warning-subtle text-warning-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'}">${esCuotas ? 'Cuotas / Crédito' : 'De contado'}</span></td>
-                <td><span class="badge ${activo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${activo ? 'Activo' : 'Desactivado'}</span></td>
+                <td><span class="badge ${esUsd ? 's13-badge-success' : 's13-badge-info'}">${esUsd ? 'Dólares (USD)' : 'Bolívares (Bs)'}</span></td>
+                <td><span class="badge ${esCuotas ? 's13-badge-warning' : 's13-badge-neutral'}">${esCuotas ? 'Cuotas / Crédito' : 'De contado'}</span></td>
+                <td><span class="badge ${activo ? 's13-badge-success' : 's13-badge-neutral'}">${activo ? 'Activo' : 'Desactivado'}</span></td>
                 <td class="text-end text-nowrap"><div class="d-inline-flex flex-nowrap justify-content-end gap-1">${btnEdit}${btnDel}</div></td>
             </tr>
         `;

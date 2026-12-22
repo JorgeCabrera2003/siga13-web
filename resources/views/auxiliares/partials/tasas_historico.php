@@ -22,7 +22,7 @@
         <?php endif; ?>
     </div>
 
-    <div class="p-4">
+    <div class="p-3">
         <div class="table-responsive">
             <table id="tablaTasas" class="table table-hover align-middle w-100"
                    data-search-placeholder="Buscar fecha, tasa o fuente...">

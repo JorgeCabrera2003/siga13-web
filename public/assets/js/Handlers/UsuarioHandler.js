@@ -80,10 +80,10 @@ $(() => {
             : `<span class="s13-avatar-fallback rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:36px;height:36px;font-size:0.78rem;">${escapeHtml(iniciales)}</span>`;
 
         const btnEdit = canEdit
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary js-usu-edit" data-id="${escapeHtml(r.id_usuario)}" title="Editar cuenta o cambiar clave"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost js-usu-edit" data-id="${escapeHtml(r.id_usuario)}" title="Editar cuenta o cambiar clave"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-usu-del" data-id="${escapeHtml(r.id_usuario)}" data-nom="${escapeHtml(r.nombre_completo)}" ${protegido ? `disabled title="${esPropio ? 'Tu cuenta actual' : 'Usuario principal protegido'}"` : 'title="Enviar a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft js-usu-del" data-id="${escapeHtml(r.id_usuario)}" data-nom="${escapeHtml(r.nombre_completo)}" ${protegido ? `disabled title="${esPropio ? 'Tu cuenta actual' : 'Usuario principal protegido'}"` : 'title="Enviar a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `
@@ -92,7 +92,7 @@ $(() => {
                     <div class="d-flex align-items-center gap-2">
                         ${avatar}
                         <div>
-                            <div class="fw-bold">${escapeHtml(r.nombre_completo)} ${esPropio ? '<span class="badge bg-primary-subtle text-primary-emphasis ms-1">Tú</span>' : ''}</div>
+                            <div class="fw-bold">${escapeHtml(r.nombre_completo)} ${esPropio ? '<span class="badge s13-badge-info ms-1">Tú</span>' : ''}</div>
                             <div class="small s13-muted">${escapeHtml(r.cedula)} · ${escapeHtml(r.rol_oficial || 'Empleado')}</div>
                         </div>
                     </div>
@@ -101,9 +101,9 @@ $(() => {
                     <div class="fw-semibold">@${escapeHtml(r.username)}</div>
                     <div class="small s13-muted">${escapeHtml(r.correo)}</div>
                 </td>
-                <td><span class="badge bg-info-subtle text-info-emphasis">${escapeHtml(r.nombre_rol)}</span></td>
+                <td><span class="badge s13-badge-info">${escapeHtml(r.nombre_rol)}</span></td>
                 <td class="small s13-muted s13-tabular">${escapeHtml(formatearUltimoAcceso(r.ultimo_acceso))}</td>
-                <td><span class="badge ${activo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${activo ? 'Activo' : 'Suspendido'}</span></td>
+                <td><span class="badge ${activo ? 's13-badge-success' : 's13-badge-neutral'}">${activo ? 'Activo' : 'Suspendido'}</span></td>
                 <td class="text-end text-nowrap"><div class="d-inline-flex flex-nowrap justify-content-end gap-1">${btnEdit}${btnDel}</div></td>
             </tr>
         `;

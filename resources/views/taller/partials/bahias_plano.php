@@ -6,13 +6,16 @@ $canEdit = $canEdit ?? false;
 <section class="s13-panel mb-4" aria-label="Plano del Taller">
     <div class="s13-panel-head flex-wrap gap-3">
         <div>
-            <h2 class="h5 fw-bold mb-0"><i class="bi bi-map me-2 text-primary"></i>Plano del Taller</h2>
+            <h2 class="h5 fw-bold mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-map s13-topbar-icon" aria-hidden="true"></i>
+                <span>Plano del Taller</span>
+            </h2>
         </div>
 
         <div class="s13-bahias-controls d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
             <div class="input-group s13-search-group s13-bahias-search">
                 <span class="input-group-text"><i class="bi bi-search" aria-hidden="true"></i></span>
-                <input type="search" id="filtroBahias" class="form-control" placeholder="Buscar placa o cliente..." autocomplete="off">
+                <input type="search" id="filtroBahias" class="form-control" placeholder="Buscar placa o cliente..." aria-label="Buscar vehículo por placa o cliente" autocomplete="off">
             </div>
 
             <div class="s13-segmented s13-bahias-seg" role="group" aria-label="Filtrar bahías">
@@ -29,7 +32,7 @@ $canEdit = $canEdit ?? false;
         </div>
     </div>
 
-    <div class="px-4 py-2 border-bottom d-flex flex-wrap align-items-center gap-3 small" style="border-color: var(--s13-border) !important; background: var(--s13-subtle);">
+    <div class="px-4 py-2 border-bottom d-flex flex-wrap align-items-center gap-3 small" style="background: var(--s13-bg-subtle);">
         <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot libre"></span> Libre</span>
         <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot ocupado"></span> En Galpón</span>
         <span class="d-inline-flex align-items-center gap-1"><span class="s13-legend-dot espera"></span> Al Frente</span>
@@ -42,7 +45,7 @@ $canEdit = $canEdit ?? false;
              data-can-edit="<?= $canEdit ? '1' : '0' ?>">
 
             <div class="s13-zone-header mb-3">
-                <span class="s13-zone-tag galpon"><i class="bi bi-building me-1"></i>GALPÓN TECHADO</span>
+                <span class="s13-zone-tag galpon"><i class="bi bi-building" aria-hidden="true"></i>GALPÓN TECHADO</span>
             </div>
 
             <div id="galponGrid" class="s13-parking-grid mb-4"></div>
@@ -56,7 +59,7 @@ $canEdit = $canEdit ?? false;
             </div>
 
             <div class="s13-zone-header mb-3">
-                <span class="s13-zone-tag frente"><i class="bi bi-sign-stop me-1"></i>FRENTE DEL LOCAL</span>
+                <span class="s13-zone-tag frente"><i class="bi bi-sign-stop" aria-hidden="true"></i>FRENTE DEL LOCAL</span>
             </div>
 
             <div id="frenteGrid" class="s13-parking-grid s13-frente-grid"></div>

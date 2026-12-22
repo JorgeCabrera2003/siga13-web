@@ -22,7 +22,7 @@
                     </tr>
                 </thead>
                 <tbody id="tbodyPapelera">
-                    <tr><td colspan="6" class="text-center py-4 text-muted">Cargando papelera...</td></tr>
+                    <tr><td colspan="6" class="text-center py-4 s13-muted">Cargando papelera...</td></tr>
                 </tbody>
             </table>
         </div>

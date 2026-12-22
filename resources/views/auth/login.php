@@ -41,21 +41,22 @@
                 </div>
 
                 <div class="d-flex justify-content-end mb-4">
-                    <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold"
+                    <button type="button" class="btn btn-sm s13-btn-ghost"
                             data-bs-toggle="modal" data-bs-target="#modalAyudaAcceso">
-                        <i class="bi bi-question-circle me-1"></i>¿Necesitas ayuda?
+                        <i class="bi bi-question-circle s13-topbar-icon" aria-hidden="true"></i>
+                        <span>¿Necesitas ayuda?</span>
                     </button>
                 </div>
 
-                <button type="submit" id="btnLogin" class="btn s13-btn-primary w-100 d-flex align-items-center justify-content-center gap-2">
-                    <i class="bi bi-box-arrow-in-right fs-5"></i>
+                <button type="submit" id="btnLogin" class="btn s13-btn-primary s13-btn-lg w-100">
+                    <i class="bi bi-box-arrow-in-right" aria-hidden="true"></i>
                     <span id="btnLoginText">Entrar al Sistema</span>
                     <span id="btnLoginSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
                 </button>
             </form>
 
-            <footer class="mt-4 pt-3 border-top small s13-muted d-flex justify-content-between align-items-center" style="border-color: var(--s13-border) !important;">
-                <span><i class="bi bi-shield-check me-1 text-success"></i>Acceso seguro</span>
+            <footer class="mt-4 pt-3 border-top small s13-muted d-flex justify-content-between align-items-center">
+                <span class="d-inline-flex align-items-center gap-1"><i class="bi bi-shield-check" style="color: var(--s13-status-success-text);" aria-hidden="true"></i>Acceso seguro</span>
                 <span>Auto 2013 C.A.</span>
             </footer>
         </div>

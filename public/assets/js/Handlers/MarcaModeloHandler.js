@@ -48,16 +48,16 @@ $(() => {
         const activo = Number(r.estado) === 1;
         const btns = [];
         if (canEdit) {
-            btns.push(`<button type="button" class="btn btn-sm s13-btn-secondary js-modv-editar" data-id="${escapeHtml(r.id_modelo)}"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`);
+            btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost js-modv-editar" data-id="${escapeHtml(r.id_modelo)}"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`);
         }
         if (canDelete) {
-            btns.push(`<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-modv-borrar" data-id="${escapeHtml(r.id_modelo)}" data-nombre="${escapeHtml(r.nombre_modelo)}"><i class="bi bi-trash3"></i><span>Borrar</span></button>`);
+            btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft js-modv-borrar" data-id="${escapeHtml(r.id_modelo)}" data-nombre="${escapeHtml(r.nombre_modelo)}"><i class="bi bi-trash3"></i><span>Borrar</span></button>`);
         }
 
         return `<tr data-row-id="${escapeHtml(r.id_modelo)}">
             <td><span class="fw-semibold">${escapeHtml(r.nombre_modelo)}</span></td>
-            <td><span class="badge bg-primary-subtle text-primary-emphasis">${escapeHtml(r.nombre_marca)}</span></td>
-            <td><span class="badge ${activo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${activo ? 'Activo' : 'Inactivo'}</span></td>
+            <td><span class="badge s13-badge-info">${escapeHtml(r.nombre_marca)}</span></td>
+            <td><span class="badge ${activo ? 's13-badge-success' : 's13-badge-neutral'}">${activo ? 'Activo' : 'Inactivo'}</span></td>
             <td class="text-end text-nowrap"><div class="d-inline-flex gap-1">${btns.join('')}</div></td>
         </tr>`;
     }
@@ -66,16 +66,16 @@ $(() => {
         const activo = Number(r.estado) === 1;
         const btns = [];
         if (canEdit) {
-            btns.push(`<button type="button" class="btn btn-sm s13-btn-secondary js-mv-editar" data-id="${escapeHtml(r.id_marca)}"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`);
+            btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost js-mv-editar" data-id="${escapeHtml(r.id_marca)}"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`);
         }
         if (canDelete) {
-            btns.push(`<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-mv-borrar" data-id="${escapeHtml(r.id_marca)}" data-nombre="${escapeHtml(r.nombre_marca)}"><i class="bi bi-trash3"></i><span>Borrar</span></button>`);
+            btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft js-mv-borrar" data-id="${escapeHtml(r.id_marca)}" data-nombre="${escapeHtml(r.nombre_marca)}"><i class="bi bi-trash3"></i><span>Borrar</span></button>`);
         }
 
         return `<tr data-row-id="${escapeHtml(r.id_marca)}">
             <td><span class="fw-semibold">${escapeHtml(r.nombre_marca)}</span></td>
-            <td><span class="badge bg-info-subtle text-info-emphasis">${Number(r.modelos_count || 0)} modelos</span></td>
-            <td><span class="badge ${activo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${activo ? 'Activa' : 'Inactiva'}</span></td>
+            <td><span class="badge s13-badge-info">${Number(r.modelos_count || 0)} modelos</span></td>
+            <td><span class="badge ${activo ? 's13-badge-success' : 's13-badge-neutral'}">${activo ? 'Activa' : 'Inactiva'}</span></td>
             <td class="text-end text-nowrap"><div class="d-inline-flex gap-1">${btns.join('')}</div></td>
         </tr>`;
     }

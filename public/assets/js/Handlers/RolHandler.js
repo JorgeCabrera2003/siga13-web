@@ -70,22 +70,22 @@ $(() => {
             : (usuarios > 0 ? 'Tiene usuarios asignados' : 'Mover a papelera');
 
         const btnEdit = canEdit
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary js-rol-edit" data-id="${escapeHtml(r.id_rol)}" title="Editar rol y permisos"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost js-rol-edit" data-id="${escapeHtml(r.id_rol)}" title="Editar rol y permisos"><i class="bi bi-pencil-square"></i><span>Editar</span></button>`
             : '';
         const btnDel = canDelete
-            ? `<button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft js-rol-del" data-id="${escapeHtml(r.id_rol)}" data-nom="${escapeHtml(r.nombre_rol)}" ${protegidoBorrar ? `disabled title="${motivoBloqueo}"` : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
+            ? `<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft js-rol-del" data-id="${escapeHtml(r.id_rol)}" data-nom="${escapeHtml(r.nombre_rol)}" ${protegidoBorrar ? `disabled title="${motivoBloqueo}"` : 'title="Mover a papelera"'}><i class="bi bi-trash3"></i><span>Borrar</span></button>`
             : '';
 
         return `
             <tr>
                 <td>
                     <div class="fw-bold">${escapeHtml(r.nombre_rol)}</div>
-                    ${esPrincipal ? '<span class="badge bg-primary-subtle text-primary-emphasis">Control Total</span>' : ''}
+                    ${esPrincipal ? '<span class="badge s13-badge-info">Control Total</span>' : ''}
                 </td>
                 <td class="small s13-muted">${escapeHtml(r.descripcion || 'Sin descripción')}</td>
-                <td><span class="badge bg-info-subtle text-info-emphasis">${Number(r.modulos_count || 0)} módulos</span></td>
+                <td><span class="badge s13-badge-info">${Number(r.modulos_count || 0)} módulos</span></td>
                 <td><span class="small fw-semibold s13-tabular">${usuarios}</span></td>
-                <td><span class="badge ${activo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${activo ? 'Activo' : 'Suspendido'}</span></td>
+                <td><span class="badge ${activo ? 's13-badge-success' : 's13-badge-neutral'}">${activo ? 'Activo' : 'Suspendido'}</span></td>
                 <td class="text-end text-nowrap"><div class="d-inline-flex flex-nowrap justify-content-end gap-1">${btnEdit}${btnDel}</div></td>
             </tr>
         `;

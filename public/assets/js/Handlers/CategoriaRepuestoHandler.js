@@ -54,15 +54,15 @@ $(() => {
         return `
             <tr data-row-id="${escapeHtml(r.id_categoria)}">
                 <td class="fw-semibold">${escapeHtml(r.nombre_categoria)}</td>
-                <td><span class="badge ${esConsumible ? 's13-badge-warning' : 'bg-primary-subtle text-primary-emphasis'}">${esConsumible ? 'Material de taller' : 'Repuesto'}</span></td>
-                <td class="small text-muted">${escapeHtml(r.descripcion || 'Sin nota')}</td>
-                <td><span class="badge ${esActivo ? 's13-badge-success' : 'bg-secondary-subtle text-secondary-emphasis'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
+                <td><span class="badge ${esConsumible ? 's13-badge-warning' : 's13-badge-info'}">${esConsumible ? 'Material de taller' : 'Repuesto'}</span></td>
+                <td class="small s13-muted">${escapeHtml(r.descripcion || 'Sin nota')}</td>
+                <td><span class="badge ${esActivo ? 's13-badge-success' : 's13-badge-neutral'}">${esActivo ? 'Activo' : 'Desactivado'}</span></td>
                 <td class="text-end text-nowrap">
                     <div class="d-inline-flex flex-nowrap justify-content-end gap-1">
-                        <button type="button" class="btn btn-sm s13-btn-secondary btn-editar" data-id="${escapeHtml(r.id_categoria)}" title="Editar grupo">
+                        <button type="button" class="btn btn-sm s13-btn-ghost btn-editar" data-id="${escapeHtml(r.id_categoria)}" title="Editar grupo">
                             <i class="bi bi-pencil-square"></i><span>Editar</span>
                         </button>
-                        <button type="button" class="btn btn-sm s13-btn-secondary s13-btn-danger-soft btn-eliminar" data-id="${escapeHtml(r.id_categoria)}" data-nombre="${escapeHtml(r.nombre_categoria)}" title="Mover a papelera">
+                        <button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft btn-eliminar" data-id="${escapeHtml(r.id_categoria)}" data-nombre="${escapeHtml(r.nombre_categoria)}" title="Mover a papelera">
                             <i class="bi bi-trash3"></i><span>Eliminar</span>
                         </button>
                     </div>
