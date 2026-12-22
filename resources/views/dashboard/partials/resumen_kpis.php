@@ -1,20 +1,26 @@
 <!-- Tarjetas KPI principales del Dashboard -->
 <section aria-label="Indicadores principales" class="row g-3 mb-4 s13-stagger">
+    <?php
+    $fechaRaw = (string) ($resumen['tasa_bcv']['fecha_vigencia'] ?? '');
+    $fechaTs = $fechaRaw !== '' ? strtotime($fechaRaw) : false;
+    $fechaBcv = $fechaTs !== false ? date('d/m/Y', $fechaTs) : 'Hoy';
+    ?>
     <article class="col-12 col-sm-6 col-xl-3">
         <div class="s13-kpi-card h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start gap-2">
                 <div class="min-w-0">
                     <div class="small s13-muted fw-semibold mb-1">Dólar BCV de Hoy</div>
-                    <div class="h4 fw-bold mb-2 s13-tabular">Bs <?= number_format((float) $resumen['tasa_bcv']['tasa_bs_por_usd'], 2, ',', '.') ?></div>
+                    <div class="h4 fw-bold mb-1 s13-tabular">Bs <?= number_format((float) $resumen['tasa_bcv']['tasa_bs_por_usd'], 2, ',', '.') ?></div>
+                    <?php if (!empty($resumen['tasa_bcv']['tasa_usdt'])): ?>
+                    <div class="s13-kpi-sub-metric s13-tabular">USDT: <strong>Bs <?= number_format((float) $resumen['tasa_bcv']['tasa_usdt'], 2, ',', '.') ?></strong></div>
+                    <?php endif; ?>
                 </div>
                 <span class="s13-kpi-icon royal"><i class="bi bi-currency-exchange" aria-hidden="true"></i></span>
             </div>
-            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap s13-kpi-foot">
-                <?php if (!empty($resumen['tasa_bcv']['tasa_usdt'])): ?>
-                <span class="s13-muted fw-semibold s13-tabular text-nowrap">USDT: Bs <?= number_format((float) $resumen['tasa_bcv']['tasa_usdt'], 2, ',', '.') ?></span>
-                <?php endif; ?>
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-2 s13-kpi-foot">
+                <span class="s13-muted fw-medium s13-tabular text-nowrap">Al <?= e($fechaBcv) ?></span>
                 <a href="<?= pageUrl('TasaBcv') ?>" class="fw-semibold s13-inline-link ms-auto" title="Abrir calculadora y tasas BCV/USDT">
-                    <span>Tasas</span>
+                    <span>Ver tasas</span>
                     <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>
             </div>
@@ -51,25 +57,31 @@
     <article class="col-12 col-sm-6 col-xl-3">
         <div class="s13-kpi-card h-100 d-flex flex-column justify-content-between">
             <div class="d-flex justify-content-between align-items-start gap-2">
-                <div class="min-w-0">
+                <div class="min-w-0 flex-grow-1">
                     <div class="small s13-muted fw-semibold mb-1">Puestos del Taller</div>
-                    <div class="h4 fw-bold mb-2 s13-tabular"><?= $puestosOcup ?> ocupados · <?= $puestosLib ?> libres</div>
+                    <div class="h4 fw-bold mb-1 s13-tabular">
+                        <?= $puestosOcup ?> ocupados
+                        <?php if ($puestosTotal > 0): ?>
+                        <span class="s13-kpi-sub-inline">de <?= $puestosTotal ?></span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="s13-kpi-meter" title="<?= $ocupacionPct ?>% de ocupación del taller">
+                        <div class="s13-kpi-progress" role="progressbar"
+                             aria-label="Porcentaje de ocupación del taller"
+                             aria-valuenow="<?= $ocupacionPct ?>" aria-valuemin="0" aria-valuemax="100">
+                            <div class="s13-kpi-progress-bar<?= $barEstadoClass ?>" style="width: <?= $ocupacionPct ?>%"></div>
+                        </div>
+                        <span class="s13-kpi-meter-pct s13-tabular"><?= $ocupacionPct ?>%</span>
+                    </div>
                 </div>
                 <span class="s13-kpi-icon accent"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
             </div>
-            <div>
-                <div class="s13-kpi-progress" role="progressbar"
-                     aria-label="Porcentaje de ocupación del taller"
-                     aria-valuenow="<?= $ocupacionPct ?>" aria-valuemin="0" aria-valuemax="100">
-                    <div class="s13-kpi-progress-bar<?= $barEstadoClass ?>" style="width: <?= $ocupacionPct ?>%"></div>
-                </div>
-                <div class="d-flex justify-content-between align-items-center gap-2 mt-2 s13-kpi-foot">
-                    <span class="s13-muted fw-medium s13-tabular text-nowrap"><?= $ocupacionPct ?>% ocupado</span>
-                    <a href="<?= pageUrl('ControlBahias') ?>" class="fw-semibold s13-inline-link">
-                        <span>Mapa en vivo</span>
-                        <i class="bi bi-arrow-right" aria-hidden="true"></i>
-                    </a>
-                </div>
+            <div class="d-flex justify-content-between align-items-center gap-2 mt-2 s13-kpi-foot">
+                <span class="s13-muted fw-medium s13-tabular text-nowrap"><?= $puestosLib ?> libres</span>
+                <a href="<?= pageUrl('ControlBahias') ?>" class="fw-semibold s13-inline-link">
+                    <span>Mapa en vivo</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
             </div>
         </div>
     </article>
