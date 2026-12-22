@@ -89,18 +89,91 @@ $(() => {
         });
     });
 
+    // Persistencia orgánica de exploración del menú lateral (por usuario y computadora)
+    const $sidebar = $('#s13Sidebar');
+    const $sidebarNav = $('#s13SidebarNav');
+    const currentPage = String($sidebar.attr('data-current-page') || 'Dashboard');
+    const userKey = String($sidebar.attr('data-user-key') || 'anon');
+    const NAV_STORAGE_KEY = `s13-nav-state:${userKey}`;
+    let scrollSaveTimer = null;
+
+    function limpiarEstadosMenu() {
+        try {
+            Object.keys(localStorage).forEach((k) => {
+                if (k.startsWith('s13-nav-state:')) {
+                    localStorage.removeItem(k);
+                }
+            });
+        } catch {}
+    }
+
+    function guardarEstadoMenu(overrideGroups = null, overrideScroll = null) {
+        if (!$sidebarNav.length) return;
+        const filtroActivo = String($('#s13MenuFilter').val() ?? '').trim() !== '';
+        if (filtroActivo) return;
+
+        try {
+            const openGroups = overrideGroups ?? $sidebarNav
+                .find('.collapse.show')
+                .map((_, el) => el.id)
+                .get()
+                .filter(Boolean);
+            const scrollTop = overrideScroll ?? Math.max(0, Math.round($sidebarNav.scrollTop() || 0));
+
+            localStorage.setItem(NAV_STORAGE_KEY, JSON.stringify({
+                openGroups,
+                scrollTop,
+                lastPage: currentPage,
+                updatedAt: Date.now(),
+            }));
+        } catch {}
+    }
+
+    $sidebarNav.on('shown.bs.collapse hidden.bs.collapse', () => {
+        guardarEstadoMenu();
+    });
+
+    $sidebarNav.on('scroll', () => {
+        window.clearTimeout(scrollSaveTimer);
+        scrollSaveTimer = window.setTimeout(() => guardarEstadoMenu(), 90);
+    });
+
     // Botón para plegar todas las categorías del menú lateral
     $('#btnPlegarMenu').on('click', () => {
         $('#s13MenuFilter').val('').trigger('input');
-        $('#s13SidebarNav .collapse.show').each(function () {
+        $sidebarNav.find('.collapse.show').each(function () {
             bootstrap.Collapse.getOrCreateInstance(this, { toggle: false }).hide();
         });
+        $sidebarNav.scrollTop(0);
+        if (currentPage === 'Dashboard') {
+            try { localStorage.removeItem(NAV_STORAGE_KEY); } catch {}
+        } else {
+            guardarEstadoMenu([], 0);
+        }
     });
 
-    // Barra visual de progreso al navegar entre módulos
+    let skipSaveOnUnload = false;
+
     $(document).on('click', 'a[href*="?page="]', function (e) {
+        const href = String($(this).attr('href') || '');
+        if (href.includes('page=Logout')) {
+            skipSaveOnUnload = true;
+            limpiarEstadosMenu();
+        } else if (href.includes('page=Dashboard')) {
+            skipSaveOnUnload = true;
+            try { localStorage.removeItem(NAV_STORAGE_KEY); } catch {}
+        } else {
+            guardarEstadoMenu();
+        }
+
         if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
             $('#s13TopProgress').addClass('active');
+        }
+    });
+
+    window.addEventListener('beforeunload', () => {
+        if (!skipSaveOnUnload && currentPage !== 'Dashboard') {
+            guardarEstadoMenu();
         }
     });
 });

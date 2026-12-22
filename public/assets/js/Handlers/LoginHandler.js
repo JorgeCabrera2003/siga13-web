@@ -15,6 +15,15 @@ $(() => {
 
     if (!$form.length) return;
 
+    // Al volver al Login (sesión cerrada o expirada), limpia memoria de exploración del menú
+    try {
+        Object.keys(localStorage).forEach((k) => {
+            if (k.startsWith('s13-nav-state:')) {
+                localStorage.removeItem(k);
+            }
+        });
+    } catch {}
+
     $inpId.on('input', () => validarCampo($inpId, 'usuario', true));
     $inpPass.on('input', () => validarCampo($inpPass, 'password', true));
 

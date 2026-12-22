@@ -35,7 +35,9 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
 <div id="s13TopProgress" class="s13-top-progress" aria-hidden="true"></div>
 <a href="#mainContent" class="s13-skip-link">Saltar al contenido principal</a>
 <div class="s13-app-wrapper">
-    <aside class="s13-sidebar p-3" id="s13Sidebar">
+    <aside class="s13-sidebar p-3" id="s13Sidebar"
+           data-current-page="<?= e($currentPage) ?>"
+           data-user-key="<?= e(strtolower($username)) ?>">
         <div class="d-flex align-items-center gap-2 pb-3 mb-3 border-bottom border-white border-opacity-10">
             <div class="s13-logo-frame">
                 <img src="<?= assetUrl('img/logo-auto2013.png') ?>" alt="Auto 2013" width="42" height="47">
@@ -115,6 +117,59 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
             </a>
         </div>
     </aside>
+    <script>
+    (function () {
+        try {
+            var sidebar = document.getElementById('s13Sidebar');
+            var nav = document.getElementById('s13SidebarNav');
+            if (!sidebar || !nav) return;
+
+            var page = sidebar.getAttribute('data-current-page') || 'Dashboard';
+            var userKey = sidebar.getAttribute('data-user-key') || 'anon';
+            var key = 's13-nav-state:' + userKey;
+
+            if (page === 'Dashboard') {
+                localStorage.removeItem(key);
+                nav.scrollTop = 0;
+                return;
+            }
+
+            var raw = localStorage.getItem(key);
+            if (raw) {
+                var st = JSON.parse(raw);
+                if (st && Array.isArray(st.openGroups)) {
+                    var openSet = Object.create(null);
+                    for (var i = 0; i < st.openGroups.length; i++) {
+                        openSet[st.openGroups[i]] = true;
+                    }
+                    var collapses = nav.querySelectorAll('.collapse');
+                    for (var j = 0; j < collapses.length; j++) {
+                        var col = collapses[j];
+                        var hasActive = !!col.querySelector('.s13-nav-link.active');
+                        var shouldOpen = !!openSet[col.id] || hasActive;
+                        col.classList.toggle('show', shouldOpen);
+                        var btn = nav.querySelector('[data-bs-target="#' + col.id + '"]');
+                        if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+                    }
+                }
+                if (st && typeof st.scrollTop === 'number' && st.scrollTop >= 0) {
+                    nav.scrollTop = st.scrollTop;
+                }
+            }
+
+            var active = nav.querySelector('.s13-nav-link.active');
+            if (active) {
+                var navRect = nav.getBoundingClientRect();
+                var actRect = active.getBoundingClientRect();
+                if (actRect.top < navRect.top + 8) {
+                    nav.scrollTop -= (navRect.top + 8 - actRect.top);
+                } else if (actRect.bottom > navRect.bottom - 8) {
+                    nav.scrollTop += (actRect.bottom - navRect.bottom + 8);
+                }
+            }
+        } catch (e) {}
+    })();
+    </script>
     <div class="s13-sidebar-backdrop" id="s13SidebarBackdrop" aria-hidden="true"></div>
 
     <div class="s13-main">
