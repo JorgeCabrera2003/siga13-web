@@ -4,6 +4,26 @@ $permisos = $user['permisos'] ?? [];
 $menuGrupos = require BASE_PATH . DS . 'config' . DS . 'menu.php';
 $currentPage = $activePage ?? 'Dashboard';
 
+$pageGroupTitle = 'SIGA13';
+$pageIcon = 'bi-grid';
+$rutasInternasMeta = [
+    'Perfil' => ['Cuenta de Usuario', 'bi-person-badge'],
+    'Notificacion' => ['General', 'bi-bell'],
+];
+if (isset($rutasInternasMeta[$currentPage])) {
+    [$pageGroupTitle, $pageIcon] = $rutasInternasMeta[$currentPage];
+} else {
+    foreach ($menuGrupos as $grupoMeta) {
+        foreach ($grupoMeta['items'] ?? [] as $itemMeta) {
+            if (($itemMeta['ruta'] ?? '') === $currentPage) {
+                $pageGroupTitle = (string) ($grupoMeta['titulo'] ?? 'SIGA13');
+                $pageIcon = (string) ($itemMeta['icono'] ?? ($grupoMeta['icono'] ?? 'bi-grid'));
+                break 2;
+            }
+        }
+    }
+}
+
 $nombreUsuario = (string) ($user['nombre_completo'] ?? 'Usuario');
 $username = (string) ($user['username'] ?? 'usuario');
 $nombreRol = (string) ($user['nombre_rol'] ?? 'Personal');
@@ -110,14 +130,22 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                         aria-expanded="false">
                     <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
                 </button>
-                <h1 class="h5 fw-bold mb-0"><?= e($pageTitle ?? 'Panel') ?></h1>
+                <div class="s13-page-title-wrap">
+                    <span class="s13-page-title-icon" aria-hidden="true">
+                        <i class="bi <?= e($pageIcon) ?>"></i>
+                    </span>
+                    <div class="s13-page-title-text">
+                        <span class="s13-page-kicker"><?= e($pageGroupTitle) ?></span>
+                        <h1 class="s13-page-title mb-0"><?= e($pageTitle ?? 'Panel') ?></h1>
+                    </div>
+                </div>
             </div>
 
             <div class="d-flex align-items-center gap-2" id="s13TopbarActions">
                 <!-- Botón global de Ayuda y Tutoriales -->
                 <button type="button" id="btnAbrirAyuda" class="s13-topbar-btn"
                         data-bs-toggle="offcanvas" data-bs-target="#s13HelpDrawer" aria-controls="s13HelpDrawer">
-                    <i class="bi bi-question-circle s13-topbar-icon" aria-hidden="true"></i>
+                    <i class="bi bi-question-circle" aria-hidden="true"></i>
                     <span>Ayuda</span>
                 </button>
 
@@ -148,7 +176,7 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
 
                 <!-- Desplegable del Usuario -->
                 <div class="dropdown" id="s13UserMenuWrap">
-                    <button type="button" id="s13UserDropdownBtn" class="s13-topbar-btn dropdown-toggle"
+                    <button type="button" id="s13UserDropdownBtn" class="s13-topbar-btn s13-topbar-user-btn dropdown-toggle"
                             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
                         <span class="s13-avatar-badge" id="s13TopbarAvatar" data-iniciales="<?= e($iniciales) ?>">
                             <?php if ($fotoTopbarUrl !== ''): ?>

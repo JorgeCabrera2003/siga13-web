@@ -111,8 +111,8 @@
 
   /* ---------------- CAPA 2: TOKENS SEMÁNTICOS (TEMA CLARO CON JERARQUÍA DE PLANOS) ---------------- */
   --s13-bg-canvas: var(--s13-p-slate-100);
-  --s13-bg-surface: oklch(1 0 0);
-  --s13-bg-elevated: oklch(1 0 0);
+  --s13-bg-surface: #FFFFFF;
+  --s13-bg-elevated: #FFFFFF;
   --s13-bg-subtle: var(--s13-p-slate-50);
   --s13-bg-input: var(--s13-p-slate-25);
   --s13-border-subtle: var(--s13-p-slate-200);
@@ -121,7 +121,7 @@
   --s13-text-primary: var(--s13-p-slate-900);
   --s13-text-secondary: var(--s13-p-slate-600);
   --s13-text-muted: var(--s13-p-slate-500);
-  --s13-text-inverse: oklch(1 0 0);
+  --s13-text-inverse: #FFFFFF;
 
   --s13-navy: var(--s13-p-navy-800);
   --s13-navy-deep: var(--s13-p-navy-900);
@@ -133,7 +133,7 @@
   --s13-action-primary-hover: color-mix(in oklch, var(--s13-p-navy-800) 80%, var(--s13-p-royal-600));
   --s13-action-primary-soft: color-mix(in oklch, var(--s13-p-royal-600) 11%, var(--s13-bg-surface));
   --s13-action-accent: var(--s13-p-orange-700);
-  --s13-action-accent-hover: color-mix(in oklch, var(--s13-p-orange-700) 85%, oklch(0 0 0));
+  --s13-action-accent-hover: color-mix(in oklch, var(--s13-p-orange-700) 85%, #000000);
   --s13-action-accent-soft: color-mix(in oklch, var(--s13-p-orange-600) 12%, var(--s13-bg-surface));
 
   /* Estados Semánticos (bg + text + border bien definidos en claro) */
@@ -709,9 +709,10 @@ code, pre, kbd, .s13-mono {
 
 /* 3. Secundario */
 .s13-btn-secondary {
-  background-color: var(--s13-bg-surface);
-  border: 1px solid var(--s13-border-strong);
+  background-color: color-mix(in oklch, var(--s13-bg-surface) 88%, var(--s13-bg-subtle));
+  border: 1px solid color-mix(in oklch, var(--s13-border-strong) 58%, var(--s13-border-subtle));
   color: var(--s13-text-primary);
+  box-shadow: var(--s13-shadow-sm);
 }
 .s13-btn-secondary:hover,
 .s13-btn-secondary:focus-visible {
@@ -728,7 +729,7 @@ code, pre, kbd, .s13-mono {
 }
 .s13-btn-ghost:hover,
 .s13-btn-ghost:focus-visible {
-  background-color: var(--s13-bg-subtle);
+  background-color: color-mix(in oklch, var(--s13-bg-subtle) 78%, transparent);
   border-color: var(--s13-border-subtle);
   color: var(--s13-text-primary);
 }
@@ -1364,37 +1365,115 @@ div.dt-container .page-item.active .page-link {
 }
 
 .s13-topbar {
-  background: var(--s13-bg-surface);
+  position: relative;
+  z-index: 1030;
+  background: color-mix(in oklch, var(--s13-bg-canvas) 62%, var(--s13-bg-surface));
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--s13-border-subtle);
-  padding: 0.5rem clamp(0.85rem, 1.6vw, 1.15rem);
+  padding: 0.45rem clamp(0.85rem, 1.6vw, 1.15rem);
+}
+
+.s13-page-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.s13-page-title-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--s13-radius-sm);
+  background: var(--s13-action-primary-soft);
+  border: 1px solid color-mix(in oklch, var(--s13-action-primary) 18%, transparent);
+  color: var(--s13-action-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+[data-bs-theme="dark"] .s13-page-title-icon {
+  background: color-mix(in oklch, var(--s13-p-royal-400) 14%, var(--s13-bg-subtle));
+  border-color: color-mix(in oklch, var(--s13-p-royal-400) 24%, transparent);
+  color: var(--s13-p-royal-400);
+}
+.s13-page-title-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+  min-width: 0;
+}
+.s13-page-kicker {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--s13-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s13-page-title {
+  font-family: var(--s13-font-display);
+  font-size: clamp(0.98rem, 1.3vw, 1.16rem);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: var(--s13-text-primary);
 }
 
 .s13-topbar-btn {
   min-height: var(--s13-topbar-btn-h);
-  padding: 0.35rem 0.85rem;
+  padding: 0.35rem 0.78rem;
   border-radius: var(--s13-radius-sm);
-  background-color: var(--s13-bg-subtle);
-  border: 1px solid var(--s13-border-subtle);
-  color: var(--s13-text-primary);
+  background-color: transparent;
+  border: 1px solid transparent;
+  color: var(--s13-text-secondary);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
   font-weight: 600;
   font-size: 0.85rem;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+.s13-topbar-btn i.bi {
+  color: var(--s13-text-muted);
+  transition: color 150ms ease;
 }
 .s13-topbar-btn:hover,
 .s13-topbar-btn:focus-visible,
 .s13-topbar-btn[aria-expanded="true"] {
-  background-color: var(--s13-action-primary-soft);
-  border-color: var(--s13-border-strong);
+  background-color: var(--s13-bg-surface);
+  border-color: var(--s13-border-subtle);
   color: var(--s13-text-primary);
+  box-shadow: var(--s13-shadow-sm);
 }
-.s13-topbar-icon {
-  color: var(--s13-royal);
+.s13-topbar-btn:hover i.bi,
+.s13-topbar-btn:focus-visible i.bi,
+.s13-topbar-btn[aria-expanded="true"] i.bi {
+  color: var(--s13-action-primary);
 }
-[data-bs-theme="dark"] .s13-topbar-icon {
+[data-bs-theme="dark"] .s13-topbar-btn:hover,
+[data-bs-theme="dark"] .s13-topbar-btn:focus-visible,
+[data-bs-theme="dark"] .s13-topbar-btn[aria-expanded="true"] {
+  background-color: var(--s13-bg-subtle);
+  border-color: var(--s13-border-strong);
+}
+[data-bs-theme="dark"] .s13-topbar-btn:hover i.bi,
+[data-bs-theme="dark"] .s13-topbar-btn:focus-visible i.bi,
+[data-bs-theme="dark"] .s13-topbar-btn[aria-expanded="true"] i.bi {
   color: var(--s13-p-royal-400);
+}
+.s13-topbar-user-btn {
+  background-color: color-mix(in oklch, var(--s13-bg-surface) 80%, var(--s13-bg-subtle));
+  border-color: var(--s13-border-subtle);
+  color: var(--s13-text-primary);
+  padding: 0.25rem 0.72rem 0.25rem 0.35rem;
+}
+[data-bs-theme="dark"] .s13-topbar-user-btn {
+  background-color: color-mix(in oklch, var(--s13-bg-subtle) 72%, var(--s13-bg-surface));
+  border-color: var(--s13-border-subtle);
 }
 
 .s13-avatar-badge {
