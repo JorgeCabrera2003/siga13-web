@@ -30,32 +30,46 @@
                             </div>
                             <div class="row g-2 small">
                                 <div class="col-6">
-                                    <div class="s13-muted">Marca</div>
-                                    <div class="fw-semibold" id="detVehMarca">—</div>
+                                    <div class="p-2 rounded border h-100" style="background: var(--s13-bg-surface);">
+                                        <div class="s13-muted" style="font-size: 0.74rem;">Marca</div>
+                                        <div class="fw-semibold" id="detVehMarca">—</div>
+                                    </div>
                                 </div>
                                 <div class="col-6">
-                                    <div class="s13-muted">Modelo</div>
-                                    <div class="fw-semibold" id="detVehModelo">—</div>
+                                    <div class="p-2 rounded border h-100" style="background: var(--s13-bg-surface);">
+                                        <div class="s13-muted" style="font-size: 0.74rem;">Modelo</div>
+                                        <div class="fw-semibold" id="detVehModelo">—</div>
+                                    </div>
                                 </div>
-                                <div class="col-4">
-                                    <div class="s13-muted">Año</div>
-                                    <div class="fw-semibold s13-tabular" id="detVehAnio">—</div>
+                                <div class="col-6">
+                                    <div class="p-2 rounded border h-100" style="background: var(--s13-bg-surface);">
+                                        <div class="s13-muted" style="font-size: 0.74rem;">Año</div>
+                                        <div class="fw-semibold s13-tabular" id="detVehAnio">—</div>
+                                    </div>
                                 </div>
-                                <div class="col-4">
-                                    <div class="s13-muted">Color</div>
-                                    <div class="fw-semibold" id="detVehColor">—</div>
+                                <div class="col-6">
+                                    <div class="p-2 rounded border h-100" style="background: var(--s13-bg-surface);">
+                                        <div class="s13-muted" style="font-size: 0.74rem;">Color</div>
+                                        <div class="fw-semibold" id="detVehColor">—</div>
+                                    </div>
                                 </div>
-                                <div class="col-4">
-                                    <div class="s13-muted">Combustible</div>
-                                    <div class="fw-semibold" id="detVehCombustible">—</div>
+                                <div class="col-6">
+                                    <div class="p-2 rounded border h-100" style="background: var(--s13-bg-surface);">
+                                        <div class="s13-muted" style="font-size: 0.74rem;">Combustible</div>
+                                        <div class="fw-semibold" id="detVehCombustible">—</div>
+                                    </div>
                                 </div>
-                                <div class="col-5">
-                                    <div class="s13-muted">Kilometraje actual</div>
-                                    <div class="fw-bold s13-tabular" id="detVehKm">—</div>
+                                <div class="col-6">
+                                    <div class="p-2 rounded border h-100" style="background: var(--s13-bg-surface);">
+                                        <div class="s13-muted" style="font-size: 0.74rem;">Kilometraje actual</div>
+                                        <div class="fw-bold s13-tabular" id="detVehKm">—</div>
+                                    </div>
                                 </div>
-                                <div class="col-7">
-                                    <div class="s13-muted">Serial de carrocería (VIN)</div>
-                                    <div class="fw-semibold s13-tabular text-break" id="detVehSerial">—</div>
+                                <div class="col-12">
+                                    <div class="p-2 rounded border d-flex flex-wrap justify-content-between align-items-center gap-2" style="background: var(--s13-bg-surface);">
+                                        <span class="s13-muted" style="font-size: 0.74rem;">Serial de carrocería (VIN)</span>
+                                        <span class="fw-semibold s13-tabular font-monospace text-break" id="detVehSerial">—</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>

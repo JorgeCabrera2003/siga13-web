@@ -147,10 +147,10 @@
   --s13-status-warning-bg: color-mix(in oklch, var(--s13-p-amber-700) 13%, var(--s13-bg-surface));
   --s13-status-warning-border: color-mix(in oklch, var(--s13-p-amber-700) 38%, var(--s13-border-subtle));
 
-  --s13-status-danger-solid: var(--s13-p-red-600);
-  --s13-status-danger-text: var(--s13-p-red-700);
-  --s13-status-danger-bg: color-mix(in oklch, var(--s13-p-red-600) 12%, var(--s13-bg-surface));
-  --s13-status-danger-border: color-mix(in oklch, var(--s13-p-red-600) 38%, var(--s13-border-subtle));
+  --s13-status-danger-solid: #DC2626;
+  --s13-status-danger-text: #B91C1C;
+  --s13-status-danger-bg: rgba(220, 38, 38, 0.10);
+  --s13-status-danger-border: rgba(220, 38, 38, 0.30);
 
   --s13-status-info-solid: var(--s13-p-sky-700);
   --s13-status-info-text: var(--s13-p-sky-700);
@@ -251,10 +251,10 @@
   --s13-status-warning-bg: color-mix(in oklch, var(--s13-p-amber-400) 15%, var(--s13-bg-surface));
   --s13-status-warning-border: color-mix(in oklch, var(--s13-p-amber-400) 32%, transparent);
 
-  --s13-status-danger-solid: var(--s13-p-red-600);
-  --s13-status-danger-text: var(--s13-p-red-300);
-  --s13-status-danger-bg: color-mix(in oklch, var(--s13-p-red-600) 18%, var(--s13-bg-surface));
-  --s13-status-danger-border: color-mix(in oklch, var(--s13-p-red-300) 32%, transparent);
+  --s13-status-danger-solid: #DC2626;
+  --s13-status-danger-text: #FCA5A5;
+  --s13-status-danger-bg: rgba(220, 38, 38, 0.16);
+  --s13-status-danger-border: rgba(248, 113, 113, 0.38);
 
   --s13-status-info-solid: var(--s13-p-royal-500);
   --s13-status-info-text: var(--s13-p-royal-400);
@@ -1503,6 +1503,16 @@ div.dt-container .page-item.active .page-link {
 
 .s13-user-dropdown { width: 296px; border-radius: var(--s13-radius-md); }
 .s13-notif-dropdown { width: 340px; max-width: 92vw; border-radius: var(--s13-radius-md); }
+.s13-notif-pill {
+  background: var(--s13-action-accent);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  font-weight: 700;
+  font-size: 0.72rem;
+  min-width: 21px;
+  padding: 0.22rem 0.48rem;
+  line-height: 1.1;
+}
 
 .s13-theme-switch {
   display: grid;

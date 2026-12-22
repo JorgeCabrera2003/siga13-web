@@ -203,7 +203,7 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                             data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notificaciones">
                         <i class="bi bi-bell" aria-hidden="true"></i>
                         <span class="d-none d-md-inline">Avisos</span>
-                        <span id="s13NotifBadge" class="badge rounded-pill s13-badge-danger s13-tabular d-none">0</span>
+                        <span id="s13NotifBadge" class="badge rounded-pill s13-notif-pill s13-tabular d-none">0</span>
                     </button>
                     <div class="dropdown-menu dropdown-menu-end s13-notif-dropdown p-0 overflow-hidden" aria-labelledby="s13NotifDropdownBtn">
                         <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
