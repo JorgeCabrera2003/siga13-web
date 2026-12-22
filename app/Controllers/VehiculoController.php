@@ -6,6 +6,7 @@ use App\Models\System\Cliente;
 use App\Models\System\MarcaVehiculo;
 use App\Models\System\ModeloVehiculo;
 use App\Models\System\OrdenTrabajo;
+use App\Models\System\Persona;
 use App\Models\System\PuestoTaller;
 use App\Models\System\Vehiculo;
 
@@ -23,13 +24,22 @@ if (isPostRequest()) {
     try {
         $vehModel = new Vehiculo();
         $cliModel = new Cliente();
+        $persModel = new Persona();
         $marcaModel = new MarcaVehiculo();
         $modeloModel = new ModeloVehiculo();
 
         if ($peticion === 'listar') {
             $vehiculos = $vehModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
-            $clientesActivos = $cliModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
-            $clientesMapa = $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $clientesActivos = array_map(
+                static fn(array $c): array => hidratarClientePersona($c, $persMapa),
+                $cliModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? []
+            );
+            usort($clientesActivos, static fn(array $a, array $b): int => strcasecmp((string) $a['nombre_completo'], (string) $b['nombre_completo']));
+            $clientesMapa = hidratarMapaClientes(
+                $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [],
+                $persMapa
+            );
             $marcasMapa = $marcaModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $modelosMapa = $modeloModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
 
@@ -52,9 +62,9 @@ if (isPostRequest()) {
                 $v['id_marca'] = $mod['id_marca'] ?? '';
                 $v['nombre_marca'] = $mar['nombre_marca'] ?? 'Sin marca';
                 $v['nombre_modelo'] = $mod['nombre_modelo'] ?? 'Modelo';
-                $v['cliente_nombre'] = $cli['nombre_razon_social'] ?? 'Cliente';
+                $v['cliente_nombre'] = $cli['nombre_completo'] ?? 'Cliente';
                 $v['cliente_cedula'] = $cli['cedula_rif'] ?? '';
-                $v['cliente_telefono'] = $cli['telefono_whatsapp'] ?? '';
+                $v['cliente_telefono'] = $cli['telefono'] ?? '';
             }
             unset($v);
 
@@ -109,7 +119,11 @@ if (isPostRequest()) {
             $vehModel->setIdVehiculo($idVeh);
             $row = $vehModel->Transaccion(['peticion' => 'obtener'])['data'];
 
-            $cliMapa = $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $cliMapa = hidratarMapaClientes(
+                $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [],
+                $persMapa
+            );
             $marMapa = $marcaModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $modMapa = $modeloModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
 
@@ -191,7 +205,9 @@ if (isPostRequest()) {
 
             $idCli = inputPost('id_cliente');
             $cliModel->setIdCliente($idCli);
-            $cli = $cliModel->Transaccion(['peticion' => 'validar_activo'])['data'];
+            $cliRaw = $cliModel->Transaccion(['peticion' => 'validar_activo'])['data'];
+            $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $cli = hidratarClientePersona($cliRaw, $persMapa);
 
             $idMod = inputPost('id_modelo');
             $modeloModel->setId($idMod);
@@ -216,8 +232,9 @@ if (isPostRequest()) {
             $row['id_marca'] = $mod['id_marca'] ?? '';
             $row['nombre_marca'] = $mar['nombre_marca'] ?? 'Marca';
             $row['nombre_modelo'] = $mod['nombre_modelo'] ?? 'Modelo';
-            $row['cliente_nombre'] = $cli['nombre_razon_social'] ?? 'Cliente';
+            $row['cliente_nombre'] = $cli['nombre_completo'] ?? 'Cliente';
             $row['cliente_cedula'] = $cli['cedula_rif'] ?? '';
+            $row['cliente_telefono'] = $cli['telefono'] ?? '';
 
             registrarBitacora('VEHI', $peticion, 'vehiculo', (string) $row['id_vehiculo'], ['placa' => $row['placa'], 'id_cliente' => $row['id_cliente'] ?? '']);
             jsonResponse([

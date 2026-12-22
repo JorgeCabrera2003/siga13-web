@@ -254,3 +254,51 @@ function formatearMoneda(float|int|string $monto, string $simbolo = '$'): string
 {
     return $simbolo . ' ' . number_format((float) $monto, 2, '.', ',');
 }
+
+function hidratarClientePersona(array $c, array $persMapa): array
+{
+    $p = $persMapa[(string) ($c['id_persona'] ?? '')] ?? [];
+    $c['cedula_rif'] = (string) ($p['cedula_rif'] ?? ($c['cedula_rif'] ?? ''));
+    $c['nombre_completo'] = (string) ($p['nombre_completo'] ?? ($c['nombre_completo'] ?? 'Cliente'));
+    $c['nombre_razon_social'] = $c['nombre_completo'];
+    $c['telefono'] = $p['telefono'] ?? ($c['telefono'] ?? null);
+    return $c;
+}
+
+function hidratarMapaClientes(array $cliMap, array $persMapa): array
+{
+    foreach ($cliMap as $k => $c) {
+        $cliMap[$k] = hidratarClientePersona($c, $persMapa);
+    }
+    return $cliMap;
+}
+
+function hidratarTrabajadorCompleto(array $t, array $persMapa, array $cargosMapa = [], array $espsMapa = []): array
+{
+    $p = $persMapa[(string) ($t['id_persona'] ?? '')] ?? [];
+    $c = !empty($t['id_cargo']) ? ($cargosMapa[(string) $t['id_cargo']] ?? []) : [];
+    $e = !empty($t['id_especialidad']) ? ($espsMapa[(string) $t['id_especialidad']] ?? []) : [];
+
+    $t['cedula_rif'] = (string) ($p['cedula_rif'] ?? ($t['cedula_rif'] ?? ''));
+    $t['cedula'] = $t['cedula_rif'];
+    $t['nombre_completo'] = (string) ($p['nombre_completo'] ?? ($t['nombre_completo'] ?? 'Empleado'));
+    $t['telefono'] = $p['telefono'] ?? ($t['telefono'] ?? null);
+
+    $t['nombre_cargo'] = (string) ($c['nombre_cargo'] ?? ($t['nombre_cargo'] ?? 'Personal'));
+    $t['rol_oficial'] = $t['nombre_cargo'];
+    $t['cargo_descripcion'] = (string) ($c['descripcion'] ?? '');
+    $t['es_operativo_taller'] = (int) ($c['es_operativo_taller'] ?? 1);
+
+    $t['nombre_especialidad'] = (string) ($e['nombre_especialidad'] ?? '');
+    $t['especialidad_principal'] = $t['nombre_especialidad'];
+    $t['especialidad_descripcion'] = (string) ($e['descripcion'] ?? '');
+    return $t;
+}
+
+function hidratarMapaTrabajadores(array $trabMap, array $persMapa, array $cargosMapa = [], array $espsMapa = []): array
+{
+    foreach ($trabMap as $k => $t) {
+        $trabMap[$k] = hidratarTrabajadorCompleto($t, $persMapa, $cargosMapa, $espsMapa);
+    }
+    return $trabMap;
+}

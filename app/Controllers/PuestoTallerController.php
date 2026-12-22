@@ -28,8 +28,11 @@ if (isPostRequest()) {
             $puestos = $puestoModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
             $conteos = $ordenModel->Transaccion(['peticion' => 'conteos_por_puesto'])['data'] ?? [];
             $esps = $espModel->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
+            $espsMapa = $espModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             foreach ($puestos as &$p) {
                 $p['vehiculos_activos'] = $conteos[(string) $p['id_puesto']] ?? 0;
+                $esp = !empty($p['id_especialidad']) ? ($espsMapa[(string) $p['id_especialidad']] ?? null) : null;
+                $p['especialidad_sugerida'] = $esp['nombre_especialidad'] ?? 'General / Multiuso';
             }
             unset($p);
             jsonResponse([
@@ -98,10 +101,15 @@ if (isPostRequest()) {
             if ($peticion === 'modificar') {
                 $puestoModel->setIdPuesto(inputPost('id_puesto'));
             }
+            $idEsp = inputPost('id_especialidad');
+            if ($idEsp !== '') {
+                $espModel->setId($idEsp);
+                $espModel->Transaccion(['peticion' => 'validar_activa']);
+            }
             $puestoModel->setCodigoPuesto(inputPost('codigo_puesto'));
             $puestoModel->setNombrePuesto(inputPost('nombre_puesto'));
             $puestoModel->setZona(inputPost('zona', 'Galpon'));
-            $puestoModel->setEspecialidadSugerida(inputPost('especialidad_sugerida'));
+            $puestoModel->setIdEspecialidad($idEsp !== '' ? $idEsp : null);
             $puestoModel->setPosX((int) inputPost('pos_x', '1'));
             $puestoModel->setPosY((int) inputPost('pos_y', '1'));
             $puestoModel->setEstadoFisico(inputPost('estado_fisico', 'Disponible'));

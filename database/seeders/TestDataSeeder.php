@@ -21,20 +21,25 @@ return new class {
 
         $count = 0;
 
-        // 1. Trabajadores de taller de prueba (si no hay mecánicos aún)
+        // 1. Trabajadores de taller de prueba (Persona + Trabajador normalizado)
         $mecanicos = [
-            ['TRAB-JEF-001', 'V-17888901', 'José Gregorio Ramos', 'Jefe de Mecánica', 'Diagnóstico y Motor', 'sueldo_fijo', 120.00],
-            ['TRAB-MEC-001', 'V-21456789', 'Luis Alberto Pérez', 'Mecánico General', 'Frenos y Tren Delantero', '50_porciento', 0.00],
-            ['TRAB-MEC-002', 'V-23901234', 'Carlos Eduardo Silva', 'Mecánico General', 'Electricidad y Escaneo', '50_porciento', 0.00],
-            ['TRAB-AYU-001', 'V-26112233', 'Andrés Felipe Rojas', 'Ayudante de Mecánica', 'Lubricación y Desarmado', 'sueldo_fijo', 60.00],
+            ['TRAB-JEF-001', 'V-17888901', 'José Gregorio Ramos',  'CARG-SEED-003', 'ESPE-SEED-006', 'sueldo_fijo', 120.00],
+            ['TRAB-MEC-001', 'V-21456789', 'Luis Alberto Pérez',   'CARG-SEED-004', 'ESPE-SEED-003', '50_porciento', 0.00],
+            ['TRAB-MEC-002', 'V-23901234', 'Carlos Eduardo Silva', 'CARG-SEED-004', 'ESPE-SEED-004', '50_porciento', 0.00],
+            ['TRAB-AYU-001', 'V-26112233', 'Andrés Felipe Rojas',  'CARG-SEED-005', 'ESPE-SEED-005', 'sueldo_fijo', 60.00],
         ];
+        $stmtPersTrab = $systemPdo->prepare(
+            'INSERT IGNORE INTO persona (id_persona, cedula_rif, nombre_completo, telefono) VALUES (?, ?, ?, NULL)'
+        );
         $stmtTrab = $systemPdo->prepare(
-            "INSERT IGNORE INTO trabajador
-             (id_trabajador, cedula, nombre_completo, rol_oficial, especialidad_principal, tipo_pago, monto_fijo_semanal_usd, estado)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 1)"
+            'INSERT IGNORE INTO trabajador
+             (id_trabajador, id_persona, id_cargo, id_especialidad, tipo_pago, monto_fijo_semanal_usd, estado)
+             VALUES (?, ?, ?, ?, ?, ?, 1)'
         );
         foreach ($mecanicos as $m) {
-            $stmtTrab->execute($m);
+            $idPers = 'PERS-' . substr(strtoupper(md5($m[1])), 0, 12);
+            $stmtPersTrab->execute([$idPers, $m[1], $m[2]]);
+            $stmtTrab->execute([$m[0], $idPers, $m[3], $m[4], $m[5], $m[6]]);
             $count += $stmtTrab->rowCount();
         }
 
@@ -90,9 +95,13 @@ return new class {
         // 4. Clientes (8) y Vehículos (10)
         $modelosIds = $systemPdo->query("SELECT id_modelo FROM modelo_vehiculo WHERE estado = 1 AND eliminado_en IS NULL ORDER BY id_modelo ASC")->fetchAll(PDO::FETCH_COLUMN);
         $clientes = [];
+        $stmtPersCli = $systemPdo->prepare(
+            'INSERT IGNORE INTO persona (id_persona, cedula_rif, nombre_completo, telefono)
+             VALUES (:id_persona, :cedula_rif, :nombre_completo, :telefono)'
+        );
         $stmtCli = $systemPdo->prepare(
-            "INSERT IGNORE INTO cliente (id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, es_confianza_credito, estado)
-             VALUES (:id_cliente, :cedula_rif, :nombre_razon_social, :telefono_whatsapp, :tipo, :es_confianza_credito, :estado)"
+            'INSERT IGNORE INTO cliente (id_cliente, id_persona, tipo, es_confianza_credito, estado)
+             VALUES (:id_cliente, :id_persona, :tipo, :es_confianza_credito, :estado)'
         );
         $vehiculos = [];
         $stmtVeh = $systemPdo->prepare(
@@ -101,7 +110,19 @@ return new class {
         );
         for ($i = 1; $i <= 8; $i++) {
             $c = $clienteFactory->definition($i);
-            $stmtCli->execute($c);
+            $stmtPersCli->execute([
+                ':id_persona'      => $c['id_persona'],
+                ':cedula_rif'      => $c['cedula_rif'],
+                ':nombre_completo' => $c['nombre_completo'],
+                ':telefono'        => $c['telefono'],
+            ]);
+            $stmtCli->execute([
+                ':id_cliente'           => $c['id_cliente'],
+                ':id_persona'           => $c['id_persona'],
+                ':tipo'                 => $c['tipo'],
+                ':es_confianza_credito' => $c['es_confianza_credito'],
+                ':estado'               => $c['estado'],
+            ]);
             if ($stmtCli->rowCount() > 0) {
                 $clientes[] = $c;
                 $count++;

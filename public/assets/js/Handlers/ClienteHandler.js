@@ -77,13 +77,14 @@ $(() => {
             btns.push(`<button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft btn-cli-eliminar" data-id="${escapeHtml(c.id_cliente)}" data-nombre="${escapeHtml(c.nombre_razon_social)}"><i class="bi bi-trash3"></i><span>Borrar</span></button>`);
         }
 
+        const telTxt = String(c.telefono || '').trim();
         return `
             <tr data-row-id="${escapeHtml(c.id_cliente)}">
                 <td>
-                    <div class="fw-semibold">${escapeHtml(c.nombre_razon_social)}</div>
+                    <div class="fw-semibold">${escapeHtml(c.nombre_completo || c.nombre_razon_social)}</div>
                     <div class="small s13-muted s13-tabular">${escapeHtml(c.cedula_rif)}</div>
                 </td>
-                <td class="small s13-tabular text-nowrap"><i class="bi bi-whatsapp s13-muted me-1" aria-hidden="true"></i>${escapeHtml(c.telefono_whatsapp)}</td>
+                <td class="small s13-tabular text-nowrap"><i class="bi bi-telephone s13-muted me-1" aria-hidden="true"></i>${escapeHtml(telTxt || 'Sin teléfono')}</td>
                 <td>
                     <div class="d-inline-flex flex-wrap gap-1">
                         <span class="badge ${flota ? 's13-badge-info' : 's13-badge-neutral'}">${flota ? 'Flota' : 'Particular'}</span>
@@ -140,8 +141,8 @@ $(() => {
         $inpId.val(c.id_cliente);
         $selDocTipo.val(tipoDoc);
         $inpDocNum.val(numDoc);
-        $inpNombre.val(c.nombre_razon_social);
-        $inpTel.val(c.telefono_whatsapp);
+        $inpNombre.val(c.nombre_completo || c.nombre_razon_social);
+        $inpTel.val(c.telefono || '');
         $selTipo.val(c.tipo || 'Particular');
         $selCredito.val(String(c.es_confianza_credito ?? 0));
         $selEstado.val(String(c.estado ?? 1));
@@ -186,8 +187,8 @@ $(() => {
         const payload = {
             cedula_tipo: String($selDocTipo.val() || 'V'),
             cedula_num: String($inpDocNum.val() || '').trim(),
-            nombre_razon_social: String($inpNombre.val() || '').trim(),
-            telefono_whatsapp: String($inpTel.val() || '').trim(),
+            nombre_completo: String($inpNombre.val() || '').trim(),
+            telefono: String($inpTel.val() || '').trim(),
             tipo: String($selTipo.val() || 'Particular'),
             es_confianza_credito: $selCredito.val(),
         };

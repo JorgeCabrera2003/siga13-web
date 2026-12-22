@@ -905,7 +905,7 @@ function getSteps(page, mode) {
             },
             {
                 element: '#tablaClientes',
-                popover: { title: '2. Cartera y vehículos', description: 'Busca por nombre, cédula, RIF o WhatsApp. También ves cuántos carros tiene registrados cada cliente.', side: 'top' },
+                popover: { title: '2. Cartera y vehículos', description: 'Busca por nombre, cédula, RIF o teléfono. También ves cuántos carros tiene registrados cada cliente.', side: 'top' },
             },
         ];
     }

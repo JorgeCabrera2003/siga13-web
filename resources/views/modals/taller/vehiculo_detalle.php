@@ -70,7 +70,7 @@
                             <div class="fw-bold mb-1" id="detVehCliNombre">—</div>
                             <div class="small s13-muted s13-tabular mb-2" id="detVehCliCedula">—</div>
                             <div class="small s13-tabular mb-2">
-                                <i class="bi bi-whatsapp s13-muted me-1" aria-hidden="true"></i>
+                                <i class="bi bi-telephone s13-muted me-1" aria-hidden="true"></i>
                                 <span id="detVehCliTel">—</span>
                             </div>
                             <div class="d-flex flex-wrap gap-1" id="detVehCliBadges"></div>

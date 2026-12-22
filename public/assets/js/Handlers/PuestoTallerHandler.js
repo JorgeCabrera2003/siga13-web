@@ -36,13 +36,9 @@ $(() => {
     function poblarEspecialidades(valorSel = '') {
         const $sel = $('#especialidad_sugerida');
         const opts = ['<option value="">General / Multiuso</option>'];
-        const existe = espsLista.some((e) => e.nombre_especialidad === valorSel);
         espsLista.forEach((e) => {
-            opts.push(`<option value="${escapeHtml(e.nombre_especialidad)}">${escapeHtml(e.nombre_especialidad)}</option>`);
+            opts.push(`<option value="${escapeHtml(e.id_especialidad)}">${escapeHtml(e.nombre_especialidad)}</option>`);
         });
-        if (valorSel && !existe) {
-            opts.push(`<option value="${escapeHtml(valorSel)}">${escapeHtml(valorSel)}</option>`);
-        }
         $sel.html(opts.join('')).val(valorSel || '');
     }
 
@@ -123,7 +119,7 @@ $(() => {
         }
         espsLista.push(res.data);
         espsLista.sort((a, b) => String(a.nombre_especialidad).localeCompare(String(b.nombre_especialidad)));
-        poblarEspecialidades(res.data.nombre_especialidad);
+        poblarEspecialidades(res.data.id_especialidad);
         mostrarToast('Especialidad creada y seleccionada.', 'success');
         modalAtajoEsp?.hide();
     });
@@ -150,7 +146,7 @@ $(() => {
         $('#codigo_puesto').val(r.codigo_puesto);
         $('#nombre_puesto').val(r.nombre_puesto);
         $('#zona').val(r.zona);
-        poblarEspecialidades(r.especialidad_sugerida || '');
+        poblarEspecialidades(r.id_especialidad || '');
         $('#estado_fisico').val(r.estado_fisico);
         $('#pos_x').val(r.pos_x || 1);
         $('#pos_y').val(r.pos_y || 1);
@@ -165,7 +161,7 @@ $(() => {
             codigo_puesto: $('#codigo_puesto').val(),
             nombre_puesto: $('#nombre_puesto').val(),
             zona: $('#zona').val(),
-            especialidad_sugerida: $('#especialidad_sugerida').val(),
+            id_especialidad: $('#especialidad_sugerida').val(),
             estado_fisico: $('#estado_fisico').val(),
             pos_x: $('#pos_x').val(),
             pos_y: $('#pos_y').val(),

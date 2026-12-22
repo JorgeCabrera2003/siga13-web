@@ -32,10 +32,10 @@
                     </div>
 
                     <div class="col-12 col-sm-6">
-                        <label for="cli_telefono" class="form-label fw-semibold small">Teléfono / WhatsApp <span class="s13-req">*</span></label>
+                        <label for="cli_telefono" class="form-label fw-semibold small">Número telefónico <span class="s13-req">*</span></label>
                         <div class="input-group has-validation">
-                            <span class="input-group-text"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
-                            <input type="text" id="cli_telefono" name="telefono_whatsapp" class="form-control"
+                            <span class="input-group-text"><i class="bi bi-telephone" aria-hidden="true"></i></span>
+                            <input type="text" id="cli_telefono" name="telefono" class="form-control"
                                    placeholder="0414-1234567" maxlength="20" inputmode="tel" required>
                             <div class="invalid-feedback">Teléfono inválido (ej. 0414-1234567).</div>
                         </div>

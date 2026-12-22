@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Core\Database;
 use App\Models\Security\Imagen;
 use App\Models\Security\Usuario;
 use App\Models\System\CargoTrabajador;
 use App\Models\System\EspecialidadTrabajador;
+use App\Models\System\Persona;
 use App\Models\System\Trabajador;
 
 verificarSesion();
@@ -20,6 +22,7 @@ if (isPostRequest()) {
 
     try {
         $trabModel = new Trabajador();
+        $persModel = new Persona();
         $cargoModel = new CargoTrabajador();
         $espModel = new EspecialidadTrabajador();
         $usuModel = new Usuario();
@@ -27,6 +30,7 @@ if (isPostRequest()) {
 
         if ($peticion === 'listar') {
             $trabajadores = $trabModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
+            $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $cargosActivos = $cargoModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
             $cargosMapa = $cargoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $espsActivas = $espModel->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
@@ -35,23 +39,17 @@ if (isPostRequest()) {
             $imgUrls = $imgModel->Transaccion(['peticion' => 'mapa_urls'])['data'] ?? [];
 
             foreach ($trabajadores as &$t) {
+                $t = hidratarTrabajadorCompleto($t, $persMapa, $cargosMapa, $espsMapa);
                 $idImg = (string) ($t['id_imagen'] ?? '');
                 $t['foto_url'] = $idImg !== '' ? ($imgUrls[$idImg] ?? null) : null;
                 $t['tiene_usuario'] = isset($vinculados[(string) $t['id_trabajador']]);
-                $cargoRow = !empty($t['id_cargo']) ? ($cargosMapa[(string) $t['id_cargo']] ?? null) : null;
-                $espRow = !empty($t['id_especialidad']) ? ($espsMapa[(string) $t['id_especialidad']] ?? null) : null;
-                if ($cargoRow) {
-                    $t['rol_oficial'] = $cargoRow['nombre_cargo'];
-                    $t['cargo_descripcion'] = $cargoRow['descripcion'] ?? '';
-                }
-                if ($espRow) {
-                    $t['especialidad_principal'] = $espRow['nombre_especialidad'];
-                    $t['especialidad_descripcion'] = $espRow['descripcion'] ?? '';
-                } else {
-                    $t['especialidad_descripcion'] = '';
-                }
             }
             unset($t);
+
+            usort($trabajadores, static function (array $a, array $b): int {
+                $cmpEst = ((int) ($b['estado'] ?? 0)) <=> ((int) ($a['estado'] ?? 0));
+                return $cmpEst !== 0 ? $cmpEst : strcasecmp((string) $a['nombre_completo'], (string) $b['nombre_completo']);
+            });
 
             jsonResponse([
                 'ok'        => true,
@@ -89,8 +87,12 @@ if (isPostRequest()) {
 
         if ($peticion === 'obtener') {
             $trabModel->setIdTrabajador(inputPost('id_trabajador'));
-            $res = $trabModel->Transaccion(['peticion' => 'obtener']);
-            $row = $res['data'];
+            $row = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+            $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $cargosMapa = $cargoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $espsMapa = $espModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $row = hidratarTrabajadorCompleto($row, $persMapa, $cargosMapa, $espsMapa);
+
             $imgUrls = $imgModel->Transaccion(['peticion' => 'mapa_urls'])['data'] ?? [];
             $idImg = (string) ($row['id_imagen'] ?? '');
             $row['foto_url'] = $idImg !== '' ? ($imgUrls[$idImg] ?? null) : null;
@@ -113,46 +115,40 @@ if (isPostRequest()) {
         }
 
         if (in_array($peticion, ['registrar', 'modificar'], true)) {
-            if ($peticion === 'modificar') {
-                $trabModel->setIdTrabajador(inputPost('id_trabajador'));
-                $trabModel->setEstado(inputPostInt('estado', 1));
-            }
-
             $tipoDoc = inputPost('cedula_tipo', 'V');
             $numDoc = inputPost('cedula_num');
             $cedulaCompleta = $numDoc !== ''
                 ? normalizarCedulaRif($tipoDoc, $numDoc, 'Cédula')
                 : normalizarCedulaRif(inputPost('cedula'), '', 'Cédula');
 
-            $trabModel->setCedula($cedulaCompleta);
-            $trabModel->setNombreCompleto(inputPost('nombre_completo'));
             $idCargo = inputPost('id_cargo');
-            $cargoDesc = '';
-            if ($idCargo !== '') {
-                $cargoModel->setId($idCargo);
-                $cargoRow = $cargoModel->Transaccion(['peticion' => 'validar_activo'])['data'];
-                $trabModel->setIdCargo($idCargo);
-                $trabModel->setRolOficial((string) $cargoRow['nombre_cargo']);
-                $cargoDesc = (string) ($cargoRow['descripcion'] ?? '');
-            } else {
-                $trabModel->setIdCargo(null);
-                $trabModel->setRolOficial(inputPost('rol_oficial', 'Mecánico General'));
+            if ($idCargo === '') {
+                jsonError('Selecciona un cargo oficial del catálogo.', 422);
             }
+            $cargoModel->setId($idCargo);
+            $cargoRow = $cargoModel->Transaccion(['peticion' => 'validar_activo'])['data'];
 
             $idEsp = inputPost('id_especialidad');
-            $espDesc = '';
+            $espRow = null;
             if ($idEsp !== '') {
                 $espModel->setId($idEsp);
                 $espRow = $espModel->Transaccion(['peticion' => 'validar_activa'])['data'];
-                $trabModel->setIdEspecialidad($idEsp);
-                $trabModel->setEspecialidadPrincipal((string) $espRow['nombre_especialidad']);
-                $espDesc = (string) ($espRow['descripcion'] ?? '');
-            } else {
-                $trabModel->setIdEspecialidad(null);
-                $trabModel->setEspecialidadPrincipal(inputPost('especialidad_principal'));
             }
+
+            $persModel->setCedulaRif($cedulaCompleta);
+            $persModel->setNombreCompleto(inputPost('nombre_completo'));
+            $persModel->setTelefono(inputPost('telefono'));
+            $persModel->setSoloGuardarSiVieneTelefono(1);
+
+            $trabModel->setIdCargo($idCargo);
+            $trabModel->setIdEspecialidad($idEsp !== '' ? $idEsp : null);
             $trabModel->setTipoPago(inputPost('tipo_pago', '50_porciento'));
             $trabModel->setMontoFijoSemanalUsd(inputPost('monto_fijo_semanal_usd', '0'));
+
+            if ($peticion === 'modificar') {
+                $trabModel->setIdTrabajador(inputPost('id_trabajador'));
+                $trabModel->setEstado(inputPostInt('estado', 1));
+            }
 
             $fotoUrl = null;
             if (!empty($_FILES['foto']['tmp_name'])) {
@@ -165,8 +161,28 @@ if (isPostRequest()) {
                 $fotoUrl = (string) ($imgRes['data']['url_acceso'] ?? '');
             }
 
-            $res = $trabModel->Transaccion(['peticion' => $peticion]);
-            $row = $res['data'];
+            $res = Database::ejecutarEnTransaccion('system', static function () use ($peticion, $persModel, $trabModel): array {
+                if ($peticion === 'registrar') {
+                    $persRow = $persModel->Transaccion(['peticion' => 'guardar_por_cedula'])['data'];
+                    $trabModel->setIdPersona((string) $persRow['id_persona']);
+                    $trabRes = $trabModel->Transaccion(['peticion' => 'registrar']);
+                    return ['res' => $trabRes, 'persona' => $persRow];
+                }
+
+                $actual = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+                $persModel->setIdPersona((string) $actual['id_persona']);
+                $persRow = $persModel->Transaccion(['peticion' => 'modificar'])['data'];
+                $trabModel->setIdPersona((string) $persRow['id_persona']);
+                $trabRes = $trabModel->Transaccion(['peticion' => 'modificar']);
+                return ['res' => $trabRes, 'persona' => $persRow];
+            });
+
+            $trabRes = $res['res'];
+            $persRow = $res['persona'];
+            $cargosMap = [$idCargo => $cargoRow];
+            $espsMap = ($idEsp !== '' && $espRow) ? [$idEsp => $espRow] : [];
+            $row = hidratarTrabajadorCompleto($trabRes['data'], [(string) $persRow['id_persona'] => $persRow], $cargosMap, $espsMap);
+
             if ($fotoUrl !== null) {
                 $row['foto_url'] = $fotoUrl;
             } elseif (!empty($row['id_imagen'])) {
@@ -178,16 +194,14 @@ if (isPostRequest()) {
 
             $vinculados = array_flip($usuModel->Transaccion(['peticion' => 'trabajadores_vinculados'])['data'] ?? []);
             $row['tiene_usuario'] = isset($vinculados[(string) $row['id_trabajador']]);
-            $row['cargo_descripcion'] = $cargoDesc;
-            $row['especialidad_descripcion'] = $espDesc;
 
-            registrarBitacora('TRAB', $peticion, 'trabajador', (string) $row['id_trabajador'], ['nombre' => $row['nombre_completo'], 'rol' => $row['rol_oficial'] ?? '']);
+            registrarBitacora('TRAB', $peticion, 'trabajador', (string) $row['id_trabajador'], ['nombre' => $row['nombre_completo'], 'cargo' => $row['nombre_cargo']]);
             jsonResponse([
                 'ok'        => true,
-                'resultado' => $res['resultado'],
-                'mensaje'   => $res['mensaje'],
+                'resultado' => $trabRes['resultado'],
+                'mensaje'   => $trabRes['mensaje'],
                 'data'      => $row,
-            ], (int) $res['resultado']);
+            ], (int) $trabRes['resultado']);
         }
 
         jsonError('Petición no válida.', 400);

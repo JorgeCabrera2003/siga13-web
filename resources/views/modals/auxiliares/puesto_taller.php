@@ -39,7 +39,7 @@
                                 <i class="bi bi-plus-lg"></i><span>Nueva</span>
                             </button>
                         </div>
-                        <select id="especialidad_sugerida" name="especialidad_sugerida" class="form-select">
+                        <select id="especialidad_sugerida" name="id_especialidad" class="form-select">
                             <option value="">General / Multiuso</option>
                         </select>
                     </div>

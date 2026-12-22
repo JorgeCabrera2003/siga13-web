@@ -464,7 +464,7 @@ return [
         'Cliente' => [
             'titulo'    => 'Cartera de Clientes',
             'icono'     => 'bi-person-vcard',
-            'resumen'   => 'Registra los datos del dueño o empresa con su cédula o RIF, WhatsApp y autorización de crédito sin repetir registros.',
+            'resumen'   => 'Registra los datos del dueño o empresa con su cédula o RIF, número telefónico y autorización de crédito sin repetir registros.',
             'secciones' => [
                 [
                     'id'            => 'rapido',

@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Models\Security\Imagen;
 use App\Models\Security\Rol;
 use App\Models\Security\Usuario;
+use App\Models\System\CargoTrabajador;
+use App\Models\System\EspecialidadTrabajador;
+use App\Models\System\Persona;
 use App\Models\System\Trabajador;
 
 verificarSesion();
@@ -21,23 +24,32 @@ if (isPostRequest()) {
     try {
         $usuModel = new Usuario();
         $trabModel = new Trabajador();
+        $persModel = new Persona();
+        $cargoModel = new CargoTrabajador();
+        $espModel = new EspecialidadTrabajador();
         $rolModel = new Rol();
 
         if ($peticion === 'listar_admin') {
             $usuarios = $usuModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
             $rolesActivos = $rolModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
             $rolesMapa = $rolModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
-            $trabMapa = $trabModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $cargosMapa = $cargoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $espsMapa = $espModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $trabMapa = hidratarMapaTrabajadores(
+                $trabModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [],
+                $persMapa, $cargosMapa, $espsMapa
+            );
             $imgUrls = (new Imagen())->Transaccion(['peticion' => 'mapa_urls'])['data'] ?? [];
 
             foreach ($usuarios as &$u) {
                 $r = $rolesMapa[(string) $u['id_rol']] ?? [];
                 $t = $trabMapa[(string) ($u['id_trabajador'] ?? '')] ?? [];
                 $u['nombre_completo'] = $t['nombre_completo'] ?? ('@' . $u['username']);
-                $u['cedula'] = $t['cedula'] ?? '';
+                $u['cedula'] = $t['cedula_rif'] ?? '';
                 $u['nombre_rol'] = $r['nombre_rol'] ?? 'Sin rol';
-                $u['rol_oficial'] = $t['rol_oficial'] ?? 'Empleado';
-                $u['especialidad_principal'] = $t['especialidad_principal'] ?? '';
+                $u['rol_oficial'] = $t['nombre_cargo'] ?? 'Empleado';
+                $u['especialidad_principal'] = $t['nombre_especialidad'] ?? '';
                 $u['foto_url'] = !empty($u['id_imagen']) ? ($imgUrls[(string) $u['id_imagen']] ?? null) : null;
             }
             unset($u);
@@ -47,11 +59,18 @@ if (isPostRequest()) {
 
         if ($peticion === 'empleados_disponibles') {
             $activos = $trabModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $cargosMapa = $cargoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $espsMapa = $espModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $vinculados = array_flip($usuModel->Transaccion(['peticion' => 'trabajadores_vinculados'])['data'] ?? []);
-            $disponibles = array_values(array_filter(
-                $activos,
-                static fn(array $t): bool => !isset($vinculados[(string) $t['id_trabajador']])
-            ));
+            $disponibles = [];
+            foreach ($activos as $t) {
+                if (isset($vinculados[(string) $t['id_trabajador']])) {
+                    continue;
+                }
+                $disponibles[] = hidratarTrabajadorCompleto($t, $persMapa, $cargosMapa, $espsMapa);
+            }
+            usort($disponibles, static fn(array $a, array $b): int => strcasecmp((string) $a['nombre_completo'], (string) $b['nombre_completo']));
             jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $disponibles]);
         }
 
@@ -65,11 +84,15 @@ if (isPostRequest()) {
 
             if (!empty($u['id_trabajador'])) {
                 $trabModel->setIdTrabajador((string) $u['id_trabajador']);
-                $t = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+                $tRaw = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+                $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+                $cargosMapa = $cargoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+                $espsMapa = $espModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+                $t = hidratarTrabajadorCompleto($tRaw, $persMapa, $cargosMapa, $espsMapa);
                 $u['nombre_completo'] = $t['nombre_completo'] ?? ('@' . $u['username']);
-                $u['cedula'] = $t['cedula'] ?? '';
-                $u['rol_oficial'] = $t['rol_oficial'];
-                $u['especialidad_principal'] = $t['especialidad_principal'];
+                $u['cedula'] = $t['cedula_rif'] ?? '';
+                $u['rol_oficial'] = $t['nombre_cargo'];
+                $u['especialidad_principal'] = $t['nombre_especialidad'];
             } else {
                 $u['nombre_completo'] = '@' . $u['username'];
                 $u['cedula'] = '';
@@ -108,10 +131,12 @@ if (isPostRequest()) {
                 jsonError('El rol seleccionado está suspendido.', 409);
             }
 
+            $persTrab = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'][(string) ($trab['id_persona'] ?? '')] ?? [];
             $nombreReq = inputPost('nombre_completo');
-            if ($nombreReq !== '' && $nombreReq !== (string) $trab['nombre_completo']) {
-                $trabModel->setNombreCompleto($nombreReq);
-                $trabModel->Transaccion(['peticion' => 'actualizar_nombre']);
+            if ($nombreReq !== '' && $nombreReq !== (string) ($persTrab['nombre_completo'] ?? '')) {
+                $persModel->setIdPersona((string) $trab['id_persona']);
+                $persModel->setNombreCompleto($nombreReq);
+                $persModel->Transaccion(['peticion' => 'actualizar_nombre']);
             }
 
             $usuModel->setIdTrabajador($idTrab);
@@ -146,8 +171,10 @@ if (isPostRequest()) {
             $nombreReq = inputPost('nombre_completo');
             if ($nombreReq !== '' && !empty($uActual['id_trabajador'])) {
                 $trabModel->setIdTrabajador((string) $uActual['id_trabajador']);
-                $trabModel->setNombreCompleto($nombreReq);
-                $trabModel->Transaccion(['peticion' => 'actualizar_nombre']);
+                $tRow = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+                $persModel->setIdPersona((string) $tRow['id_persona']);
+                $persModel->setNombreCompleto($nombreReq);
+                $persModel->Transaccion(['peticion' => 'actualizar_nombre']);
             }
 
             $usuModel->setIdRol($idRol);

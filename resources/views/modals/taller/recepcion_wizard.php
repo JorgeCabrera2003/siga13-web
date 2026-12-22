@@ -78,9 +78,9 @@
                             </div>
 
                             <div class="col-12 col-sm-4">
-                                <label for="rec_rap_tel" class="form-label fw-semibold small">WhatsApp <span class="s13-muted fw-normal">(opc.)</span></label>
+                                <label for="rec_rap_tel" class="form-label fw-semibold small">Teléfono <span class="s13-muted fw-normal">(opc.)</span></label>
                                 <div class="input-group has-validation">
-                                    <span class="input-group-text"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+                                    <span class="input-group-text"><i class="bi bi-telephone" aria-hidden="true"></i></span>
                                     <input type="text" id="rec_rap_tel" name="rap_telefono" class="form-control" placeholder="0414-0000000" maxlength="20" inputmode="tel">
                                     <div class="invalid-feedback">Teléfono inválido (ej. 0414-1234567).</div>
                                 </div>
@@ -300,7 +300,7 @@
                         <div class="col-12">
                             <label for="rec_observaciones" class="form-label fw-semibold small">Observaciones adicionales del cliente <span class="s13-muted fw-normal">(opc.)</span></label>
                             <input type="text" id="rec_observaciones" name="observaciones_cliente" class="form-control" maxlength="280"
-                                   placeholder="Ej. Avisar por WhatsApp antes de cambiar repuestos.">
+                                   placeholder="Ej. Llamar por teléfono antes de cambiar repuestos.">
                         </div>
                     </div>
                 </div>

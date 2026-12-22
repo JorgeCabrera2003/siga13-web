@@ -73,9 +73,9 @@
                                 </div>
 
                                 <div class="col-12 col-sm-4">
-                                    <label for="rap_tel" class="form-label fw-semibold small">WhatsApp <span class="s13-muted fw-normal">(opc.)</span></label>
+                                    <label for="rap_tel" class="form-label fw-semibold small">Teléfono <span class="s13-muted fw-normal">(opc.)</span></label>
                                     <div class="input-group has-validation">
-                                        <span class="input-group-text"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+                                        <span class="input-group-text"><i class="bi bi-telephone" aria-hidden="true"></i></span>
                                         <input type="text" id="rap_tel" class="form-control" placeholder="0414-0000000" maxlength="20" inputmode="tel">
                                         <div class="invalid-feedback">Teléfono inválido (ej. 0414-1234567).</div>
                                     </div>

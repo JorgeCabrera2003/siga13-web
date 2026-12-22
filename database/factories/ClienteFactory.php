@@ -13,13 +13,14 @@ return new class {
         $numCed = $esFlota ? $faker->numberBetween(30000000, 49999999) : $faker->numberBetween(10000000, 29999999);
 
         return array_merge([
-            'id_cliente'          => generarIdEntidad('cliente', 'ADMI', $index),
-            'cedula_rif'          => "{$prefCed}-{$numCed}",
-            'nombre_razon_social' => $esFlota ? $faker->company() : $faker->name(),
-            'telefono_whatsapp'   => '04' . $faker->randomElement(['12', '14', '16', '24', '26']) . '-' . $faker->numerify('#######'),
-            'tipo'                => $esFlota ? 'Flota' : 'Particular',
-            'es_confianza_credito'=> $esFlota ? 1 : 0,
-            'estado'              => 1,
+            'id_cliente'           => generarIdEntidad('cliente', 'ADMI', $index),
+            'id_persona'           => generarIdEntidad('persona', 'ADMI', $index),
+            'cedula_rif'           => "{$prefCed}-{$numCed}",
+            'nombre_completo'      => $esFlota ? $faker->company() : $faker->name(),
+            'telefono'             => '04' . $faker->randomElement(['12', '14', '16', '24', '26']) . '-' . $faker->numerify('#######'),
+            'tipo'                 => $esFlota ? 'Flota' : 'Particular',
+            'es_confianza_credito' => $esFlota ? 1 : 0,
+            'estado'               => 1,
         ], $overrides);
     }
 };

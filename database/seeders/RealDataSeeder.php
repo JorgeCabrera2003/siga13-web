@@ -11,20 +11,20 @@ return new class {
     {
         $count = 0;
 
-        // 1. Catálogo real de servicios del taller
+        // 1. Catálogo real de servicios del taller (normalizado hacia id_especialidad)
         $servicios = [
-            ['SERV-001', 'Cambio de Aceite y Filtro', 'Cambio de aceite', 15.00, 5000, 6],
-            ['SERV-002', 'Escaneo Automotriz Computarizado', 'Electricidad', 30.00, null, null],
-            ['SERV-003', 'Mantenimiento de Frenos (4 ruedas)', 'Frenos', 45.00, 20000, 12],
-            ['SERV-004', 'Revisión y Ajuste de Tren Delantero', 'Tren delantero', 40.00, 15000, 12],
-            ['SERV-005', 'Limpieza de Inyectores por Ultrasonido', 'Cambio de aceite', 35.00, 20000, 12],
-            ['SERV-006', 'Cambio de Kit de Tiempo', 'Motor', 90.00, 60000, 36],
-            ['SERV-007', 'Cambio de Kit de Croche / Embrague', 'Caja', 85.00, null, null],
-            ['SERV-008', 'Diagnóstico de Sistema Eléctrico', 'Electricidad', 30.00, null, null],
+            ['SERV-001', 'Cambio de Aceite y Filtro', 'ESPE-SEED-005', 15.00, 5000, 6],
+            ['SERV-002', 'Escaneo Automotriz Computarizado', 'ESPE-SEED-004', 30.00, null, null],
+            ['SERV-003', 'Mantenimiento de Frenos (4 ruedas)', 'ESPE-SEED-003', 45.00, 20000, 12],
+            ['SERV-004', 'Revisión y Ajuste de Tren Delantero', 'ESPE-SEED-003', 40.00, 15000, 12],
+            ['SERV-005', 'Limpieza de Inyectores por Ultrasonido', 'ESPE-SEED-005', 35.00, 20000, 12],
+            ['SERV-006', 'Cambio de Kit de Tiempo', 'ESPE-SEED-002', 90.00, 60000, 36],
+            ['SERV-007', 'Cambio de Kit de Croche / Embrague', 'ESPE-SEED-002', 85.00, null, null],
+            ['SERV-008', 'Diagnóstico de Sistema Eléctrico', 'ESPE-SEED-004', 30.00, null, null],
         ];
         $stmtServ = $systemPdo->prepare(
             "INSERT IGNORE INTO catalogo_servicio
-             (id_servicio, nombre_servicio, especialidad_requerida, precio_mano_obra_ref_usd, km_intervalo_sugerido, meses_intervalo_sugerido, estado)
+             (id_servicio, nombre_servicio, id_especialidad, precio_mano_obra_ref_usd, km_intervalo_sugerido, meses_intervalo_sugerido, estado)
              VALUES (?, ?, ?, ?, ?, ?, 1)"
         );
         foreach ($servicios as $s) {

@@ -85,8 +85,8 @@ final class Papelera extends Database
             'db'       => 'system',
             'etiqueta' => 'Clientes',
             'pk'       => 'id_cliente',
-            'nombre'   => 'nombre_razon_social',
-            'detalle'  => "CONCAT(cedula_rif, ' · ', tipo)",
+            'nombre'   => "(SELECT p.nombre_completo FROM persona p WHERE p.id_persona = base.id_persona LIMIT 1)",
+            'detalle'  => "CONCAT(COALESCE((SELECT p.cedula_rif FROM persona p WHERE p.id_persona = base.id_persona LIMIT 1), ''), ' · ', base.tipo)",
             'tiene_estado' => true,
         ],
         'vehiculo' => [
@@ -101,8 +101,8 @@ final class Papelera extends Database
             'db'       => 'system',
             'etiqueta' => 'Trabajadores',
             'pk'       => 'id_trabajador',
-            'nombre'   => 'nombre_completo',
-            'detalle'  => "CONCAT(cedula, ' · ', rol_oficial)",
+            'nombre'   => "(SELECT p.nombre_completo FROM persona p WHERE p.id_persona = base.id_persona LIMIT 1)",
+            'detalle'  => "CONCAT(COALESCE((SELECT p.cedula_rif FROM persona p WHERE p.id_persona = base.id_persona LIMIT 1), ''), ' · ', COALESCE((SELECT c.nombre_cargo FROM cargo_trabajador c WHERE c.id_cargo = base.id_cargo LIMIT 1), ''))",
             'tiene_estado' => true,
         ],
         'cargo_trabajador' => [
@@ -163,9 +163,9 @@ final class Papelera extends Database
                            {$cfg['detalle']} AS detalle_elemento,
                            eliminado_por,
                            eliminado_en
-                    FROM `{$tabla}`
-                    WHERE eliminado_en IS NOT NULL
-                    ORDER BY eliminado_en DESC";
+                    FROM `{$tabla}` AS base
+                    WHERE base.eliminado_en IS NOT NULL
+                    ORDER BY base.eliminado_en DESC";
             foreach ($pdo->query($sql)->fetchAll() as $row) {
                 $items[] = $row;
             }

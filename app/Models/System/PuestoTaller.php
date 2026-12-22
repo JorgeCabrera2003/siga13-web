@@ -25,7 +25,7 @@ final class PuestoTaller extends Database
     private string $codigoPuesto = '';
     private string $nombrePuesto = '';
     private string $zona = 'Galpon';
-    private string $especialidadSugerida = '';
+    private ?string $idEspecialidad = null;
     private int $posX = 1;
     private int $posY = 1;
     private string $estadoFisico = 'Disponible';
@@ -41,9 +41,11 @@ final class PuestoTaller extends Database
     }
     public function setNombrePuesto(string $val): void { $this->nombrePuesto = $this->validarPatron($val, 'nombre_objeto', 'Nombre del puesto'); }
     public function setZona(string $val): void { $this->zona = $val === 'Espera_Frente' ? 'Espera_Frente' : 'Galpon'; }
-    public function setEspecialidadSugerida(string $val): void
+    public function setIdEspecialidad(?string $val): void
     {
-        $this->especialidadSugerida = $this->validarPatron($val, 'nombre_objeto', 'Especialidad sugerida', false);
+        $this->idEspecialidad = ($val === null || trim($val) === '')
+            ? null
+            : $this->validarPatron($val, 'id', 'Especialidad');
     }
     public function setPosX(int $val): void { $this->posX = max(1, min(12, $val)); }
     public function setPosY(int $val): void { $this->posY = max(1, min(12, $val)); }
@@ -73,7 +75,7 @@ final class PuestoTaller extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_puesto, codigo_puesto, nombre_puesto, zona, especialidad_sugerida, pos_x, pos_y, estado_fisico
+            'SELECT id_puesto, codigo_puesto, nombre_puesto, zona, id_especialidad, pos_x, pos_y, estado_fisico
              FROM puesto_taller
              WHERE eliminado_en IS NULL
              ORDER BY zona ASC, pos_y ASC, pos_x ASC, codigo_puesto ASC'
@@ -86,7 +88,7 @@ final class PuestoTaller extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            "SELECT id_puesto, codigo_puesto, nombre_puesto, zona, especialidad_sugerida, pos_x, pos_y, estado_fisico
+            "SELECT id_puesto, codigo_puesto, nombre_puesto, zona, id_especialidad, pos_x, pos_y, estado_fisico
              FROM puesto_taller
              WHERE eliminado_en IS NULL AND estado_fisico <> 'Inactivo'
              ORDER BY zona ASC, pos_y ASC, pos_x ASC, codigo_puesto ASC"
@@ -150,14 +152,14 @@ final class PuestoTaller extends Database
 
             $id = self::generarId('PUES');
             $pdo->prepare(
-                'INSERT INTO puesto_taller (id_puesto, codigo_puesto, nombre_puesto, zona, especialidad_sugerida, pos_x, pos_y, estado_fisico)
+                'INSERT INTO puesto_taller (id_puesto, codigo_puesto, nombre_puesto, zona, id_especialidad, pos_x, pos_y, estado_fisico)
                  VALUES (:id, :cod, :nom, :zona, :esp, :x, :y, :est)'
             )->execute([
                 ':id'   => $id,
                 ':cod'  => $this->codigoPuesto,
                 ':nom'  => $this->nombrePuesto,
                 ':zona' => $this->zona,
-                ':esp'  => $this->especialidadSugerida ?: 'General',
+                ':esp'  => $this->idEspecialidad,
                 ':x'    => $this->posX,
                 ':y'    => $this->posY,
                 ':est'  => $this->estadoFisico,
@@ -179,14 +181,14 @@ final class PuestoTaller extends Database
 
             $pdo->prepare(
                 'UPDATE puesto_taller
-                 SET codigo_puesto = :cod, nombre_puesto = :nom, zona = :zona, especialidad_sugerida = :esp, pos_x = :x, pos_y = :y, estado_fisico = :est
+                 SET codigo_puesto = :cod, nombre_puesto = :nom, zona = :zona, id_especialidad = :esp, pos_x = :x, pos_y = :y, estado_fisico = :est
                  WHERE id_puesto = :id AND eliminado_en IS NULL'
             )->execute([
                 ':id'   => $this->idPuesto,
                 ':cod'  => $this->codigoPuesto,
                 ':nom'  => $this->nombrePuesto,
                 ':zona' => $this->zona,
-                ':esp'  => $this->especialidadSugerida ?: 'General',
+                ':esp'  => $this->idEspecialidad,
                 ':x'    => $this->posX,
                 ':y'    => $this->posY,
                 ':est'  => $this->estadoFisico,

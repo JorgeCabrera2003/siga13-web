@@ -8,6 +8,7 @@ use App\Models\Security\Permiso;
 use App\Models\Security\Rol;
 use App\Models\Security\Sesion;
 use App\Models\Security\Usuario;
+use App\Models\System\Persona;
 use App\Models\System\Trabajador;
 
 iniciarSesionSegura();
@@ -29,8 +30,10 @@ if (isPostRequest()) {
             $trabModel = new Trabajador();
             $trabModel->setIdTrabajador((string) $userData['id_trabajador']);
             $trab = $trabModel->Transaccion(['peticion' => 'obtener'])['data'] ?? [];
-            $userData['nombre_completo'] = $trab['nombre_completo'] ?? $userData['username'];
-            $userData['cedula'] = $trab['cedula'] ?? '';
+            $persMapa = (new Persona())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $trab = hidratarTrabajadorCompleto($trab, $persMapa);
+            $userData['nombre_completo'] = $trab['nombre_completo'] ?: $userData['username'];
+            $userData['cedula'] = $trab['cedula_rif'] ?? '';
         } else {
             $userData['nombre_completo'] = $userData['username'];
             $userData['cedula'] = '';

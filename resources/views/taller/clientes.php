@@ -12,13 +12,13 @@
     <div class="p-3">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="tablaClientes"
-                   data-search-placeholder="Buscar por nombre, cédula, RIF o WhatsApp..."
+                   data-search-placeholder="Buscar por nombre, cédula, RIF o teléfono..."
                    data-can-edit="<?= tienePermiso('CLIE', 'puede_editar') ? '1' : '0' ?>"
                    data-can-delete="<?= tienePermiso('CLIE', 'puede_eliminar') ? '1' : '0' ?>">
                 <thead>
                     <tr>
                         <th>Cliente</th>
-                        <th>WhatsApp</th>
+                        <th>Teléfono</th>
                         <th>Tipo y Crédito</th>
                         <th>Vehículos</th>
                         <th>Estado</th>

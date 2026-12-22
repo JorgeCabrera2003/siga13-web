@@ -21,7 +21,7 @@
             </div>
             <div class="small pt-2 border-top d-flex flex-column gap-1">
                 <div class="d-flex align-items-center gap-1"><i class="bi bi-person s13-topbar-icon" aria-hidden="true"></i><strong>Cliente:</strong> <span id="drawerCliente">—</span></div>
-                <div class="d-flex align-items-center gap-1"><i class="bi bi-whatsapp" style="color: var(--s13-status-success-text);" aria-hidden="true"></i><strong>Teléfono:</strong> <span id="drawerTelefono" class="s13-tabular">—</span></div>
+                <div class="d-flex align-items-center gap-1"><i class="bi bi-telephone" style="color: var(--s13-status-success-text);" aria-hidden="true"></i><strong>Teléfono:</strong> <span id="drawerTelefono" class="s13-tabular">—</span></div>
                 <div class="d-flex align-items-center gap-1"><i class="bi bi-clock s13-muted" aria-hidden="true"></i><strong>Ingreso:</strong> <span id="drawerIngreso" class="s13-tabular">—</span></div>
             </div>
         </div>

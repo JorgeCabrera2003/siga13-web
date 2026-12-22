@@ -112,7 +112,7 @@ $(() => {
         const vin = String(v.serial_carroceria || '').trim();
         const vinTip = vin ? `Serial VIN: ${vin}` : 'Sin serial VIN registrado';
         const telCli = String(v.cliente_telefono || '').trim();
-        const cliTip = telCli ? `WhatsApp: ${telCli}` : 'Sin teléfono registrado';
+        const cliTip = telCli ? `Teléfono: ${telCli}` : 'Sin teléfono registrado';
 
         const btns = [
             `<button type="button" class="btn btn-sm s13-btn-ghost btn-veh-ver" data-id="${escapeHtml(v.id_vehiculo)}" title="Ver ficha completa"><i class="bi bi-eye"></i><span>Ver</span></button>`,
@@ -315,9 +315,9 @@ $(() => {
         $('#detVehKm').text(`${Number(v.kilometraje_actual || 0).toLocaleString('es-VE')} km`);
         $('#detVehSerial').text(v.serial_carroceria || 'No registrado');
 
-        $('#detVehCliNombre').text(c.nombre_razon_social || 'Cliente no vinculado');
+        $('#detVehCliNombre').text(c.nombre_completo || c.nombre_razon_social || 'Cliente no vinculado');
         $('#detVehCliCedula').text(c.cedula_rif || '—');
-        $('#detVehCliTel').text(c.telefono_whatsapp || 'Sin teléfono');
+        $('#detVehCliTel').text(c.telefono || 'Sin teléfono');
         const cliBadges = [];
         if (c.tipo) {
             cliBadges.push(`<span class="badge ${c.tipo === 'Flota' ? 's13-badge-info' : 's13-badge-neutral'}">${escapeHtml(c.tipo)}</span>`);

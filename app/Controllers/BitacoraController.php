@@ -6,6 +6,7 @@ use App\Models\Security\Bitacora;
 use App\Models\Security\Modulo;
 use App\Models\Security\Rol;
 use App\Models\Security\Usuario;
+use App\Models\System\Persona;
 use App\Models\System\Trabajador;
 
 verificarSesion();
@@ -35,7 +36,10 @@ if (isPostRequest()) {
             $res = $bitaModel->Transaccion(['peticion' => 'listar']);
 
             $usuMapa = $usuModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
-            $trabMapa = (new Trabajador())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $trabMapa = hidratarMapaTrabajadores(
+                (new Trabajador())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [],
+                (new Persona())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? []
+            );
             $rolMapa = $rolModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $modMapa = $modModel->Transaccion(['peticion' => 'mapa_por_ids'])['data'] ?? [];
 
@@ -66,7 +70,10 @@ if (isPostRequest()) {
             $ev = $res['data'];
 
             $usuMapa = $usuModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
-            $trabMapa = (new Trabajador())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $trabMapa = hidratarMapaTrabajadores(
+                (new Trabajador())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [],
+                (new Persona())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? []
+            );
             $rolMapa = $rolModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $modMapa = $modModel->Transaccion(['peticion' => 'mapa_por_ids'])['data'] ?? [];
 

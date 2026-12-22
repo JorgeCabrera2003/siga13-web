@@ -25,6 +25,7 @@ return [
     'puesto_taller'              => 'PUES',
     'movimiento_puesto'          => 'MOVP',
     'catalogo_servicio'          => 'SERV',
+    'persona'                    => 'PERS',
     'cliente'                    => 'CLIE',
     'trabajador'                 => 'TRAB',
     'cargo_trabajador'           => 'CARG',

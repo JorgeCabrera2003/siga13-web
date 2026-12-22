@@ -545,7 +545,7 @@ $(() => {
         $('#detRecPlaca').text(v.placa || '—');
         $('#detRecCodigo').text(o.codigo_orden || '—');
         $('#detRecVehiculo').text(`${v.nombre_marca || ''} ${v.nombre_modelo || ''} (${v.color || ''} ${v.anio || ''})`.trim());
-        $('#detRecCliente').text(`${c.nombre_razon_social || 'Cliente'} · ${c.cedula_rif || ''} · ${c.telefono_whatsapp || ''}`);
+        $('#detRecCliente').text(`${c.nombre_completo || c.nombre_razon_social || 'Cliente'} · ${c.cedula_rif || ''} · ${c.telefono || 'Sin teléfono'}`);
         $('#detRecKm').text(`${Number(f.kilometraje_ingreso ?? v.kilometraje_actual ?? 0).toLocaleString('es-VE')} km`);
         $('#detRecGas').text(`Gasolina: ${f.nivel_combustible || '1/4'}`);
         $('#detRecBahia').text(d.puesto?.codigo_puesto ? `${d.puesto.codigo_puesto} · ${d.puesto.nombre_puesto}` : 'Sin bahía asignada');

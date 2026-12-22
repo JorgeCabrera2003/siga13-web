@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Models\Security\Imagen;
 use App\Models\Security\Rol;
 use App\Models\Security\Usuario;
+use App\Models\System\CargoTrabajador;
+use App\Models\System\EspecialidadTrabajador;
+use App\Models\System\Persona;
 use App\Models\System\Trabajador;
 
 verificarSesion();
@@ -26,9 +29,12 @@ if (isPostRequest()) {
             if ($nombreNuevo !== '' && !empty($usuRow['id_trabajador'])) {
                 $trabModel = new Trabajador();
                 $trabModel->setIdTrabajador((string) $usuRow['id_trabajador']);
-                $trabModel->setNombreCompleto($nombreNuevo);
-                $trabRes = $trabModel->Transaccion(['peticion' => 'actualizar_nombre']);
-                $nombreFinal = (string) $trabRes['data']['nombre_completo'];
+                $tRow = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+                $persModel = new Persona();
+                $persModel->setIdPersona((string) $tRow['id_persona']);
+                $persModel->setNombreCompleto($nombreNuevo);
+                $persRes = $persModel->Transaccion(['peticion' => 'actualizar_nombre']);
+                $nombreFinal = (string) $persRes['data']['nombre_completo'];
             }
 
             $usuModel->setCorreo(inputPost('correo'));
@@ -145,12 +151,16 @@ $empleado = null;
 if (!empty($perfil['id_trabajador'])) {
     $trabModel = new Trabajador();
     $trabModel->setIdTrabajador((string) $perfil['id_trabajador']);
-    $empleado = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+    $empleadoRaw = $trabModel->Transaccion(['peticion' => 'obtener'])['data'];
+    $persMapa = (new Persona())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+    $cargosMapa = (new CargoTrabajador())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+    $espsMapa = (new EspecialidadTrabajador())->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+    $empleado = hidratarTrabajadorCompleto($empleadoRaw, $persMapa, $cargosMapa, $espsMapa);
     $empleado['foto_url'] = !empty($empleado['id_imagen']) ? ($imgUrls[(string) $empleado['id_imagen']] ?? null) : null;
     $perfil['nombre_completo'] = $empleado['nombre_completo'];
-    $perfil['cedula'] = $empleado['cedula'];
+    $perfil['cedula'] = $empleado['cedula_rif'];
     $_SESSION['user']['nombre_completo'] = $empleado['nombre_completo'];
-    $_SESSION['user']['cedula'] = $empleado['cedula'];
+    $_SESSION['user']['cedula'] = $empleado['cedula_rif'];
 } else {
     $perfil['nombre_completo'] = $perfil['username'];
     $perfil['cedula'] = '';

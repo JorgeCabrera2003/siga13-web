@@ -14,6 +14,7 @@ use RuntimeException;
 
 /**
  * Modelo dueño exclusivo de la tabla siga13_sistema.cliente (SRP).
+ * Subtipo 1:1 de `persona`: la identidad civil (cédula/RIF, nombre, teléfono) vive en `Persona`.
  */
 final class Cliente extends Database
 {
@@ -22,27 +23,13 @@ final class Cliente extends Database
     use ValidationTrait;
 
     private string $idCliente = '';
-    private string $cedulaRif = '';
-    private string $nombreRazonSocial = '';
-    private string $telefonoWhatsapp = '0412-0000000';
+    private string $idPersona = '';
     private string $tipo = 'Particular';
     private int $esConfianzaCredito = 0;
     private int $estado = 1;
 
     public function setIdCliente(string $val): void { $this->idCliente = $this->validarPatron($val, 'id', 'Cliente'); }
-    public function setCedulaRif(string $val): void { $this->cedulaRif = $this->normalizarCedulaRif($val); }
-    public function setNombreRazonSocial(string $val): void
-    {
-        $capitalizado = $this->capitalizarTexto($val, true);
-        $this->nombreRazonSocial = $this->validarPatron($capitalizado, 'nombre_objeto', 'Nombre del cliente');
-    }
-    public function setTelefonoWhatsapp(string $val): void
-    {
-        $tel = $this->limpiarTexto($val);
-        $this->telefonoWhatsapp = $tel !== ''
-            ? $this->validarPatron($tel, 'telefono', 'Teléfono / WhatsApp', false)
-            : '0412-0000000';
-    }
+    public function setIdPersona(string $val): void { $this->idPersona = $this->validarPatron($val, 'id', 'Persona'); }
     public function setTipo(string $val): void { $this->tipo = in_array($val, ['Particular', 'Flota'], true) ? $val : 'Particular'; }
     public function setEsConfianzaCredito(int $val): void { $this->esConfianzaCredito = $val === 1 ? 1 : 0; }
     public function setEstado(int $val): void { $this->estado = $val === 1 ? 1 : 0; }
@@ -67,10 +54,10 @@ final class Cliente extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, es_confianza_credito, estado, creado_en
+            'SELECT id_cliente, id_persona, tipo, es_confianza_credito, estado, creado_en
              FROM cliente
              WHERE eliminado_en IS NULL
-             ORDER BY estado DESC, nombre_razon_social ASC'
+             ORDER BY estado DESC, creado_en DESC'
         )->fetchAll();
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
@@ -80,10 +67,10 @@ final class Cliente extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, es_confianza_credito
+            'SELECT id_cliente, id_persona, tipo, es_confianza_credito
              FROM cliente
              WHERE estado = 1 AND eliminado_en IS NULL
-             ORDER BY nombre_razon_social ASC'
+             ORDER BY creado_en DESC'
         )->fetchAll();
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
@@ -112,7 +99,7 @@ final class Cliente extends Database
     {
         $pdo = $this->LlamarConexion('system');
         $rows = $pdo->query(
-            'SELECT id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, es_confianza_credito, estado FROM cliente'
+            'SELECT id_cliente, id_persona, tipo, es_confianza_credito, estado FROM cliente'
         )->fetchAll();
         $this->DestruirConexion();
 
@@ -126,8 +113,8 @@ final class Cliente extends Database
     private function buscarORegistrar(): array
     {
         return $this->conTransaccion('system', function (PDO $pdo): array {
-            $stmt = $pdo->prepare('SELECT id_cliente, eliminado_en FROM cliente WHERE UPPER(cedula_rif) = UPPER(:ced) LIMIT 1');
-            $stmt->execute([':ced' => $this->cedulaRif]);
+            $stmt = $pdo->prepare('SELECT id_cliente, eliminado_en FROM cliente WHERE id_persona = :p LIMIT 1');
+            $stmt->execute([':p' => $this->idPersona]);
             if ($c = $stmt->fetch()) {
                 if (!empty($c['eliminado_en'])) {
                     throw new RuntimeException('Ese cliente está en la Papelera de Reciclaje. Restáuralo desde ahí antes de usarlo.');
@@ -137,13 +124,11 @@ final class Cliente extends Database
 
             $id = self::generarId('CLIE');
             $pdo->prepare(
-                'INSERT INTO cliente (id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, es_confianza_credito, estado)
-                 VALUES (:id, :ced, :nom, :tel, :tipo, :cred, 1)'
+                'INSERT INTO cliente (id_cliente, id_persona, tipo, es_confianza_credito, estado)
+                 VALUES (:id, :pers, :tipo, :cred, 1)'
             )->execute([
                 ':id'   => $id,
-                ':ced'  => $this->cedulaRif,
-                ':nom'  => $this->nombreRazonSocial,
-                ':tel'  => $this->telefonoWhatsapp,
+                ':pers' => $this->idPersona,
                 ':tipo' => $this->tipo,
                 ':cred' => $this->esConfianzaCredito,
             ]);
@@ -155,21 +140,22 @@ final class Cliente extends Database
     private function registrar(): array
     {
         return $this->conTransaccion('system', function (PDO $pdo): array {
-            $this->asegurarValorUnicoTabla(
-                $pdo, 'cliente', 'cedula_rif', $this->cedulaRif, 'id_cliente', '',
-                'Ya existe un cliente registrado con esa cédula o RIF.',
-                'Ese cliente está en la Papelera de Reciclaje. Restáuralo desde Papelera en lugar de crearlo de nuevo.'
-            );
+            $stmt = $pdo->prepare('SELECT id_cliente, eliminado_en FROM cliente WHERE id_persona = :p LIMIT 1');
+            $stmt->execute([':p' => $this->idPersona]);
+            if ($dup = $stmt->fetch()) {
+                if (!empty($dup['eliminado_en'])) {
+                    throw new InvalidArgumentException('Ese cliente está en la Papelera de Reciclaje. Restáuralo desde Papelera.');
+                }
+                throw new InvalidArgumentException('Ya existe un cliente registrado con esa cédula o RIF.');
+            }
 
             $this->idCliente = self::generarId('CLIE');
             $pdo->prepare(
-                'INSERT INTO cliente (id_cliente, cedula_rif, nombre_razon_social, telefono_whatsapp, tipo, es_confianza_credito, estado)
-                 VALUES (:id, :ced, :nom, :tel, :tipo, :cred, 1)'
+                'INSERT INTO cliente (id_cliente, id_persona, tipo, es_confianza_credito, estado)
+                 VALUES (:id, :pers, :tipo, :cred, 1)'
             )->execute([
                 ':id'   => $this->idCliente,
-                ':ced'  => $this->cedulaRif,
-                ':nom'  => $this->nombreRazonSocial,
-                ':tel'  => $this->telefonoWhatsapp,
+                ':pers' => $this->idPersona,
                 ':tipo' => $this->tipo,
                 ':cred' => $this->esConfianzaCredito,
             ]);
@@ -183,25 +169,26 @@ final class Cliente extends Database
     {
         return $this->conTransaccion('system', function (PDO $pdo): array {
             $this->buscarRegistroTabla($pdo, 'cliente', 'id_cliente', $this->idCliente, 'Cliente');
-            $this->asegurarValorUnicoTabla(
-                $pdo, 'cliente', 'cedula_rif', $this->cedulaRif, 'id_cliente', $this->idCliente,
-                'Ya existe otro cliente con esa cédula o RIF.',
-                'Esa cédula o RIF pertenece a un cliente en Papelera.'
-            );
+
+            $stmt = $pdo->prepare('SELECT id_cliente, eliminado_en FROM cliente WHERE id_persona = :p AND id_cliente <> :id LIMIT 1');
+            $stmt->execute([':p' => $this->idPersona, ':id' => $this->idCliente]);
+            if ($dup = $stmt->fetch()) {
+                throw new InvalidArgumentException(
+                    !empty($dup['eliminado_en'])
+                        ? 'Esa persona pertenece a un cliente en Papelera.'
+                        : 'Ya existe otro cliente asociado a esa cédula o RIF.'
+                );
+            }
 
             $pdo->prepare(
                 'UPDATE cliente
-                 SET cedula_rif = :ced,
-                     nombre_razon_social = :nom,
-                     telefono_whatsapp = :tel,
+                 SET id_persona = :pers,
                      tipo = :tipo,
                      es_confianza_credito = :cred,
                      estado = :est
                  WHERE id_cliente = :id'
             )->execute([
-                ':ced'  => $this->cedulaRif,
-                ':nom'  => $this->nombreRazonSocial,
-                ':tel'  => $this->telefonoWhatsapp,
+                ':pers' => $this->idPersona,
                 ':tipo' => $this->tipo,
                 ':cred' => $this->esConfianzaCredito,
                 ':est'  => $this->estado,
@@ -222,7 +209,7 @@ final class Cliente extends Database
                 'ok'        => true,
                 'resultado' => 200,
                 'mensaje'   => 'Cliente enviado a la papelera.',
-                'data'      => ['id_cliente' => $this->idCliente, 'nombre_razon_social' => $actual['nombre_razon_social']],
+                'data'      => ['id_cliente' => $this->idCliente, 'id_persona' => $actual['id_persona']],
             ];
         });
     }

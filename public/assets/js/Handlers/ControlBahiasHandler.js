@@ -775,7 +775,7 @@ $(() => {
                 cedula_num: cedNum,
                 cedula_rif: `${cedTipo}-${cedNum}`,
                 nombre_cliente: $('#rap_cliente').val(),
-                telefono_whatsapp: $('#rap_tel').val(),
+                telefono: $('#rap_tel').val(),
                 placa: $('#rap_placa').val(),
                 id_marca: $('#rap_id_marca').val(),
                 id_modelo: $('#rap_id_modelo').val(),

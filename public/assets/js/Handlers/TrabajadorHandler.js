@@ -10,6 +10,7 @@ import {
     validarCampo,
     vincularCamposValidados,
     capitalizarTexto,
+    formatearTelefonoInput,
     limpiarValidacion,
 } from '../Helpers/ValidadorHelper.js';
 import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
@@ -49,6 +50,7 @@ $(() => {
     const $selDocTipo = $('#trab_cedula_tipo');
     const $inpDocNum = $('#trab_cedula_num');
     const $inpNombre = $('#trab_nombre');
+    const $inpTel = $('#trab_telefono');
     const $selCargo = $('#trab_cargo');
     const $selEsp = $('#trab_especialidad');
     const $selPago = $('#trab_tipo_pago');
@@ -64,10 +66,16 @@ $(() => {
     vincularCamposValidados([
         { selector: '#trab_cedula_num', patron: 'cedula_num', requerido: true },
         { selector: '#trab_nombre', patron: 'nombre_persona', requerido: true, capitalizar: true, capitalizarEstricto: true },
+        { selector: '#trab_telefono', patron: 'telefono', requerido: false },
         { selector: '#trab_cargo', patron: 'select', requerido: true },
         { selector: '#atajo_nombre_cargo', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
         { selector: '#atajo_nombre_especialidad', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: false },
     ]);
+
+    $inpTel.on('input', () => {
+        formatearTelefonoInput($inpTel);
+        validarCampo($inpTel, 'telefono', false);
+    });
 
     function poblarCatalogosTrabajador(idCargoSel = '', idEspSel = '') {
         const optsCargo = '<option value="">Selecciona un cargo...</option>'
@@ -100,8 +108,7 @@ $(() => {
         $wrapMonto.toggleClass('d-none', !esFijo);
         $wrapEstado.toggleClass('d-none', !esEdicion);
         $wrapPago
-            .toggleClass('col-sm-12', !esFijo && !esEdicion)
-            .toggleClass('col-sm-6', esFijo || esEdicion);
+            .toggleClass('col-sm-6', true);
     }
 
     $selPago.on('change', () => {
@@ -296,6 +303,7 @@ $(() => {
         $selDocTipo.val(tipoDoc);
         $inpDocNum.val(numDoc);
         $inpNombre.val(t.nombre_completo);
+        $inpTel.val(t.telefono || '');
         const cargoMatch = t.id_cargo || cargosLista.find((c) => c.nombre_cargo === t.rol_oficial)?.id_cargo || '';
         const espMatch = t.id_especialidad || espsLista.find((e) => e.nombre_especialidad === t.especialidad_principal)?.id_especialidad || '';
         poblarCatalogosTrabajador(cargoMatch, espMatch);
@@ -332,11 +340,13 @@ $(() => {
     $form.on('submit', async (e) => {
         e.preventDefault();
         $inpNombre.val(capitalizarTexto($inpNombre.val(), true));
+        formatearTelefonoInput($inpTel);
 
         const okCed = validarCampo($inpDocNum, 'cedula_num', true);
         const okNom = validarCampo($inpNombre, 'nombre_persona', true);
+        const okTel = validarCampo($inpTel, 'telefono', false);
         const okCar = validarCampo($selCargo, 'select', true);
-        if (!okCed || !okNom || !okCar) {
+        if (!okCed || !okNom || !okTel || !okCar) {
             mostrarToast('Revisa los campos marcados en rojo antes de guardar.', 'warning');
             return;
         }

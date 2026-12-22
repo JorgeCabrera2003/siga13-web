@@ -64,6 +64,16 @@
                         </select>
                     </div>
 
+                    <div class="col-12 col-sm-6">
+                        <label for="trab_telefono" class="form-label fw-semibold small">Número telefónico <span class="s13-muted fw-normal">(opc.)</span></label>
+                        <div class="input-group has-validation">
+                            <span class="input-group-text"><i class="bi bi-telephone" aria-hidden="true"></i></span>
+                            <input type="text" id="trab_telefono" name="telefono" class="form-control"
+                                   placeholder="0414-0000000" maxlength="20" inputmode="tel">
+                            <div class="invalid-feedback">Teléfono inválido (ej. 0414-1234567).</div>
+                        </div>
+                    </div>
+
                     <div class="col-12 col-sm-6" id="wrapTrabTipoPago">
                         <label for="trab_tipo_pago" class="form-label fw-semibold small">Modalidad de pago <span class="s13-req">*</span></label>
                         <select id="trab_tipo_pago" name="tipo_pago" class="form-select" required>

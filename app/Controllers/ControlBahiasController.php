@@ -3,11 +3,14 @@
 declare(strict_types=1);
 
 use App\Core\Database;
+use App\Models\System\CargoTrabajador;
 use App\Models\System\Cliente;
+use App\Models\System\EspecialidadTrabajador;
 use App\Models\System\MarcaVehiculo;
 use App\Models\System\ModeloVehiculo;
 use App\Models\System\MovimientoPuesto;
 use App\Models\System\OrdenTrabajo;
+use App\Models\System\Persona;
 use App\Models\System\PuestoTaller;
 use App\Models\System\Trabajador;
 use App\Models\System\Vehiculo;
@@ -33,7 +36,10 @@ if (isPostRequest()) {
         $ordenModel = new OrdenTrabajo();
         $vehModel = new Vehiculo();
         $cliModel = new Cliente();
+        $persModel = new Persona();
         $trabModel = new Trabajador();
+        $cargoModel = new CargoTrabajador();
+        $espModel = new EspecialidadTrabajador();
         $movModel = new MovimientoPuesto();
         $marcaModel = new MarcaVehiculo();
         $modeloModel = new ModeloVehiculo();
@@ -42,8 +48,11 @@ if (isPostRequest()) {
             $puestos = $puestoModel->Transaccion(['peticion' => 'listar_mapa'])['data'] ?? [];
             $ordenesActivas = $ordenModel->Transaccion(['peticion' => 'listar_activas'])['data'] ?? [];
             $vehMap = $vehModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
-            $cliMap = $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
-            $trabMap = $trabModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $cargosMapa = $cargoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $espsMapa = $espModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $cliMap = hidratarMapaClientes($cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [], $persMapa);
+            $trabMap = hidratarMapaTrabajadores($trabModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [], $persMapa, $cargosMapa, $espsMapa);
             $puestoMap = $puestoModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $ordCodMap = $ordenModel->Transaccion(['peticion' => 'mapa_codigos'])['data'] ?? [];
             $marcaMap = $marcaModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
@@ -107,8 +116,8 @@ if (isPostRequest()) {
                 $p['color'] = $v['color'] ?? null;
                 $p['kilometraje_actual'] = $v['kilometraje_actual'] ?? null;
                 $p['id_cliente'] = $c['id_cliente'] ?? null;
-                $p['cliente_nombre'] = $c['nombre_razon_social'] ?? null;
-                $p['cliente_telefono'] = $c['telefono_whatsapp'] ?? null;
+                $p['cliente_nombre'] = $c['nombre_completo'] ?? null;
+                $p['cliente_telefono'] = $c['telefono'] ?? null;
                 $p['mecanico_nombre'] = $t['nombre_completo'] ?? null;
 
                 $ocupado = !empty($p['id_orden']);
@@ -140,12 +149,17 @@ if (isPostRequest()) {
                 [$marcaNom, $modeloNom] = $resolverMarcaModelo($va);
                 $va['marca'] = $marcaNom ?? '';
                 $va['modelo'] = $modeloNom ?? '';
-                $va['cliente_nombre'] = $c['nombre_razon_social'] ?? 'Cliente';
-                $va['cliente_telefono'] = $c['telefono_whatsapp'] ?? '';
+                $va['cliente_nombre'] = $c['nombre_completo'] ?? 'Cliente';
+                $va['cliente_telefono'] = $c['telefono'] ?? '';
                 $vehiculosDisp[] = $va;
             }
 
-            $mecanicos = $trabModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $mecanicosRaw = $trabModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $mecanicos = array_map(
+                static fn(array $tr): array => hidratarTrabajadorCompleto($tr, $persMapa, $cargosMapa, $espsMapa),
+                $mecanicosRaw
+            );
+            usort($mecanicos, static fn(array $a, array $b): int => strcasecmp((string) $a['nombre_completo'], (string) $b['nombre_completo']));
             $movRaw = $movModel->Transaccion(['peticion' => 'ultimos'])['data'] ?? [];
             $movimientos = [];
             foreach ($movRaw as $mv) {
@@ -232,6 +246,7 @@ if (isPostRequest()) {
                 $puestoModel,
                 $ordenModel,
                 $vehModel,
+                $persModel,
                 $cliModel,
                 $marcaModel,
                 $modeloModel,
@@ -265,9 +280,14 @@ if (isPostRequest()) {
                         $modeloModel->setIdMarca($idMarca);
                         $modeloRow = $modeloModel->Transaccion(['peticion' => 'validar_en_marca'])['data'];
 
-                        $cliModel->setCedulaRif($cedulaRif);
-                        $cliModel->setNombreRazonSocial(inputPost('nombre_cliente'));
-                        $cliModel->setTelefonoWhatsapp(inputPost('telefono_whatsapp'));
+                        $telInput = inputPost('telefono') !== '' ? inputPost('telefono') : inputPost('telefono_whatsapp');
+                        $persModel->setCedulaRif($cedulaRif);
+                        $persModel->setNombreCompleto(inputPost('nombre_cliente'));
+                        $persModel->setTelefono($telInput);
+                        $persModel->setSoloGuardarSiVieneTelefono(1);
+                        $idPersona = (string) $persModel->Transaccion(['peticion' => 'guardar_por_cedula'])['data']['id_persona'];
+
+                        $cliModel->setIdPersona($idPersona);
                         $idCliente = (string) $cliModel->Transaccion(['peticion' => 'buscar_o_registrar'])['data']['id_cliente'];
 
                         $vehModel->setIdCliente($idCliente);
