@@ -880,6 +880,66 @@ function getSteps(page, mode) {
         ];
     }
 
+    if (page === 'Cliente') {
+        return [
+            {
+                element: '#btnNuevoCliente',
+                popover: { title: '1. Registrar cliente', description: 'Guarda clientes naturales (V/E/P) o empresas (J/G), capitaliza su nombre automáticamente y define si aplica crédito.', side: 'bottom' },
+            },
+            {
+                element: '#tablaClientes',
+                popover: { title: '2. Cartera y vehículos', description: 'Busca por nombre, cédula, RIF o WhatsApp. También ves cuántos carros tiene registrados cada cliente.', side: 'top' },
+            },
+        ];
+    }
+
+    if (page === 'Vehiculo') {
+        return [
+            {
+                element: '#btnNuevoVehiculo',
+                popover: { title: '1. Registrar vehículo', description: 'Vincula la placa a su dueño, elige marca y modelo (o créalos al vuelo con +) y guarda el kilometraje base.', side: 'bottom' },
+            },
+            {
+                element: '#tablaVehiculos',
+                popover: { title: '2. Flota del taller', description: 'Filtra al instante por placa, propietario, marca o tipo de combustible.', side: 'top' },
+            },
+        ];
+    }
+
+    if (page === 'Trabajador') {
+        return [
+            {
+                element: '#btnNuevoTrabajador',
+                popover: { title: '1. Ficha del trabajador', description: 'Registra al mecánico, recepcionista o administrador con su cédula, especialidad y esquema de pago (50% o fijo).', side: 'bottom' },
+            },
+            {
+                element: '#tablaTrabajadores',
+                popover: { title: '2. Personal y acceso web', description: 'Desde aquí ves quién ya tiene cuenta web en el sistema y quién puede asignarse a órdenes o bahías.', side: 'top' },
+            },
+        ];
+    }
+
+    if (page === 'Recepcion') {
+        return [
+            {
+                element: 'section[aria-label="Resumen de recepción"]',
+                popover: { title: '1. Estado de recepción', description: 'Mira de un vistazo cuántos carros entraron hoy, cuántos siguen en el taller y cuántas bahías hay libres.', side: 'bottom' },
+            },
+            {
+                element: '.js-rec-filtro-estado',
+                popover: { title: '2. Carros en taller o historial', description: 'Alterna entre los vehículos activos hoy y el historial completo de ingresos anteriores.', side: 'bottom' },
+            },
+            {
+                element: '#btnNuevaRecepcion',
+                popover: { title: '3. Asistente en 3 pasos', description: 'Abre la recepción guiada: 1) Vehículo y falla, 2) Gasolina, kilometraje, checklist y daños, 3) Fotos y bahía.', side: 'bottom' },
+            },
+            {
+                element: '#tablaRecepciones',
+                popover: { title: '4. Hojas de recepción', description: 'Pulsa "Ver ficha" en cualquier carro para revisar su inventario, agregar nuevas fotos o confirmar su ubicación.', side: 'top' },
+            },
+        ];
+    }
+
     if (mode === 'puestos') {
         return [
             {

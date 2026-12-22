@@ -2517,6 +2517,218 @@ a.s13-method-pill.is-more:hover {
   backdrop-filter: blur(4px);
 }
 
+/* === WIZARD DE RECEPCIÓN E INSPECCIÓN VISUAL DE VEHÍCULOS (CUN-05) === */
+.s13-wizard-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.s13-wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  border-radius: var(--s13-radius-sm);
+  border: 1px solid var(--s13-border-subtle);
+  background: var(--s13-bg-subtle);
+  color: var(--s13-text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+.s13-wizard-step:hover {
+  border-color: var(--s13-border-strong);
+  color: var(--s13-text-primary);
+}
+.s13-wizard-step:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--s13-focus-ring);
+}
+.s13-step-num {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--s13-radius-pill);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--s13-bg-surface);
+  border: 1px solid var(--s13-border-strong);
+  color: var(--s13-text-secondary);
+  flex-shrink: 0;
+}
+.s13-wizard-step.active {
+  background: var(--s13-action-accent-soft);
+  border-color: var(--s13-action-accent);
+  color: var(--s13-text-primary);
+}
+.s13-wizard-step.active .s13-step-num {
+  background: var(--s13-action-accent);
+  border-color: var(--s13-action-accent);
+  color: var(--s13-action-accent-ink);
+}
+.s13-wizard-step.is-done {
+  background: var(--s13-status-success-bg);
+  border-color: var(--s13-status-success-border);
+  color: var(--s13-status-success-text);
+}
+.s13-wizard-step.is-done .s13-step-num {
+  background: var(--s13-status-success-text);
+  border-color: var(--s13-status-success-text);
+  color: #FFFFFF;
+}
+
+.s13-fuel-bar {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(4, minmax(0, 1fr));
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: var(--s13-radius-sm);
+  border: 1px solid var(--s13-border-subtle);
+  background: var(--s13-bg-subtle);
+}
+.s13-fuel-btn {
+  min-height: 38px;
+  padding: 0 0.35rem;
+  border: 1px solid transparent;
+  border-radius: var(--s13-radius-xs);
+  background: transparent;
+  color: var(--s13-text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.s13-fuel-btn:hover {
+  background: var(--s13-bg-surface);
+  color: var(--s13-text-primary);
+}
+.s13-fuel-btn.active {
+  background: var(--s13-action-accent);
+  color: var(--s13-action-accent-ink);
+  border-color: var(--s13-action-accent);
+  font-weight: 700;
+}
+
+.s13-car-inspect-box {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.75rem;
+  border-radius: var(--s13-radius-md);
+  border: 1px solid var(--s13-border-subtle);
+  background: var(--s13-bg-subtle);
+}
+.s13-car-silhouette {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--s13-text-secondary);
+}
+.s13-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.s13-damage-zone-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.35rem 0.55rem;
+  border-radius: var(--s13-radius-sm);
+  border: 1px solid var(--s13-border-subtle);
+  background: var(--s13-bg-surface);
+  color: var(--s13-text-primary);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.s13-damage-zone-btn i {
+  color: var(--s13-text-muted);
+  flex-shrink: 0;
+}
+.s13-damage-zone-btn:hover {
+  border-color: var(--s13-border-strong);
+}
+.s13-damage-zone-btn.is-marked {
+  background: var(--s13-status-danger-bg);
+  border-color: var(--s13-status-danger-border);
+  color: var(--s13-status-danger-text);
+}
+.s13-damage-zone-btn.is-marked i {
+  color: var(--s13-status-danger-text);
+}
+
+.s13-checklist-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.s13-check-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--s13-radius-sm);
+  border: 1px solid var(--s13-border-subtle);
+  background: var(--s13-bg-subtle);
+  color: var(--s13-text-primary);
+  font-size: 0.79rem;
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+.s13-check-chip input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--s13-action-accent);
+  flex-shrink: 0;
+}
+.s13-check-chip:has(input:checked) {
+  background: var(--s13-status-success-bg);
+  border-color: var(--s13-status-success-border);
+  color: var(--s13-status-success-text);
+  font-weight: 600;
+}
+
+@media (max-width: 575.98px) {
+  .s13-wizard-steps {
+    grid-template-columns: 1fr;
+  }
+  .s13-car-inspect-box {
+    grid-template-columns: 1fr;
+  }
+  .s13-car-silhouette svg {
+    width: 90px;
+    height: 150px;
+  }
+  .s13-checklist-grid,
+  .s13-zone-grid {
+    grid-template-columns: 1fr;
+  }
+  .s13-fuel-btn {
+    min-height: 44px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .s13-fuel-btn {
+    min-height: 44px;
+  }
+}
+
 /* === MOVIMIENTO REDUCIDO ESTRICTO (WCAG / USUARIOS SENSIBLES) === */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

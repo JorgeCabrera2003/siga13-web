@@ -443,6 +443,78 @@ return [
                 ],
             ],
         ],
+        'Cliente' => [
+            'titulo'    => 'Cartera de Clientes',
+            'icono'     => 'bi-person-vcard',
+            'resumen'   => 'Registra los datos del dueño o empresa con su cédula o RIF, WhatsApp y autorización de crédito sin repetir registros.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a Clientes',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Usa "Nuevo Cliente" para guardar un cliente y edita o consulta cuántos carros tiene registrados en el taller.',
+                    'tour_page'     => 'Cliente',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
+        'Vehiculo' => [
+            'titulo'    => 'Vehículos Registrados',
+            'icono'     => 'bi-truck-front',
+            'resumen'   => 'Lleva la ficha de cada carro por su placa, propietario, marca, modelo, serial de carrocería y kilometraje actualizado.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a Vehículos',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Vincula cada vehículo con su dueño y selecciona o crea al instante su marca y modelo sin salir del formulario.',
+                    'tour_page'     => 'Vehiculo',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
+        'Trabajador' => [
+            'titulo'    => 'Personal y Mecánicos',
+            'icono'     => 'bi-person-badge',
+            'resumen'   => 'Registra primero la ficha física y esquema de pago de cada empleado antes de asignarle trabajos o crearle acceso al sistema.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a Trabajadores',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Define si trabaja por comisión o sueldo semanal fijo, sube su foto de identificación y controla su estado activo.',
+                    'tour_page'     => 'Trabajador',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
+        'Recepcion' => [
+            'titulo'    => 'Recepción e Inspección (CUN-05)',
+            'icono'     => 'bi-clipboard2-check',
+            'resumen'   => 'Recibe cada carro en 3 pasos: registra cliente y falla, marca gasolina, kilometraje y golpes externos, sube fotos y ubícalo en una bahía.',
+            'secciones' => [
+                [
+                    'id'            => 'rapido',
+                    'titulo'        => 'Vistazo rápido a Recepción',
+                    'icono'         => 'bi-compass',
+                    'tono'          => 'royal',
+                    'descripcion'   => 'Recorre la barra superior, los filtros En taller / Historial, el botón Nueva Recepción y cómo abrir la ficha física de un carro.',
+                    'tour_page'     => 'Recepcion',
+                    'tour_mode'     => 'rapido',
+                    'es_simulacion' => false,
+                    'texto_boton'   => 'Ver recorrido',
+                ],
+            ],
+        ],
     ],
 
     'general' => [

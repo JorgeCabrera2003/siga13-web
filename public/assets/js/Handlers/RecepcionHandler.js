@@ -1,0 +1,635 @@
+import {
+    listarRecepciones,
+    obtenerDetalleRecepcion,
+    registrarRecepcion,
+    subirEvidenciaRecepcion,
+    eliminarEvidenciaRecepcion,
+    registrarMarcaRec,
+    registrarModeloRec,
+} from '../Controllers/RecepcionController.js';
+import {
+    validarCampo,
+    vincularCamposValidados,
+    capitalizarTexto,
+    formatearTelefonoInput,
+    limpiarValidacion,
+} from '../Helpers/ValidadorHelper.js';
+import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
+import { renderDataTable, showTableSkeleton } from '../Helpers/DataTableHelper.js';
+
+const ZONAS_LABELS = {
+    frontal: 'Defensa Frontal',
+    capo: 'Capó',
+    parabrisas: 'Parabrisas',
+    techo: 'Techo',
+    lateral_izq: 'Lado Izquierdo',
+    lateral_der: 'Lado Derecho',
+    maleta: 'Maleta / Atrás',
+    llantas: 'Cauchos / Rines',
+};
+
+const CHECKLIST_LABELS = {
+    gato: 'Gato hidráulico',
+    caucho_repuesto: 'Caucho repuesto',
+    triangulo: 'Triángulo',
+    llave_cruz: 'Llave de cruz',
+    reproductor: 'Radio / Pantalla',
+    documentos: 'Documentos',
+    luces: 'Luces',
+    herramientas: 'Herramientas',
+};
+
+const ESTADOS_CERRADOS = new Set(['Entregada', 'Rechazada_Pagada']);
+
+$(() => {
+    const $tabla = $('#tablaRecepciones');
+    const $tbody = $('#tbodyRecepciones');
+    const $wizardEl = $('#modalRecepcionWizard');
+    const $detalleEl = $('#modalRecepcionDetalle');
+    const $form = $('#formRecepcionWizard');
+    if (!$tabla.length || !$wizardEl.length) return;
+
+    const wizardModal = new bootstrap.Modal($wizardEl[0]);
+    const detalleModal = $detalleEl.length ? new bootstrap.Modal($detalleEl[0]) : null;
+    const modalAtajoMarcaEl = document.getElementById('modalAtajoMarca');
+    const modalAtajoModeloEl = document.getElementById('modalAtajoModelo');
+    const modalAtajoMarca = modalAtajoMarcaEl ? new bootstrap.Modal(modalAtajoMarcaEl) : null;
+    const modalAtajoModelo = modalAtajoModeloEl ? new bootstrap.Modal(modalAtajoModeloEl) : null;
+
+    let cacheData = { recepciones: [], vehiculos: [], puestos: [], trabajadores: [], mecanicos: [], marcas: [], modelos: [] };
+    let filtroEstado = 'activos';
+    let pasoActual = 1;
+    let volverAWizard = false;
+    let fotosCola = []; // [{ file, url, zona }]
+
+    vincularCamposValidados([
+        { selector: '#rec_rap_cedula_num', patron: 'cedula_num', requerido: true },
+        { selector: '#rec_rap_cliente', patron: 'nombre_objeto', requerido: true, capitalizar: true, capitalizarEstricto: true },
+        { selector: '#rec_rap_tel', patron: 'telefono', requerido: false },
+        { selector: '#rec_rap_placa', patron: 'placa', requerido: true, mayusculas: true },
+        { selector: '#atajo_nombre_marca', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
+        { selector: '#atajo_mod_id_marca', patron: 'select', requerido: true },
+        { selector: '#atajo_nombre_modelo', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
+    ]);
+
+    $('#rec_rap_tel').on('input', function () {
+        formatearTelefonoInput($(this));
+        validarCampo($(this), 'telefono', false);
+    });
+
+    function formatearFechaHora(str) {
+        if (!str) return '—';
+        const d = new Date(String(str).replace(' ', 'T'));
+        if (Number.isNaN(d.getTime())) return str;
+        return d.toLocaleString('es-VE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function irAPaso(paso) {
+        pasoActual = Math.max(1, Math.min(3, paso));
+        $('.s13-wizard-pane').addClass('d-none');
+        $(`.s13-wizard-pane[data-step-pane="${pasoActual}"]`).removeClass('d-none');
+
+        $('.s13-wizard-step').each(function () {
+            const p = Number($(this).data('step'));
+            $(this)
+                .toggleClass('active', p === pasoActual)
+                .toggleClass('is-done', p < pasoActual);
+        });
+
+        $('#btnRecPasoAnterior').toggleClass('d-none', pasoActual === 1);
+        $('#btnRecPasoSiguiente').toggleClass('d-none', pasoActual === 3);
+        $('#btnConfirmarRecepcion').toggleClass('d-none', pasoActual !== 3);
+    }
+
+    function validarPaso1() {
+        const modoRapido = $('#rec_modo_rapido').val() === '1';
+        let ok = true;
+
+        if (modoRapido) {
+            $('#rec_rap_cliente').val(capitalizarTexto($('#rec_rap_cliente').val(), true));
+            $('#rec_rap_placa').val(String($('#rec_rap_placa').val() || '').replace(/\s+/g, '').toUpperCase());
+
+            ok = validarCampo('#rec_rap_cedula_num', 'cedula_num', true) && ok;
+            ok = validarCampo('#rec_rap_cliente', 'nombre_objeto', true) && ok;
+            ok = validarCampo('#rec_rap_tel', 'telefono', false) && ok;
+            ok = validarCampo('#rec_rap_placa', 'placa', true) && ok;
+            ok = validarCampo('#rec_rap_marca', 'select', true) && ok;
+            ok = validarCampo('#rec_rap_modelo', 'select', true) && ok;
+        } else {
+            ok = validarCampo('#rec_id_vehiculo', 'select', true) && ok;
+        }
+
+        const falla = String($('#rec_falla').val() || '').trim();
+        const fallaValida = falla.length >= 3;
+        $('#rec_falla').toggleClass('is-invalid', !fallaValida).toggleClass('is-valid', fallaValida);
+        if (!fallaValida) ok = false;
+
+        if (!ok) {
+            mostrarToast('Completa los datos obligatorios del vehículo y la falla antes de continuar.', 'warning');
+        }
+        return ok;
+    }
+
+    function validarPaso2() {
+        const km = Number($('#rec_km').val());
+        const ok = !Number.isNaN(km) && km >= 0;
+        $('#rec_km').toggleClass('is-invalid', !ok);
+        if (!ok) {
+            mostrarToast('Ingresa un kilometraje válido mayor o igual a cero.', 'warning');
+        }
+        return ok;
+    }
+
+    $('#btnRecPasoSiguiente').on('click', () => {
+        if (pasoActual === 1 && !validarPaso1()) return;
+        if (pasoActual === 2 && !validarPaso2()) return;
+        irAPaso(pasoActual + 1);
+    });
+
+    $('#btnRecPasoAnterior').on('click', () => irAPaso(pasoActual - 1));
+
+    $('.s13-wizard-step').on('click', function () {
+        const target = Number($(this).data('step'));
+        if (target < pasoActual) {
+            irAPaso(target);
+            return;
+        }
+        if (target >= 2 && pasoActual === 1 && !validarPaso1()) return;
+        if (target === 3 && !validarPaso2()) return;
+        irAPaso(target);
+    });
+
+    $('.js-rec-modo').on('click', function () {
+        const modo = String($(this).data('modo') || '0');
+        $('.js-rec-modo').removeClass('active').attr('aria-pressed', 'false');
+        $(this).addClass('active').attr('aria-pressed', 'true');
+        $('#rec_modo_rapido').val(modo);
+        $('#recBloqueExistente').toggleClass('d-none', modo === '1');
+        $('#recBloqueNuevo').toggleClass('d-none', modo !== '1');
+    });
+
+    $('#rec_id_vehiculo').on('change', function () {
+        const idVeh = String($(this).val() || '');
+        const veh = (cacheData.vehiculos || []).find((v) => v.id_vehiculo === idVeh);
+        if (veh && typeof veh.kilometraje_actual !== 'undefined') {
+            $('#rec_km').val(String(veh.kilometraje_actual));
+        }
+    });
+
+    // Fuel bar tactile buttons
+    $('.s13-fuel-btn').on('click', function () {
+        const val = String($(this).data('fuel') || '1/4');
+        $('.s13-fuel-btn').removeClass('active').attr('aria-pressed', 'false');
+        $(this).addClass('active').attr('aria-pressed', 'true');
+        $('#rec_combustible').val(val);
+    });
+
+    // Interactive damage zone buttons
+    function actualizarContadorDanios() {
+        const n = $('.s13-damage-zone-btn.is-marked').length;
+        const $b = $('#recDaniosBadge');
+        $b.text(n === 0 ? 'Sin daños' : `${n} zona${n === 1 ? '' : 's'} con detalle`);
+        $b.toggleClass('s13-badge-neutral', n === 0).toggleClass('s13-badge-warning', n > 0);
+    }
+
+    $('.s13-damage-zone-btn').on('click', function () {
+        const $btn = $(this);
+        const marcado = !$btn.hasClass('is-marked');
+        $btn.toggleClass('is-marked', marcado).attr('aria-pressed', marcado ? 'true' : 'false');
+        actualizarContadorDanios();
+    });
+
+    // Photo queue preview & zone tagging
+    function renderFotosCola() {
+        const $grid = $('#recFotosPreviewGrid');
+        if (!fotosCola.length) {
+            $grid.html('<div class="col-12 text-center py-2 small s13-muted" id="recFotosEmptyMsg">Aún no has agregado fotografías de recepción.</div>');
+            return;
+        }
+        const opcionesZona = ['Frontal', 'Lateral Izquierdo', 'Lateral Derecho', 'Trasera', 'Tablero', 'Daño previo']
+            .map((z) => `<option value="${escapeHtml(z)}">${escapeHtml(z)}</option>`)
+            .join('');
+
+        $grid.html(fotosCola.map((item, idx) => `
+            <div class="col-6 col-sm-4">
+                <div class="p-2 rounded border h-100 d-flex flex-column gap-2" style="background: var(--s13-bg-surface);">
+                    <div class="position-relative" style="aspect-ratio: 3/2; overflow: hidden; border-radius: var(--s13-radius-xs);">
+                        <img src="${item.url}" alt="Previa ${idx + 1}" class="w-100 h-100 object-fit-cover">
+                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 py-0 px-1 js-rec-quitar-foto" data-idx="${idx}" title="Quitar foto" style="min-height: 26px;">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    </div>
+                    <select class="form-select form-select-sm js-rec-foto-zona" data-idx="${idx}">
+                        ${opcionesZona}
+                    </select>
+                </div>
+            </div>
+        `).join(''));
+
+        $grid.find('.js-rec-foto-zona').each(function () {
+            const idx = Number($(this).data('idx'));
+            $(this).val(fotosCola[idx]?.zona || 'Frontal');
+        });
+    }
+
+    $('#rec_fotos').on('change', function () {
+        const files = Array.from(this.files || []);
+        files.forEach((f) => {
+            if (fotosCola.length >= 8) return;
+            fotosCola.push({ file: f, url: URL.createObjectURL(f), zona: 'Frontal' });
+        });
+        this.value = '';
+        renderFotosCola();
+    });
+
+    $('#recFotosPreviewGrid').on('change', '.js-rec-foto-zona', function () {
+        const idx = Number($(this).data('idx'));
+        if (fotosCola[idx]) fotosCola[idx].zona = String($(this).val() || 'Frontal');
+    });
+
+    $('#recFotosPreviewGrid').on('click', '.js-rec-quitar-foto', function () {
+        const idx = Number($(this).data('idx'));
+        const removed = fotosCola.splice(idx, 1)[0];
+        if (removed?.url) URL.revokeObjectURL(removed.url);
+        renderFotosCola();
+    });
+
+    // Populate wizard selects
+    function poblarCatalogosWizard() {
+        const vehOpts = '<option value="">Selecciona un vehículo...</option>' + (cacheData.vehiculos || []).map((v) =>
+            `<option value="${escapeHtml(v.id_vehiculo)}">${escapeHtml(v.placa)} · ${escapeHtml(v.nombre_marca)} ${escapeHtml(v.nombre_modelo)} — ${escapeHtml(v.cliente_nombre)}</option>`
+        ).join('');
+        $('#rec_id_vehiculo').html(vehOpts);
+
+        const trabOpts = '<option value="">Selecciona quien recibe...</option>' + (cacheData.trabajadores || []).map((t) =>
+            `<option value="${escapeHtml(t.id_trabajador)}">${escapeHtml(t.nombre_completo)} (${escapeHtml(t.rol_oficial)})</option>`
+        ).join('');
+        $('#rec_receptor').html(trabOpts);
+
+        const mecOpts = '<option value="">Sin asignar todavía</option>' + (cacheData.mecanicos || []).map((m) =>
+            `<option value="${escapeHtml(m.id_trabajador)}">${escapeHtml(m.nombre_completo)} (${escapeHtml(m.especialidad_principal || m.rol_oficial)})</option>`
+        ).join('');
+        $('#rec_mecanico').html(mecOpts);
+
+        const galponOpts = (cacheData.puestos || []).filter((p) => p.zona === 'Galpon').map((p) =>
+            `<option value="${escapeHtml(p.id_puesto)}">${escapeHtml(p.codigo_puesto)} · ${escapeHtml(p.nombre_puesto)}</option>`
+        ).join('');
+        const frenteOpts = (cacheData.puestos || []).filter((p) => p.zona === 'Espera_Frente').map((p) =>
+            `<option value="${escapeHtml(p.id_puesto)}">${escapeHtml(p.codigo_puesto)} · ${escapeHtml(p.nombre_puesto)}</option>`
+        ).join('');
+        $('#rec_id_puesto').html(
+            '<option value="">Dejar en espera (sin bahía asignada)</option>'
+            + (galponOpts ? `<optgroup label="Galpón Techado">${galponOpts}</optgroup>` : '')
+            + (frenteOpts ? `<optgroup label="Espera al Frente">${frenteOpts}</optgroup>` : '')
+        );
+
+        poblarMarcasYModelos('', '');
+    }
+
+    function poblarMarcasYModelos(idMarcaSel = '', idModeloSel = '') {
+        const optsMarca = '<option value="">Selecciona una marca...</option>' + (cacheData.marcas || []).map((m) =>
+            `<option value="${escapeHtml(m.id_marca)}">${escapeHtml(m.nombre_marca)}</option>`
+        ).join('');
+        $('#rec_rap_marca').html(optsMarca).val(idMarcaSel);
+        $('#atajo_mod_id_marca').html(optsMarca);
+
+        const mods = idMarcaSel ? (cacheData.modelos || []).filter((m) => m.id_marca === idMarcaSel) : [];
+        const optsMod = idMarcaSel
+            ? '<option value="">Selecciona modelo...</option>' + mods.map((m) => `<option value="${escapeHtml(m.id_modelo)}">${escapeHtml(m.nombre_modelo)}</option>`).join('')
+            : '<option value="">Elige primero marca...</option>';
+        $('#rec_rap_modelo').html(optsMod).val(idModeloSel);
+    }
+
+    $('#rec_rap_marca').on('change', function () {
+        poblarMarcasYModelos(String($(this).val() || ''), '');
+    });
+
+    function abrirAtajoDesdeWizard(targetModal) {
+        volverAWizard = true;
+        wizardModal.hide();
+        window.setTimeout(() => targetModal?.show(), 180);
+    }
+
+    $(modalAtajoMarcaEl).on('hidden.bs.modal', () => {
+        if (volverAWizard) {
+            volverAWizard = false;
+            wizardModal.show();
+        }
+    });
+    $(modalAtajoModeloEl).on('hidden.bs.modal', () => {
+        if (volverAWizard) {
+            volverAWizard = false;
+            wizardModal.show();
+        }
+    });
+
+    $('#btnRecAtajoMarca').on('click', () => {
+        $('#formAtajoMarca')[0].reset();
+        limpiarValidacion('#formAtajoMarca');
+        abrirAtajoDesdeWizard(modalAtajoMarca);
+    });
+    $('#btnRecAtajoModelo').on('click', () => {
+        $('#formAtajoModelo')[0].reset();
+        limpiarValidacion('#formAtajoModelo');
+        $('#atajo_mod_id_marca').val($('#rec_rap_marca').val() || '');
+        abrirAtajoDesdeWizard(modalAtajoModelo);
+    });
+
+    $('#formAtajoMarca').on('submit', async (e) => {
+        e.preventDefault();
+        $('#atajo_nombre_marca').val(capitalizarTexto($('#atajo_nombre_marca').val(), false));
+        if (!validarCampo('#atajo_nombre_marca', 'marca_modelo', true)) return;
+
+        const res = await registrarMarcaRec($('#atajo_nombre_marca').val());
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo crear la marca.', 'error');
+            return;
+        }
+        cacheData.marcas.push(res.data);
+        poblarMarcasYModelos(res.data.id_marca, '');
+        mostrarToast('Marca agregada y seleccionada.', 'success');
+        modalAtajoMarca?.hide();
+    });
+
+    $('#formAtajoModelo').on('submit', async (e) => {
+        e.preventDefault();
+        $('#atajo_nombre_modelo').val(capitalizarTexto($('#atajo_nombre_modelo').val(), false));
+        const okM = validarCampo('#atajo_mod_id_marca', 'select', true);
+        const okN = validarCampo('#atajo_nombre_modelo', 'marca_modelo', true);
+        if (!okM || !okN) return;
+
+        const idMarca = String($('#atajo_mod_id_marca').val() || '');
+        const res = await registrarModeloRec(idMarca, $('#atajo_nombre_modelo').val());
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo crear el modelo.', 'error');
+            return;
+        }
+        cacheData.modelos.push(res.data);
+        poblarMarcasYModelos(idMarca, res.data.id_modelo);
+        mostrarToast('Modelo agregado y seleccionado.', 'success');
+        modalAtajoModelo?.hide();
+    });
+
+    function mapFilaRecepcion(r) {
+        const estadoTxt = String(r.estado_orden || 'Recepcionada').replace(/_/g, ' ');
+        const badgeEst = ESTADOS_CERRADOS.has(r.estado_orden) ? 's13-badge-neutral' : 's13-badge-info';
+        const danios = Number(r.danios_count || 0);
+        const fotos = Number(r.fotos_count || 0);
+        const km = Number(r.kilometraje_ingreso || 0).toLocaleString('es-VE');
+
+        return `
+            <tr data-row-id="${escapeHtml(r.id_orden)}">
+                <td>
+                    <div class="fw-bold small s13-tabular">${escapeHtml(r.codigo_orden)}</div>
+                    <div class="small s13-muted s13-tabular">${escapeHtml(formatearFechaHora(r.fecha_ingreso))}</div>
+                </td>
+                <td>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="s13-plate-mini">${escapeHtml(r.placa)}</span>
+                        <span class="fw-semibold small">${escapeHtml(r.marca)} ${escapeHtml(r.modelo)}</span>
+                    </div>
+                    <div class="small s13-muted text-truncate" style="max-width: 240px;">${escapeHtml(r.falla_reportada || '')}</div>
+                </td>
+                <td>
+                    <div class="fw-semibold small">${escapeHtml(r.cliente_nombre)}</div>
+                    <div class="small s13-muted s13-tabular">${escapeHtml(r.cliente_cedula)}</div>
+                </td>
+                <td>
+                    <div class="d-flex flex-wrap gap-1">
+                        <span class="badge s13-badge-neutral s13-tabular">${km} km</span>
+                        <span class="badge s13-badge-info">${escapeHtml(r.nivel_combustible || '1/4')}</span>
+                        <span class="badge ${danios > 0 ? 's13-badge-warning' : 's13-badge-success'}">${danios > 0 ? `${danios} daño${danios === 1 ? '' : 's'}` : 'Sin daños'}</span>
+                        ${fotos > 0 ? `<span class="badge s13-badge-neutral"><i class="bi bi-camera me-1"></i>${fotos}</span>` : ''}
+                    </div>
+                </td>
+                <td>
+                    <div class="d-flex flex-column gap-1 align-items-start">
+                        <span class="badge ${badgeEst}">${escapeHtml(estadoTxt)}</span>
+                        <span class="small s13-muted">${r.codigo_puesto ? `${escapeHtml(r.codigo_puesto)} · ${escapeHtml(r.nombre_puesto)}` : 'En cola'}</span>
+                    </div>
+                </td>
+                <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-sm s13-btn-ghost btn-rec-detalle" data-id="${escapeHtml(r.id_orden)}">
+                        <i class="bi bi-clipboard2-check" aria-hidden="true"></i><span>Ver Ficha</span>
+                    </button>
+                </td>
+            </tr>
+        `;
+    }
+
+    function aplicarTabla() {
+        const lista = (cacheData.recepciones || []).filter((r) =>
+            filtroEstado === 'todos' ? true : !ESTADOS_CERRADOS.has(r.estado_orden)
+        );
+        renderDataTable($tabla, lista, mapFilaRecepcion, {
+            emptyMessage: filtroEstado === 'activos' ? 'No hay vehículos activos recepcionados ahora.' : 'Todavía no hay recepciones registradas.',
+            zeroMessage: 'No se encontraron recepciones que coincidan.',
+        });
+    }
+
+    async function cargarTodo() {
+        showTableSkeleton($tabla, 6, 5);
+        const res = await listarRecepciones();
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo cargar Recepción de Vehículos.', 'error');
+            return;
+        }
+        cacheData = res.data;
+        const k = res.data.kpi || {};
+        $('#recKpiHoy').text(String(k.hoy ?? 0));
+        $('#recKpiActivos').text(String(k.activas ?? 0));
+        $('#recKpiSinDiag').text(String(k.sin_diagnostico ?? 0));
+        $('#recKpiBahias').text(String(k.bahias_libres ?? 0));
+
+        poblarCatalogosWizard();
+        aplicarTabla();
+    }
+
+    $('.js-rec-filtro-estado').on('click', function () {
+        filtroEstado = String($(this).data('estado') || 'activos');
+        $('.js-rec-filtro-estado').removeClass('active').attr('aria-pressed', 'false');
+        $(this).addClass('active').attr('aria-pressed', 'true');
+        aplicarTabla();
+    });
+
+    $('#btnNuevaRecepcion').on('click', () => {
+        $form[0].reset();
+        limpiarValidacion($form);
+        fotosCola.forEach((f) => f.url && URL.revokeObjectURL(f.url));
+        fotosCola = [];
+        renderFotosCola();
+
+        $('.js-rec-modo[data-modo="0"]').trigger('click');
+        $('.s13-fuel-btn[data-fuel="1/4"]').trigger('click');
+        $('.s13-damage-zone-btn').removeClass('is-marked').attr('aria-pressed', 'false');
+        actualizarContadorDanios();
+        poblarCatalogosWizard();
+        irAPaso(1);
+        wizardModal.show();
+    });
+
+    $form.on('submit', async (e) => {
+        e.preventDefault();
+        if (!validarPaso1() || !validarPaso2()) return;
+
+        const fd = new FormData($form[0]);
+        fd.set('peticion', 'registrar');
+
+        $('.s13-damage-zone-btn.is-marked').each((_, el) => {
+            fd.append('zonas_danio[]', String($(el).data('zone') || ''));
+        });
+
+        fotosCola.forEach((item) => {
+            fd.append('fotos[]', item.file);
+            fd.append('foto_zonas[]', item.zona);
+        });
+
+        const $btn = $('#btnConfirmarRecepcion');
+        setBotonCargando($btn, true);
+        try {
+            const res = await registrarRecepcion(fd);
+            if (!res.ok) {
+                mostrarToast(res.mensaje || 'No se pudo completar la recepción.', 'error');
+                return;
+            }
+            mostrarToast(res.mensaje || 'Vehículo recepcionado correctamente.', 'success');
+            wizardModal.hide();
+            await cargarTodo();
+        } finally {
+            setBotonCargando($btn, false);
+        }
+    });
+
+    // Ficha de detalle + fotos ImgProxy
+    function renderFotosDetalle(evidencias) {
+        const $grid = $('#detRecFotosGrid');
+        if (!evidencias.length) {
+            $grid.html('<div class="col-12 small s13-muted py-2">No hay fotografías adjuntas en esta recepción todavía.</div>');
+            return;
+        }
+        $grid.html(evidencias.map((ev) => {
+            const fullUrl = ev.foto_url.startsWith('http') ? ev.foto_url : `${window.BASE_URL}${String(ev.foto_url).replace(/^\/+/, '')}`;
+            return `
+                <div class="col-6 col-sm-4">
+                    <div class="s13-gallery-card h-100">
+                        <div class="s13-gallery-thumb">
+                            <img src="${escapeHtml(fullUrl)}" alt="${escapeHtml(ev.zona_vehiculo)}">
+                            <span class="s13-gallery-badge">${escapeHtml(ev.zona_vehiculo)}</span>
+                        </div>
+                        <div class="p-2 d-flex justify-content-between align-items-center gap-1">
+                            <span class="small s13-muted text-truncate">${escapeHtml(ev.nota_foto || ev.zona_vehiculo)}</span>
+                            <button type="button" class="btn btn-sm s13-btn-ghost s13-btn-danger-soft py-0 px-2 js-det-del-foto" data-id="${escapeHtml(ev.id_evidencia)}" title="Quitar foto" style="min-height: 28px;">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join(''));
+    }
+
+    async function abrirDetalleOrden(idOrden) {
+        const res = await obtenerDetalleRecepcion(idOrden);
+        if (!res.ok || !res.data) {
+            mostrarToast(res.mensaje || 'No se pudo cargar la ficha.', 'error');
+            return;
+        }
+        const d = res.data;
+        const o = d.orden || {};
+        const f = d.ficha || {};
+        const v = d.vehiculo || {};
+        const c = d.cliente || {};
+
+        $('#det_id_recepcion').val(f.id_recepcion || '');
+        $('#det_id_orden').val(o.id_orden || '');
+        $('#detRecPlaca').text(v.placa || '—');
+        $('#detRecCodigo').text(o.codigo_orden || '—');
+        $('#detRecVehiculo').text(`${v.nombre_marca || ''} ${v.nombre_modelo || ''} (${v.color || ''} ${v.anio || ''})`.trim());
+        $('#detRecCliente').text(`${c.nombre_razon_social || 'Cliente'} · ${c.cedula_rif || ''} · ${c.telefono_whatsapp || ''}`);
+        $('#detRecKm').text(`${Number(f.kilometraje_ingreso ?? v.kilometraje_actual ?? 0).toLocaleString('es-VE')} km`);
+        $('#detRecGas').text(`Gasolina: ${f.nivel_combustible || '1/4'}`);
+        $('#detRecBahia').text(d.puesto?.codigo_puesto ? `${d.puesto.codigo_puesto} · ${d.puesto.nombre_puesto}` : 'Sin bahía asignada');
+        $('#detRecFalla').text(o.falla_reportada || 'Sin descripción');
+
+        const recTxt = d.recibido_por?.nombre_completo ? `Recibió: ${d.recibido_por.nombre_completo}` : 'Recibió: Personal de turno';
+        const mecTxt = d.mecanico?.nombre_completo ? ` · Mecánico: ${d.mecanico.nombre_completo}` : '';
+        $('#detRecResponsables').text(`${recTxt}${mecTxt}`);
+
+        let danios = [];
+        try { danios = f.zonas_danio_json ? JSON.parse(f.zonas_danio_json) : []; } catch {}
+        $('#detRecDanios').html(
+            danios.length
+                ? danios.map((z) => `<span class="badge s13-badge-warning"><i class="bi bi-exclamation-diamond me-1"></i>${escapeHtml(ZONAS_LABELS[z] || z)}</span>`).join('')
+                : '<span class="badge s13-badge-success"><i class="bi bi-check-circle me-1"></i>Sin daños externos reportados</span>'
+        );
+
+        let chk = {};
+        try { chk = f.checklist_json ? JSON.parse(f.checklist_json) : {}; } catch {}
+        $('#detRecChecklist').html(
+            Object.entries(CHECKLIST_LABELS).map(([k, lbl]) => {
+                const ok = Boolean(chk[k]);
+                return `<span class="badge ${ok ? 's13-badge-success' : 's13-badge-neutral'}"><i class="bi ${ok ? 'bi-check-lg' : 'bi-dash'} me-1"></i>${escapeHtml(lbl)}</span>`;
+            }).join('')
+        );
+
+        const notas = [f.accesorios_notas, f.observaciones_cliente].filter(Boolean).join(' · ');
+        $('#detRecNotasWrap').toggleClass('d-none', !notas);
+        $('#detRecNotas').text(notas);
+
+        $('#formRecAgregarFoto').toggleClass('d-none', !f.id_recepcion);
+        renderFotosDetalle(d.evidencias || []);
+        detalleModal?.show();
+    }
+
+    $tbody.on('click', '.btn-rec-detalle', function () {
+        abrirDetalleOrden(String($(this).data('id') || ''));
+    });
+
+    $('#formRecAgregarFoto').on('submit', async function (e) {
+        e.preventDefault();
+        const idRec = String($('#det_id_recepcion').val() || '');
+        const fileEl = $('#det_foto_archivo')[0];
+        if (!idRec || !fileEl?.files?.length) {
+            mostrarToast('Selecciona primero una imagen para adjuntar.', 'warning');
+            return;
+        }
+        const fd = new FormData();
+        fd.set('peticion', 'subir_evidencia');
+        fd.set('id_recepcion', idRec);
+        fd.set('zona_vehiculo', String($('#det_foto_zona').val() || 'General'));
+        fd.set('foto', fileEl.files[0]);
+
+        const $btn = $('#btnDetSubirFoto');
+        setBotonCargando($btn, true);
+        try {
+            const res = await subirEvidenciaRecepcion(fd);
+            if (!res.ok) {
+                mostrarToast(res.mensaje || 'No se pudo subir la foto.', 'error');
+                return;
+            }
+            mostrarToast(res.mensaje || 'Foto adjuntada.', 'success');
+            this.reset();
+            await abrirDetalleOrden(String($('#det_id_orden').val() || ''));
+            await cargarTodo();
+        } finally {
+            setBotonCargando($btn, false);
+        }
+    });
+
+    $('#detRecFotosGrid').on('click', '.js-det-del-foto', async function () {
+        const idEv = String($(this).data('id') || '');
+        const ok = await confirmarAccion('¿Quitar foto de la ficha?', 'Se desvinculará esta imagen de la recepción.', 'Sí, quitar', 'warning');
+        if (!ok) return;
+
+        const res = await eliminarEvidenciaRecepcion(idEv);
+        if (!res.ok) {
+            mostrarToast(res.mensaje || 'No se pudo quitar la foto.', 'error');
+            return;
+        }
+        mostrarToast('Foto desvinculada.', 'success');
+        await abrirDetalleOrden(String($('#det_id_orden').val() || ''));
+        await cargarTodo();
+    });
+
+    cargarTodo();
+});

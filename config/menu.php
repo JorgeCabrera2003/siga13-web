@@ -22,7 +22,9 @@ return [
         'items' => [
             ['nombre' => 'Agendar Citas (CUN-02)', 'ruta' => '#', 'icono' => 'bi-calendar-check', 'permiso' => 'CITA', 'activo' => false],
             ['nombre' => 'Cambios y Devoluciones (CUN-04)', 'ruta' => '#', 'icono' => 'bi-arrow-repeat', 'permiso' => 'DEVO', 'activo' => false],
+            ['nombre' => 'Clientes', 'ruta' => 'Cliente', 'icono' => 'bi-person-vcard', 'permiso' => 'CLIE', 'activo' => true],
             ['nombre' => 'Consultas y Cotizaciones (CUN-01)', 'ruta' => '#', 'icono' => 'bi-chat-dots', 'permiso' => 'COTI', 'activo' => false],
+            ['nombre' => 'Vehículos', 'ruta' => 'Vehiculo', 'icono' => 'bi-car-front-fill', 'permiso' => 'VEHI', 'activo' => true],
             ['nombre' => 'Ventas al Público (CUN-03)', 'ruta' => '#', 'icono' => 'bi-bag-check', 'permiso' => 'VENT', 'activo' => false],
         ],
     ],
@@ -37,7 +39,7 @@ return [
             ['nombre' => 'Ejecutar Reparación (CUN-08)', 'ruta' => '#', 'icono' => 'bi-tools', 'permiso' => 'ORDE', 'activo' => false],
             ['nombre' => 'Garantías Post-Servicio (CUN-13)', 'ruta' => '#', 'icono' => 'bi-shield-check', 'permiso' => 'GARA', 'activo' => false],
             ['nombre' => 'Presupuestos Bimoneda (CUN-07)', 'ruta' => '#', 'icono' => 'bi-file-earmark-text', 'permiso' => 'PRES', 'activo' => false],
-            ['nombre' => 'Recepción de Vehículos (CUN-05)', 'ruta' => '#', 'icono' => 'bi-car-front', 'permiso' => 'RECE', 'activo' => false],
+            ['nombre' => 'Recepción de Vehículos (CUN-05)', 'ruta' => 'Recepcion', 'icono' => 'bi-car-front', 'permiso' => 'RECE', 'activo' => true],
         ],
     ],
     [
@@ -85,6 +87,7 @@ return [
             ['nombre' => 'Papelera de Reciclaje', 'ruta' => 'Papelera', 'icono' => 'bi-trash3', 'permiso' => 'PAPE', 'activo' => true],
             ['nombre' => 'Respaldos del Sistema', 'ruta' => 'Backup', 'icono' => 'bi-cloud-arrow-down', 'permiso' => 'BACK', 'activo' => true],
             ['nombre' => 'Roles y Permisos', 'ruta' => 'Rol', 'icono' => 'bi-person-lock', 'permiso' => 'ROLE', 'activo' => true],
+            ['nombre' => 'Trabajadores', 'ruta' => 'Trabajador', 'icono' => 'bi-person-badge', 'permiso' => 'TRAB', 'activo' => true],
             ['nombre' => 'Usuarios del Sistema', 'ruta' => 'Usuario', 'icono' => 'bi-person-gear', 'permiso' => 'USUA', 'activo' => true],
         ],
     ],

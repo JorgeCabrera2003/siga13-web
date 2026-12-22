@@ -81,6 +81,30 @@ final class Papelera extends Database
             'detalle'  => "'Modelo de vehículo'",
             'tiene_estado' => true,
         ],
+        'cliente' => [
+            'db'       => 'system',
+            'etiqueta' => 'Clientes',
+            'pk'       => 'id_cliente',
+            'nombre'   => 'nombre_razon_social',
+            'detalle'  => "CONCAT(cedula_rif, ' · ', tipo)",
+            'tiene_estado' => true,
+        ],
+        'vehiculo' => [
+            'db'       => 'system',
+            'etiqueta' => 'Vehículos',
+            'pk'       => 'id_vehiculo',
+            'nombre'   => 'placa',
+            'detalle'  => "CONCAT(color, ' · ', anio)",
+            'tiene_estado' => true,
+        ],
+        'trabajador' => [
+            'db'       => 'system',
+            'etiqueta' => 'Trabajadores',
+            'pk'       => 'id_trabajador',
+            'nombre'   => 'nombre_completo',
+            'detalle'  => "CONCAT(cedula, ' · ', rol_oficial)",
+            'tiene_estado' => true,
+        ],
     ];
 
     private string $entidad = '';

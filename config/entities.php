@@ -35,6 +35,8 @@ return [
     'modelo_vehiculo'            => 'MODV',
     'repuesto'                   => 'REPU',
     'orden_trabajo'              => 'ORDE',
+    'recepcion_vehiculo'         => 'RECV',
+    'recepcion_evidencia'        => 'REVE',
     'orden_detalle_servicio'     => 'ODET',
     'orden_detalle_repuesto'     => 'OREP',
     'venta_mostrador'            => 'VENT',

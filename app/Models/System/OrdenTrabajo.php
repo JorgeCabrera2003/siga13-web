@@ -35,7 +35,11 @@ final class OrdenTrabajo extends Database
 
     public function setIdOrden(string $val): void { $this->idOrden = $this->validarPatron($val, 'id', 'Orden de trabajo'); }
     public function setIdVehiculo(string $val): void { $this->idVehiculo = $this->validarPatron($val, 'id', 'Vehículo'); }
-    public function setIdPuesto(string $val): void { $this->idPuesto = $this->validarPatron($val, 'id', 'Puesto de taller'); }
+    public function setIdPuesto(string $val): void
+    {
+        $clean = trim($val);
+        $this->idPuesto = $clean !== '' ? $this->validarPatron($clean, 'id', 'Puesto de taller') : '';
+    }
     public function setIdPuestoDestino(string $val): void { $this->idPuestoDestino = $this->validarPatron($val, 'id', 'Puesto destino'); }
 
     public function setIdTrabajadorJefe(string $val): void
@@ -107,6 +111,7 @@ final class OrdenTrabajo extends Database
     {
         return match ($peticion['peticion'] ?? '') {
             'listar_activas'         => $this->listarActivas(),
+            'listar_historial'       => $this->listarHistorial(),
             'conteos_por_puesto'     => $this->conteosActivosPorPuesto(),
             'mapa_codigos'           => $this->mapaCodigos(),
             'obtener_activa_puesto'  => $this->obtenerActivaPorPuesto(),
@@ -128,6 +133,20 @@ final class OrdenTrabajo extends Database
                     falla_reportada, diagnostico_tecnico, estado_orden, fecha_ingreso
              FROM orden_trabajo
              WHERE estado_orden IN ' . self::ESTADOS_ACTIVOS
+        )->fetchAll();
+        $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => $rows];
+    }
+
+    private function listarHistorial(): array
+    {
+        $pdo = $this->LlamarConexion('system');
+        $rows = $pdo->query(
+            'SELECT id_orden, codigo_orden, id_vehiculo, id_puesto, id_trabajador_jefe,
+                    falla_reportada, diagnostico_tecnico, estado_orden, fecha_ingreso, fecha_entrega
+             FROM orden_trabajo
+             ORDER BY fecha_ingreso DESC
+             LIMIT 200'
         )->fetchAll();
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
@@ -223,7 +242,7 @@ final class OrdenTrabajo extends Database
                 ':id'        => $idOrden,
                 ':cod'       => $codOrden,
                 ':veh'       => $this->idVehiculo,
-                ':puesto'    => $this->idPuesto,
+                ':puesto'    => $this->idPuesto !== '' ? $this->idPuesto : null,
                 ':mec'       => $this->idTrabajadorJefe !== '' ? $this->idTrabajadorJefe : null,
                 ':falla'     => $this->fallaReportada,
                 ':est'       => $this->estadoOrden,

@@ -1,0 +1,176 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Models\System\Cliente;
+use App\Models\System\MarcaVehiculo;
+use App\Models\System\ModeloVehiculo;
+use App\Models\System\OrdenTrabajo;
+use App\Models\System\Vehiculo;
+
+verificarSesion();
+requerirPermiso('VEHI', 'puede_ver', 'No tienes permiso para acceder al módulo de Vehículos.');
+
+if (isPostRequest()) {
+    $peticion = inputPost('peticion');
+    verificarPermisoPeticion('VEHI', $peticion, [
+        'registrar_marca'  => 'puede_crear',
+        'registrar_modelo' => 'puede_crear',
+    ]);
+
+    try {
+        $vehModel = new Vehiculo();
+        $cliModel = new Cliente();
+        $marcaModel = new MarcaVehiculo();
+        $modeloModel = new ModeloVehiculo();
+
+        if ($peticion === 'listar') {
+            $vehiculos = $vehModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
+            $clientesActivos = $cliModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? [];
+            $clientesMapa = $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $marcasMapa = $marcaModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $modelosMapa = $modeloModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+
+            $marcasActivas = array_values(array_filter(
+                array_values($marcasMapa),
+                static fn(array $m): bool => (int) ($m['estado'] ?? 0) === 1 && empty($m['eliminado_en'])
+            ));
+            usort($marcasActivas, static fn(array $a, array $b): int => strcasecmp((string) $a['nombre_marca'], (string) $b['nombre_marca']));
+
+            $modelosActivos = array_values(array_filter(
+                array_values($modelosMapa),
+                static fn(array $m): bool => (int) ($m['estado'] ?? 0) === 1 && empty($m['eliminado_en'])
+            ));
+            usort($modelosActivos, static fn(array $a, array $b): int => strcasecmp((string) $a['nombre_modelo'], (string) $b['nombre_modelo']));
+
+            foreach ($vehiculos as &$v) {
+                $cli = $clientesMapa[(string) ($v['id_cliente'] ?? '')] ?? [];
+                $mod = $modelosMapa[(string) ($v['id_modelo'] ?? '')] ?? [];
+                $mar = !empty($mod['id_marca']) ? ($marcasMapa[(string) $mod['id_marca']] ?? []) : [];
+                $v['id_marca'] = $mod['id_marca'] ?? '';
+                $v['nombre_marca'] = $mar['nombre_marca'] ?? 'Sin marca';
+                $v['nombre_modelo'] = $mod['nombre_modelo'] ?? 'Modelo';
+                $v['cliente_nombre'] = $cli['nombre_razon_social'] ?? 'Cliente';
+                $v['cliente_cedula'] = $cli['cedula_rif'] ?? '';
+            }
+            unset($v);
+
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => 200,
+                'data'      => [
+                    'vehiculos' => $vehiculos,
+                    'clientes'  => $clientesActivos,
+                    'marcas'    => $marcasActivas,
+                    'modelos'   => $modelosActivos,
+                ],
+            ]);
+        }
+
+        if ($peticion === 'registrar_marca') {
+            $marcaModel->setNombreMarca(inputPost('nombre_marca'));
+            ejecutarTransaccion($marcaModel, 'registrar', [
+                'modulo'   => 'MVEH',
+                'tabla'    => 'marca_vehiculo',
+                'pk'       => 'id_marca',
+                'acciones' => ['registrar'],
+            ]);
+        }
+
+        if ($peticion === 'registrar_modelo') {
+            $idMarca = inputPost('id_marca');
+            $marcaModel->setId($idMarca);
+            $marcaModel->Transaccion(['peticion' => 'validar_activa']);
+            $modeloModel->setIdMarca($idMarca);
+            $modeloModel->setNombreModelo(inputPost('nombre_modelo'));
+            ejecutarTransaccion($modeloModel, 'registrar', [
+                'modulo'   => 'MVEH',
+                'tabla'    => 'modelo_vehiculo',
+                'pk'       => 'id_modelo',
+                'acciones' => ['registrar'],
+            ]);
+        }
+
+        if ($peticion === 'obtener') {
+            $vehModel->setIdVehiculo(inputPost('id_vehiculo'));
+            $res = $vehModel->Transaccion(['peticion' => 'obtener']);
+            $row = $res['data'];
+            $modelosMapa = $modeloModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $mod = $modelosMapa[(string) ($row['id_modelo'] ?? '')] ?? [];
+            $row['id_marca'] = $mod['id_marca'] ?? '';
+            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $row]);
+        }
+
+        if ($peticion === 'eliminar') {
+            $idVeh = inputPost('id_vehiculo');
+            $vehModel->setIdVehiculo($idVeh);
+
+            $ordenModel = new OrdenTrabajo();
+            $ordenModel->setIdVehiculo($idVeh);
+            $activa = $ordenModel->Transaccion(['peticion' => 'obtener_activa_vehiculo'])['data'] ?? null;
+            if ($activa) {
+                jsonError("El vehículo tiene la orden activa {$activa['codigo_orden']} en el taller. Dale salida primero.", 409);
+            }
+
+            ejecutarTransaccion($vehModel, 'eliminar', [
+                'modulo' => 'VEHI',
+                'tabla'  => 'vehiculo',
+                'pk'     => 'id_vehiculo',
+            ]);
+        }
+
+        if (in_array($peticion, ['registrar', 'modificar'], true)) {
+            if ($peticion === 'modificar') {
+                $vehModel->setIdVehiculo(inputPost('id_vehiculo'));
+                $vehModel->setEstado(inputPostInt('estado', 1));
+            }
+
+            $idCli = inputPost('id_cliente');
+            $cliModel->setIdCliente($idCli);
+            $cli = $cliModel->Transaccion(['peticion' => 'validar_activo'])['data'];
+
+            $idMod = inputPost('id_modelo');
+            $modeloModel->setId($idMod);
+            $mod = $modeloModel->Transaccion(['peticion' => 'obtener'])['data'];
+            if ((int) ($mod['estado'] ?? 0) !== 1) {
+                jsonError('El modelo de vehículo seleccionado está inactivo.', 422);
+            }
+            $marcasMapa = $marcaModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
+            $mar = $marcasMapa[(string) ($mod['id_marca'] ?? '')] ?? [];
+
+            $vehModel->setIdCliente($idCli);
+            $vehModel->setPlaca(inputPost('placa'));
+            $vehModel->setIdModelo($idMod);
+            $vehModel->setAnio(inputPostInt('anio', (int) date('Y')));
+            $vehModel->setColor(inputPost('color', 'Blanco'));
+            $vehModel->setSerialCarroceria(inputPost('serial_carroceria'));
+            $vehModel->setTipoCombustible(inputPost('tipo_combustible', 'Gasolina'));
+            $vehModel->setKilometraje(inputPostInt('kilometraje_actual', 0));
+
+            $res = $vehModel->Transaccion(['peticion' => $peticion]);
+            $row = $res['data'];
+            $row['id_marca'] = $mod['id_marca'] ?? '';
+            $row['nombre_marca'] = $mar['nombre_marca'] ?? 'Marca';
+            $row['nombre_modelo'] = $mod['nombre_modelo'] ?? 'Modelo';
+            $row['cliente_nombre'] = $cli['nombre_razon_social'] ?? 'Cliente';
+            $row['cliente_cedula'] = $cli['cedula_rif'] ?? '';
+
+            registrarBitacora('VEHI', $peticion, 'vehiculo', (string) $row['id_vehiculo'], ['placa' => $row['placa'], 'id_cliente' => $row['id_cliente'] ?? '']);
+            jsonResponse([
+                'ok'        => true,
+                'resultado' => $res['resultado'],
+                'mensaje'   => $res['mensaje'],
+                'data'      => $row,
+            ], (int) $res['resultado']);
+        }
+
+        jsonError('Petición no válida.', 400);
+    } catch (Throwable $e) {
+        jsonError(mensajeErrorSeguro($e), resolverCodigoHttpError($e));
+    }
+}
+
+renderView('taller/vehiculos', [
+    'activePage' => 'Vehiculo',
+    'pageTitle'  => 'Vehículos',
+]);
