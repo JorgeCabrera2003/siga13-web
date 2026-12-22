@@ -56,13 +56,15 @@ function resolverColorHex(nombreColor) {
     return '#3B82F6';
 }
 
-function autoSvg(colorNombre, idOrden) {
+function autoSvg(colorNombre, idOrden, compact = false) {
     const hex = resolverColorHex(colorNombre);
     const esClaro = ['#F8FAFC', '#F1F5F9', '#CBD5E1', '#EAB308', '#D6C7A9'].includes(hex);
     const borde = esClaro ? '#64748B' : '#0F172A';
+    const w = compact ? 28 : 30;
+    const h = compact ? 48 : 50;
     return `
     <div class="s13-car-sprite" data-flip-id="car-${escapeHtml(idOrden)}">
-        <svg viewBox="0 0 68 118" width="54" height="94" aria-hidden="true" class="s13-car-svg">
+        <svg viewBox="0 0 68 118" width="${w}" height="${h}" aria-hidden="true" class="s13-car-svg">
             <!-- Sombra en el piso -->
             <ellipse cx="34" cy="61" rx="25" ry="52" fill="rgba(0,0,0,0.22)" />
             <!-- Cauchos -->
@@ -203,8 +205,40 @@ $(() => {
             ? `<span class="s13-days-pill ${diasMeta.cls}" title="Ingresó el ${escapeHtml(fmtFechaCorta(p.fecha_ingreso))} (${escapeHtml(diasMeta.texto)} en taller)"><i class="bi bi-hourglass-split" aria-hidden="true"></i>${escapeHtml(diasMeta.texto)}</span>`
             : `<span class="s13-stall-zone">${esEspera ? 'Frente' : 'Galpón'}</span>`;
 
+        let bodyClass = 's13-stall-body';
         let bodyHtml = '';
-        if (esMant) {
+        if (esEspera) {
+            bodyClass += ' s13-stall-body-row';
+            if (esMant) {
+                bodyHtml = `
+                    <div class="s13-bay-empty-icon" style="color: var(--s13-status-warning-text);"><i class="bi bi-cone-striped"></i></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="small fw-semibold">En Mantenimiento</div>
+                        ${canEdit ? '<div class="small s13-muted">Toca para habilitar</div>' : ''}
+                    </div>`;
+            } else if (ocupado) {
+                bodyHtml = `
+                    <div class="s13-bay-car-wrap">
+                        ${autoSvg(p.color, p.id_orden, true)}
+                    </div>
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="d-flex align-items-center gap-1 flex-wrap mb-1">
+                            <span class="s13-plate-tag">${escapeHtml(p.placa)}</span>
+                            <span class="badge ${estMeta.cls}">${escapeHtml(estMeta.label)}</span>
+                            ${p.mecanico_nombre ? `<span class="badge s13-badge-neutral text-truncate" style="max-width: 95px;">${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
+                        </div>
+                        <div class="small fw-bold text-truncate" title="${escapeHtml(`${p.marca} ${p.modelo}`)}">${escapeHtml(`${p.marca} ${p.modelo}`)}</div>
+                        <div class="small s13-muted text-truncate" style="font-size: 0.75rem;">${escapeHtml(p.cliente_nombre || '')}</div>
+                    </div>`;
+            } else {
+                bodyHtml = `
+                    <div class="s13-bay-empty-icon ${esTargetTraslado ? 's13-topbar-icon' : ''}"><i class="bi ${esTargetTraslado ? 'bi-arrow-down-circle-fill' : 'bi-plus-circle'}"></i></div>
+                    <div class="min-w-0 flex-grow-1">
+                        <div class="small fw-semibold">${esTargetTraslado ? 'Mover aquí' : 'Disponible'}</div>
+                        <div class="small s13-muted text-truncate">${escapeHtml(p.especialidad_sugerida || 'Espera rápida')}</div>
+                    </div>`;
+            }
+        } else if (esMant) {
             bodyHtml = `
                 <div class="s13-bay-empty-icon" style="color: var(--s13-status-warning-text);"><i class="bi bi-cone-striped"></i></div>
                 <div class="small fw-semibold">En Mantenimiento</div>
@@ -212,22 +246,22 @@ $(() => {
         } else if (ocupado) {
             bodyHtml = `
                 <div class="s13-bay-car-wrap">
-                    ${autoSvg(p.color, p.id_orden)}
+                    ${autoSvg(p.color, p.id_orden, false)}
                 </div>
-                <div class="mt-2 w-100 text-center">
+                <div class="mt-1 w-100 text-center" style="line-height: 1.25;">
                     <div class="s13-plate-tag mx-auto mb-1">${escapeHtml(p.placa)}</div>
-                    <div class="small fw-bold text-truncate" title="${escapeHtml(`${p.marca} ${p.modelo}`)}">${escapeHtml(`${p.marca} ${p.modelo}`)}</div>
-                    <div class="small s13-muted text-truncate">${escapeHtml(p.cliente_nombre || '')}</div>
+                    <div class="fw-bold text-truncate" style="font-size: 0.78rem;" title="${escapeHtml(`${p.marca} ${p.modelo} · ${p.cliente_nombre || ''}`)}">${escapeHtml(`${p.marca} ${p.modelo}`)}</div>
+                    <div class="s13-muted text-truncate" style="font-size: 0.71rem;">${escapeHtml(p.cliente_nombre || '')}</div>
                     <div class="mt-1 d-flex justify-content-center align-items-center gap-1 flex-wrap">
                         <span class="badge ${estMeta.cls}">${escapeHtml(estMeta.label)}</span>
-                        ${p.mecanico_nombre ? `<span class="badge s13-badge-neutral text-truncate" style="max-width: 110px;">${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
+                        ${p.mecanico_nombre ? `<span class="badge s13-badge-neutral text-truncate" style="max-width: 90px;">${escapeHtml(p.mecanico_nombre.split(' ')[0])}</span>` : ''}
                     </div>
                 </div>`;
         } else {
             bodyHtml = `
                 <div class="s13-bay-empty-icon ${esTargetTraslado ? 's13-topbar-icon' : ''}"><i class="bi ${esTargetTraslado ? 'bi-arrow-down-circle-fill' : 'bi-plus-circle'}"></i></div>
                 <div class="small fw-semibold">${esTargetTraslado ? 'Mover aquí' : 'Disponible'}</div>
-                <div class="small s13-muted text-truncate w-100 text-center">${escapeHtml(p.especialidad_sugerida || (esEspera ? 'Espera rápida' : 'Multiuso'))}</div>`;
+                <div class="small s13-muted text-truncate w-100 text-center">${escapeHtml(p.especialidad_sugerida || 'Multiuso')}</div>`;
         }
 
         const dragAttrs = (ocupado && canEdit)
@@ -247,7 +281,7 @@ $(() => {
                 <span class="s13-stall-code">${escapeHtml(p.codigo_puesto)}</span>
                 ${headRightHtml}
             </div>
-            <div class="s13-stall-body">
+            <div class="${bodyClass}">
                 ${bodyHtml}
             </div>
         </div>`;

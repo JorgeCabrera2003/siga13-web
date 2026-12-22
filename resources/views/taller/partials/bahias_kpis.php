@@ -1,5 +1,5 @@
 <!-- Barra de resumen en vivo + Banner modo traslado -->
-<section aria-label="Resumen de ocupación del taller" class="row g-2 mb-3 s13-stagger">
+<section aria-label="Resumen de ocupación del taller" class="row g-2 mb-2 s13-stagger">
     <?php
     renderBlock('partials/kpi_mini', [
         'colClass'  => 'col-12 col-sm-6 col-xl-3',

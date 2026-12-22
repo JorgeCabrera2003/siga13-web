@@ -7,7 +7,7 @@
         </h2>
         <button type="button" id="btnToggleMovimientos" class="btn btn-sm s13-btn-secondary d-none"></button>
     </div>
-    <div class="p-3 p-md-4">
-        <div id="movimientosTimeline" class="row g-3"></div>
+    <div class="p-2 p-md-3">
+        <div id="movimientosTimeline" class="row g-2"></div>
     </div>
 </section>
