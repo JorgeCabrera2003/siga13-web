@@ -1,7 +1,49 @@
 /* ============================================================================
  * SISTEMA DE DISEÑO SIGA13 v3.0 — TOKENS EN 3 CAPAS, OKLCH / 60-30-10 Y WCAG 2.2
- * Capas: 1) Primitivos -> 2) Semánticos (light / dark / workshop) -> 3) Componentes
+ * Tipografía local 100% offline: Plus Jakarta Sans + Inter + JetBrains Mono
+ * Capas: 1) Primitivos -> 2) Semánticos (light / dark) -> 3) Componentes
  * ============================================================================ */
+
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../vendor/fonts/inter-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../vendor/fonts/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D3-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../vendor/fonts/jakarta-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plus Jakarta Sans Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url("../vendor/fonts/jakarta-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D1, U+02D3-02FF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "JetBrains Mono Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url("../vendor/fonts/jetbrains-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+FEFF, U+FFFD;
+}
 
 :root {
   /* ---------------- CAPA 1: PRIMITIVOS ---------------- */
@@ -127,7 +169,15 @@
   --s13-brand-gradient: linear-gradient(135deg, var(--s13-p-navy-900) 0%, var(--s13-p-navy-800) 70%, var(--s13-p-navy-700) 100%);
   --s13-sidebar-gradient: linear-gradient(180deg, var(--s13-p-navy-900) 0%, var(--s13-p-navy-800) 100%);
 
+  /* Tipografía Semántica (UI + Display + Monospace Técnico) */
+  --s13-font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --s13-font-display: "Plus Jakarta Sans Variable", "Inter Variable", system-ui, sans-serif;
+  --s13-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
   /* Integración semántica nativa con Bootstrap 5 */
+  --bs-font-sans-serif: var(--s13-font-sans);
+  --bs-font-monospace: var(--s13-font-mono);
+  --bs-body-font-family: var(--s13-font-sans);
   --bs-primary: var(--s13-action-primary);
   --bs-primary-rgb: 37, 99, 235;
   --bs-border-radius: var(--s13-radius-md);
@@ -283,11 +333,32 @@ body,
 }
 
 body {
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--s13-font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.006em;
   background-color: var(--s13-bg-canvas);
   color: var(--s13-text-primary);
   line-height: 1.55;
   caret-color: var(--s13-royal);
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.modal-title,
+.offcanvas-title,
+.s13-showcase-title,
+.s13-login-title {
+  font-family: var(--s13-font-display);
+  letter-spacing: -0.02em;
+  font-feature-settings: "ss01", "cv11";
+}
+
+code, pre, kbd, .s13-mono {
+  font-family: var(--s13-font-mono);
+  font-feature-settings: "zero";
 }
 
 .s13-muted {
@@ -975,9 +1046,10 @@ textarea.form-control {
 .table thead th {
   background-color: var(--s13-bg-subtle) !important;
   color: var(--s13-text-muted) !important;
-  font-size: 0.76rem;
+  font-family: var(--s13-font-display);
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.045em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--s13-border-subtle) !important;
 }
@@ -1390,6 +1462,14 @@ div.dt-container .page-item.active .page-link {
 .s13-kpi-icon.success { background: var(--s13-status-success-bg); color: var(--s13-status-success-text); }
 .s13-kpi-icon.danger { background: var(--s13-status-danger-bg); color: var(--s13-status-danger-text); }
 .s13-kpi-icon.neutral { background: var(--s13-bg-subtle); color: var(--s13-text-primary); }
+
+.s13-kpi-card .h4,
+.s13-kpi-mini-val,
+.s13-calc-result .h3 {
+  font-family: var(--s13-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.022em;
+}
 
 .s13-kpi-mini {
   background: var(--s13-bg-surface);
@@ -2035,7 +2115,9 @@ div.dt-container .page-item.active .page-link {
   gap: 0.35rem;
 }
 .s13-stall-code {
-  font-size: 0.78rem;
+  font-family: var(--s13-font-mono);
+  font-feature-settings: "zero";
+  font-size: 0.76rem;
   font-weight: 800;
   padding: 0.12rem 0.48rem;
   border-radius: var(--s13-radius-xs);
@@ -2091,10 +2173,11 @@ div.dt-container .page-item.active .page-link {
   display: inline-block;
   padding: 0.1rem 0.5rem;
   border-radius: var(--s13-radius-xs);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--s13-font-mono);
+  font-feature-settings: "zero";
   font-size: 0.73rem;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   background: var(--s13-plate-bg);
   color: var(--s13-plate-ink);
   border: 1.5px solid var(--s13-plate-ink);
@@ -2183,7 +2266,8 @@ div.dt-container .page-item.active .page-link {
   flex-shrink: 0;
   padding: 0.1rem 0.45rem;
   border-radius: var(--s13-radius-xs);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--s13-font-mono);
+  font-feature-settings: "zero";
   font-size: 0.72rem;
   font-weight: 800;
   background: var(--s13-plate-bg);
