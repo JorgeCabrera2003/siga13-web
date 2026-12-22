@@ -5,19 +5,17 @@ $menuGrupos = require BASE_PATH . DS . 'config' . DS . 'menu.php';
 $currentPage = $activePage ?? 'Dashboard';
 
 $pageGroupTitle = 'SIGA13';
-$pageIcon = 'bi-grid';
 $rutasInternasMeta = [
-    'Perfil' => ['Cuenta de Usuario', 'bi-person-badge'],
-    'Notificacion' => ['General', 'bi-bell'],
+    'Perfil' => 'Cuenta de Usuario',
+    'Notificacion' => 'General',
 ];
 if (isset($rutasInternasMeta[$currentPage])) {
-    [$pageGroupTitle, $pageIcon] = $rutasInternasMeta[$currentPage];
+    $pageGroupTitle = $rutasInternasMeta[$currentPage];
 } else {
     foreach ($menuGrupos as $grupoMeta) {
         foreach ($grupoMeta['items'] ?? [] as $itemMeta) {
             if (($itemMeta['ruta'] ?? '') === $currentPage) {
                 $pageGroupTitle = (string) ($grupoMeta['titulo'] ?? 'SIGA13');
-                $pageIcon = (string) ($itemMeta['icono'] ?? ($grupoMeta['icono'] ?? 'bi-grid'));
                 break 2;
             }
         }
@@ -131,13 +129,8 @@ $fotoTopbarUrl = !empty($user['foto_url']) ? (BASE_URL . ltrim((string) $user['f
                     <i class="bi bi-layout-sidebar" aria-hidden="true"></i>
                 </button>
                 <div class="s13-page-title-wrap">
-                    <span class="s13-page-title-icon" aria-hidden="true">
-                        <i class="bi <?= e($pageIcon) ?>"></i>
-                    </span>
-                    <div class="s13-page-title-text">
-                        <span class="s13-page-kicker"><?= e($pageGroupTitle) ?></span>
-                        <h1 class="s13-page-title mb-0"><?= e($pageTitle ?? 'Panel') ?></h1>
-                    </div>
+                    <span class="s13-page-kicker"><?= e($pageGroupTitle) ?></span>
+                    <h1 class="s13-page-title mb-0"><?= e($pageTitle ?? 'Panel') ?></h1>
                 </div>
             </div>
 

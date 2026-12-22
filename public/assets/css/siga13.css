@@ -1375,30 +1375,6 @@ div.dt-container .page-item.active .page-link {
 
 .s13-page-title-wrap {
   display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-width: 0;
-}
-.s13-page-title-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: var(--s13-radius-sm);
-  background: var(--s13-action-primary-soft);
-  border: 1px solid color-mix(in oklch, var(--s13-action-primary) 18%, transparent);
-  color: var(--s13-action-primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1rem;
-  flex-shrink: 0;
-}
-[data-bs-theme="dark"] .s13-page-title-icon {
-  background: color-mix(in oklch, var(--s13-p-royal-400) 14%, var(--s13-bg-subtle));
-  border-color: color-mix(in oklch, var(--s13-p-royal-400) 24%, transparent);
-  color: var(--s13-p-royal-400);
-}
-.s13-page-title-text {
-  display: flex;
   flex-direction: column;
   gap: 0.08rem;
   min-width: 0;
