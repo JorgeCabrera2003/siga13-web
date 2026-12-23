@@ -50,8 +50,8 @@ export function crearLazySelect(selector, config = {}) {
                     ${data.subtext ? `<div class="small s13-muted s13-tabular">${escapeHtml(data.subtext)}</div>` : ''}
                 </div>`,
             item: (data) => `
-                <div class="text-truncate">
-                    <span>${escapeHtml(data.text || '')}</span>${data.subtext ? ` <span class="s13-muted small s13-tabular">(${escapeHtml(data.subtext)})</span>` : ''}
+                <div class="d-flex align-items-baseline gap-1 text-truncate">
+                    <span class="text-truncate">${escapeHtml(data.text || '')}</span>${data.subtext ? `<span class="s13-muted small s13-tabular flex-shrink-0">(${escapeHtml(data.subtext)})</span>` : ''}
                 </div>`,
             loading: () => `
                 <div class="p-2 small s13-muted d-flex align-items-center gap-2">

@@ -859,19 +859,20 @@ textarea.form-control {
   padding-left: 0.25rem;
 }
 
-.input-group:not(.s13-sidebar-search-group):hover > :is(.input-group-text, .form-control, .form-select):not(:disabled):not([readonly]) {
-  border-color: var(--s13-border-strong);
+.input-group:not(.s13-sidebar-search-group):hover > :is(.input-group-text, .form-control, .form-select):not(:disabled):not([readonly]):not(:focus):not(.is-invalid):not(.is-valid) {
+  border-color: color-mix(in oklch, var(--s13-border-strong) 62%, var(--s13-royal));
 }
 
 .input-group:not(.s13-sidebar-search-group):focus-within > .input-group-text:first-child {
   border-color: var(--s13-royal);
+  background-color: var(--s13-bg-surface);
   color: var(--s13-royal);
 }
 [data-bs-theme="dark"] .input-group:not(.s13-sidebar-search-group):focus-within > .input-group-text:first-child {
   color: var(--s13-p-royal-400);
 }
 
-.input-group:not(.s13-sidebar-search-group):has(> .form-control:disabled, > .form-control[readonly]) > .input-group-text,
+.input-group:not(.s13-sidebar-search-group):has(> .form-control:disabled, > .form-control[readonly], > .form-select:disabled) > .input-group-text,
 .form-control:disabled,
 .form-control[readonly],
 .form-select:disabled {
@@ -890,6 +891,23 @@ textarea.form-control {
 .form-select.is-invalid {
   border-color: var(--s13-status-danger-solid);
   background-color: color-mix(in oklch, var(--s13-status-danger-solid) 4%, var(--s13-bg-surface));
+}
+
+.input-group:has(> .form-control.is-valid, > .form-select.is-valid) > .input-group-text:first-child {
+  border-color: var(--s13-status-success-solid);
+  color: var(--s13-status-success-text);
+  background-color: color-mix(in oklch, var(--s13-status-success-solid) 4%, var(--s13-bg-surface));
+}
+.form-control.is-valid,
+.form-select.is-valid {
+  border-color: var(--s13-status-success-solid);
+  background-color: color-mix(in oklch, var(--s13-status-success-solid) 4%, var(--s13-bg-surface));
+}
+.form-control.is-valid:focus,
+.form-select.is-valid:focus,
+.form-control.is-invalid:focus,
+.form-select.is-invalid:focus {
+  box-shadow: none;
 }
 
 .s13-input-group-top > .input-group-text {
@@ -2803,7 +2821,9 @@ a.s13-method-pill.is-more:hover {
 }
 
 /* === TOM SELECT (LAZY SELECT) INTEGRADO A SIGA13 === */
-.input-group > .ts-wrapper.form-select {
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.is-valid,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.is-invalid {
   flex: 1 1 auto;
   width: 1%;
   min-width: 0;
@@ -2815,7 +2835,8 @@ a.s13-method-pill.is-more:hover {
   overflow: visible !important;
   position: relative;
 }
-.ts-wrapper.form-select .ts-control {
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single .ts-control,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.input-active .ts-control {
   min-height: var(--s13-control-min-h) !important;
   padding: 0.5rem 2.25rem 0.5rem 0.85rem !important;
   background-color: var(--s13-bg-input) !important;
@@ -2831,76 +2852,126 @@ a.s13-method-pill.is-more:hover {
   align-items: center;
   flex-wrap: nowrap;
   box-shadow: none !important;
+  cursor: pointer;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
-.input-group:not(.s13-sidebar-search-group) > .input-group-text:first-child ~ .ts-wrapper.form-select .ts-control {
+html body .input-group:not(.s13-sidebar-search-group) > .input-group-text:first-child ~ .ts-wrapper.ts-wrapper.form-select.form-select.single.single .ts-control {
   border-left: 0 !important;
   padding-left: 0.25rem !important;
   border-top-left-radius: 0 !important;
   border-bottom-left-radius: 0 !important;
 }
-.input-group > .ts-wrapper.form-select:has(+ .btn) .ts-control {
+html body .input-group > .ts-wrapper.ts-wrapper.form-select.form-select.single.single:has(+ .btn) .ts-control {
   border-top-right-radius: 0 !important;
   border-bottom-right-radius: 0 !important;
 }
-.ts-wrapper.form-select .ts-control > input {
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single .ts-control > input {
   color: var(--s13-text-primary) !important;
   font-size: inherit !important;
   min-width: 60px;
 }
-.ts-wrapper.form-select .ts-control > input::placeholder {
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.has-items:not(.focus) .ts-control > input {
+  width: 0 !important;
+  min-width: 0 !important;
+  flex: 0 0 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single .ts-control > input::placeholder {
   color: var(--s13-text-primary) !important;
   opacity: 0.92;
 }
-.ts-wrapper.form-select.focus .ts-control > input::placeholder {
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.focus .ts-control > input::placeholder {
   color: var(--s13-text-muted) !important;
-  opacity: 0.75;
+  opacity: 0.78;
 }
-.ts-wrapper.form-select .ts-control > .item {
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single .ts-control > .item {
   color: var(--s13-text-primary) !important;
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ts-wrapper.form-select.disabled .ts-control {
+
+/* Hover idéntico al input-group nativo */
+html body .input-group:not(.s13-sidebar-search-group):hover > .ts-wrapper.ts-wrapper.form-select.form-select.single.single:not(.disabled):not(.focus):not(.is-invalid):not(.is-valid) .ts-control,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single:not(.disabled):not(.focus):not(.is-invalid):not(.is-valid):hover .ts-control {
+  border-color: color-mix(in oklch, var(--s13-border-strong) 62%, var(--s13-royal)) !important;
+}
+html body .input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.form-select:not(.disabled):not(.focus):not(.is-invalid):not(.is-valid)):hover > .input-group-text:first-child {
+  border-color: color-mix(in oklch, var(--s13-border-strong) 62%, var(--s13-royal));
+}
+
+/* Estado deshabilitado */
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.disabled .ts-control {
   background-color: var(--s13-bg-subtle) !important;
   color: var(--s13-text-secondary) !important;
-  cursor: not-allowed;
+  border-color: var(--s13-border-strong) !important;
+  cursor: not-allowed !important;
   opacity: 1 !important;
 }
-.ts-wrapper.form-select.disabled .ts-control > input::placeholder {
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.disabled .ts-control > input::placeholder {
   color: var(--s13-text-secondary) !important;
   opacity: 0.85;
 }
-.input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.disabled) > .input-group-text:first-child {
+html body .input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.disabled) > .input-group-text:first-child {
   background-color: var(--s13-bg-subtle);
   color: var(--s13-text-secondary);
+  cursor: not-allowed;
 }
-.ts-wrapper.form-select.focus .ts-control {
+
+/* Iluminación / focus idéntico a .form-select:focus */
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.focus .ts-control,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.focus.input-active .ts-control {
+  background-color: var(--s13-bg-surface) !important;
   border-color: var(--s13-royal) !important;
-  box-shadow: 0 0 0 3px var(--s13-ring) !important;
+  box-shadow: none !important;
 }
-.input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.focus) > .input-group-text:first-child {
+html body .input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.focus) > .input-group-text:first-child {
+  background-color: var(--s13-bg-surface);
   border-color: var(--s13-royal);
   color: var(--s13-royal);
 }
-[data-bs-theme="dark"] .input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.focus) > .input-group-text:first-child {
+[data-bs-theme="dark"] html body .input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.focus) > .input-group-text:first-child {
   color: var(--s13-p-royal-400);
 }
-.ts-wrapper.form-select.is-invalid .ts-control {
+
+/* Validación (.is-invalid / .is-valid) idéntica a Bootstrap + SIGA13 */
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.is-invalid .ts-control,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.is-invalid.focus .ts-control,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.is-invalid.focus.input-active .ts-control {
   border-color: var(--s13-status-danger-solid) !important;
+  background-color: color-mix(in oklch, var(--s13-status-danger-solid) 4%, var(--s13-bg-surface)) !important;
+  background-image: var(--bs-form-select-bg-img), url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center, center right 2.25rem !important;
+  background-size: 16px 12px, calc(0.75em + 0.375rem) calc(0.75em + 0.375rem) !important;
+  padding-right: 4.125rem !important;
+  box-shadow: none !important;
 }
-.ts-wrapper.form-select.is-valid .ts-control {
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.is-valid .ts-control,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.is-valid.focus .ts-control,
+html body .ts-wrapper.ts-wrapper.form-select.form-select.single.single.is-valid.focus.input-active .ts-control {
   border-color: var(--s13-status-success-solid) !important;
+  background-color: color-mix(in oklch, var(--s13-status-success-solid) 4%, var(--s13-bg-surface)) !important;
+  background-image: var(--bs-form-select-bg-img), url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3e%3cpath fill='%23198754' d='M2.3 6.73.6 4.53c-.4-1.04.46-1.4 1.1-.8l1.1 1.4 3.4-3.8c.6-.63 1.6-.27 1.2.7l-4 4.6c-.43.5-.8.4-1.1.1z'/%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center, center right 2.25rem !important;
+  background-size: 16px 12px, calc(0.75em + 0.375rem) calc(0.75em + 0.375rem) !important;
+  padding-right: 4.125rem !important;
+  box-shadow: none !important;
 }
-.input-group:has(> .ts-wrapper.is-invalid) > .input-group-text:first-child {
-  border-color: var(--s13-status-danger-solid);
-  color: var(--s13-status-danger-text);
+html body .input-group:has(> .ts-wrapper.is-invalid) > .input-group-text:first-child {
+  border-color: var(--s13-status-danger-solid) !important;
+  color: var(--s13-status-danger-text) !important;
+  background-color: color-mix(in oklch, var(--s13-status-danger-solid) 4%, var(--s13-bg-surface)) !important;
 }
-.input-group:has(> .ts-wrapper.is-valid) > .input-group-text:first-child {
-  border-color: var(--s13-status-success-solid);
+html body .input-group:has(> .ts-wrapper.is-valid) > .input-group-text:first-child {
+  border-color: var(--s13-status-success-solid) !important;
+  color: var(--s13-status-success-text) !important;
+  background-color: color-mix(in oklch, var(--s13-status-success-solid) 4%, var(--s13-bg-surface)) !important;
 }
+
 .ts-wrapper.form-select .ts-dropdown {
   background-color: var(--s13-bg-surface) !important;
   border: 1px solid var(--s13-border-strong) !important;
@@ -2918,15 +2989,22 @@ a.s13-method-pill.is-more:hover {
   padding: 0.5rem 0.75rem;
   color: var(--s13-text-primary);
   cursor: pointer;
+  transition: background-color 120ms ease;
 }
 .ts-wrapper.form-select .ts-dropdown .option.active,
 .ts-wrapper.form-select .ts-dropdown .option:hover {
-  background-color: var(--s13-bg-subtle);
-  color: var(--s13-text-primary);
+  background-color: var(--s13-bg-subtle) !important;
+  color: var(--s13-text-primary) !important;
 }
 .ts-wrapper.form-select .ts-dropdown .option.selected {
-  background-color: color-mix(in oklch, var(--s13-royal) 14%, transparent);
-  color: var(--s13-text-primary);
+  background-color: color-mix(in oklch, var(--s13-royal) 14%, var(--s13-bg-surface)) !important;
+  color: var(--s13-text-primary) !important;
+}
+.ts-wrapper.form-select .ts-dropdown [data-selectable] .highlight {
+  background: color-mix(in oklch, var(--s13-royal) 22%, transparent);
+  color: inherit;
+  border-radius: 3px;
+  font-weight: 700;
 }
 
 /* === MOVIMIENTO REDUCIDO ESTRICTO (WCAG / USUARIOS SENSIBLES) === */
