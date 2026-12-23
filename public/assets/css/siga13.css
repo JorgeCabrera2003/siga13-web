@@ -2809,25 +2809,31 @@ a.s13-method-pill.is-more:hover {
   min-width: 0;
   padding: 0 !important;
   border: 0 !important;
-  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
   box-shadow: none !important;
   overflow: visible !important;
   position: relative;
 }
 .ts-wrapper.form-select .ts-control {
   min-height: var(--s13-control-min-h) !important;
-  padding: 0.5rem 2.25rem 0.5rem 0.75rem !important;
+  padding: 0.5rem 2.25rem 0.5rem 0.85rem !important;
   background-color: var(--s13-bg-input) !important;
+  background-image: var(--bs-form-select-bg-img) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center !important;
+  background-size: 16px 12px !important;
   border: 1px solid var(--s13-border-strong) !important;
   border-radius: var(--s13-radius-sm) !important;
   color: var(--s13-text-primary) !important;
+  font-size: var(--bs-body-font-size, 0.9375rem);
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
   box-shadow: none !important;
   transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
-.input-group:not(.s13-sidebar-search-group) > .input-group-text:first-child + .ts-wrapper.form-select .ts-control {
+.input-group:not(.s13-sidebar-search-group) > .input-group-text:first-child ~ .ts-wrapper.form-select .ts-control {
   border-left: 0 !important;
   padding-left: 0.25rem !important;
   border-top-left-radius: 0 !important;
@@ -2839,11 +2845,16 @@ a.s13-method-pill.is-more:hover {
 }
 .ts-wrapper.form-select .ts-control > input {
   color: var(--s13-text-primary) !important;
+  font-size: inherit !important;
   min-width: 60px;
 }
 .ts-wrapper.form-select .ts-control > input::placeholder {
+  color: var(--s13-text-primary) !important;
+  opacity: 0.92;
+}
+.ts-wrapper.form-select.focus .ts-control > input::placeholder {
   color: var(--s13-text-muted) !important;
-  opacity: 0.78;
+  opacity: 0.75;
 }
 .ts-wrapper.form-select .ts-control > .item {
   color: var(--s13-text-primary) !important;
@@ -2856,7 +2867,15 @@ a.s13-method-pill.is-more:hover {
   background-color: var(--s13-bg-subtle) !important;
   color: var(--s13-text-secondary) !important;
   cursor: not-allowed;
-  opacity: 1;
+  opacity: 1 !important;
+}
+.ts-wrapper.form-select.disabled .ts-control > input::placeholder {
+  color: var(--s13-text-secondary) !important;
+  opacity: 0.85;
+}
+.input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.disabled) > .input-group-text:first-child {
+  background-color: var(--s13-bg-subtle);
+  color: var(--s13-text-secondary);
 }
 .ts-wrapper.form-select.focus .ts-control {
   border-color: var(--s13-royal) !important;
