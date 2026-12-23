@@ -64,6 +64,7 @@ final class Persona extends Database
             'listar'             => $this->listar(),
             'obtener'            => $this->obtenerPorId(),
             'buscar_por_cedula'  => $this->buscarPorCedula(),
+            'buscar_termino'     => $this->buscarTermino($peticion),
             'mapa_todos'         => $this->mapaTodos(),
             'guardar_por_cedula' => $this->guardarPorCedula(),
             'registrar'          => $this->registrar(),
@@ -83,6 +84,46 @@ final class Persona extends Database
              ORDER BY nombre_completo ASC'
         )->fetchAll();
         $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => $rows];
+    }
+
+    /**
+     * Búsqueda acotada por nombre o cédula/RIF para selects perezosos (Lazy Select).
+     *
+     * @return array<string, mixed>
+     */
+    private function buscarTermino(array $peticion): array
+    {
+        $q = trim((string) ($peticion['q'] ?? ''));
+        $limit = max(1, min(100, (int) ($peticion['limit'] ?? 40)));
+
+        $pdo = $this->LlamarConexion('system');
+        if ($q === '') {
+            $stmt = $pdo->prepare(
+                'SELECT id_persona, cedula_rif, nombre_completo, telefono
+                 FROM persona
+                 WHERE eliminado_en IS NULL
+                 ORDER BY nombre_completo ASC
+                 LIMIT :lim'
+            );
+        } else {
+            $stmt = $pdo->prepare(
+                'SELECT id_persona, cedula_rif, nombre_completo, telefono
+                 FROM persona
+                 WHERE eliminado_en IS NULL
+                   AND (nombre_completo LIKE :q1 OR cedula_rif LIKE :q2)
+                 ORDER BY nombre_completo ASC
+                 LIMIT :lim'
+            );
+            $like = '%' . $q . '%';
+            $stmt->bindValue(':q1', $like, PDO::PARAM_STR);
+            $stmt->bindValue(':q2', $like, PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll();
+        $this->DestruirConexion();
+
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
     }
 

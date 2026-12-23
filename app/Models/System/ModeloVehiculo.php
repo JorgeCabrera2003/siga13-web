@@ -39,6 +39,7 @@ final class ModeloVehiculo extends Database
         return match ($peticion['peticion'] ?? '') {
             'listar'           => $this->listar(),
             'listar_activos'   => $this->listarActivos(),
+            'buscar_por_marca' => $this->buscarPorMarca($peticion),
             'mapa_todos'       => $this->mapaTodos(),
             'conteos_por_marca'=> $this->conteosPorMarca(),
             'obtener'          => $this->obtenerPorId(),
@@ -73,6 +74,50 @@ final class ModeloVehiculo extends Database
              ORDER BY nombre_modelo ASC'
         )->fetchAll();
         $this->DestruirConexion();
+        return ['ok' => true, 'resultado' => 200, 'data' => $rows];
+    }
+
+    /**
+     * Búsqueda acotada de modelos activos por marca para Lazy Select.
+     *
+     * @return array<string, mixed>
+     */
+    private function buscarPorMarca(array $peticion): array
+    {
+        $idMarca = trim((string) ($peticion['id_marca'] ?? ''));
+        if ($idMarca === '') {
+            return ['ok' => true, 'resultado' => 200, 'data' => []];
+        }
+        $idMarca = $this->validarPatron($idMarca, 'id', 'Marca de vehículo');
+        $q = trim((string) ($peticion['q'] ?? ''));
+        $limit = max(1, min(50, (int) ($peticion['limit'] ?? 25)));
+
+        $pdo = $this->LlamarConexion('system');
+        if ($q === '') {
+            $stmt = $pdo->prepare(
+                'SELECT id_modelo, id_marca, nombre_modelo
+                 FROM modelo_vehiculo
+                 WHERE id_marca = :m AND estado = 1 AND eliminado_en IS NULL
+                 ORDER BY nombre_modelo ASC
+                 LIMIT :lim'
+            );
+        } else {
+            $stmt = $pdo->prepare(
+                'SELECT id_modelo, id_marca, nombre_modelo
+                 FROM modelo_vehiculo
+                 WHERE id_marca = :m AND estado = 1 AND eliminado_en IS NULL
+                   AND nombre_modelo LIKE :q
+                 ORDER BY nombre_modelo ASC
+                 LIMIT :lim'
+            );
+            $stmt->bindValue(':q', '%' . $q . '%', PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':m', $idMarca, PDO::PARAM_STR);
+        $stmt->bindValue(':lim', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll();
+        $this->DestruirConexion();
+
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
     }
 

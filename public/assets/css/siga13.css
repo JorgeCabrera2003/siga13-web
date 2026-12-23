@@ -2802,6 +2802,114 @@ a.s13-method-pill.is-more:hover {
   background: var(--s13-status-warning-solid);
 }
 
+/* === TOM SELECT (LAZY SELECT) INTEGRADO A SIGA13 === */
+.input-group > .ts-wrapper.form-select {
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  position: relative;
+}
+.ts-wrapper.form-select .ts-control {
+  min-height: var(--s13-control-min-h) !important;
+  padding: 0.5rem 2.25rem 0.5rem 0.75rem !important;
+  background-color: var(--s13-bg-input) !important;
+  border: 1px solid var(--s13-border-strong) !important;
+  border-radius: var(--s13-radius-sm) !important;
+  color: var(--s13-text-primary) !important;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  box-shadow: none !important;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.input-group:not(.s13-sidebar-search-group) > .input-group-text:first-child + .ts-wrapper.form-select .ts-control {
+  border-left: 0 !important;
+  padding-left: 0.25rem !important;
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+.input-group > .ts-wrapper.form-select:has(+ .btn) .ts-control {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+.ts-wrapper.form-select .ts-control > input {
+  color: var(--s13-text-primary) !important;
+  min-width: 60px;
+}
+.ts-wrapper.form-select .ts-control > input::placeholder {
+  color: var(--s13-text-muted) !important;
+  opacity: 0.78;
+}
+.ts-wrapper.form-select .ts-control > .item {
+  color: var(--s13-text-primary) !important;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ts-wrapper.form-select.disabled .ts-control {
+  background-color: var(--s13-bg-subtle) !important;
+  color: var(--s13-text-secondary) !important;
+  cursor: not-allowed;
+  opacity: 1;
+}
+.ts-wrapper.form-select.focus .ts-control {
+  border-color: var(--s13-royal) !important;
+  box-shadow: 0 0 0 3px var(--s13-ring) !important;
+}
+.input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.focus) > .input-group-text:first-child {
+  border-color: var(--s13-royal);
+  color: var(--s13-royal);
+}
+[data-bs-theme="dark"] .input-group:not(.s13-sidebar-search-group):has(> .ts-wrapper.focus) > .input-group-text:first-child {
+  color: var(--s13-p-royal-400);
+}
+.ts-wrapper.form-select.is-invalid .ts-control {
+  border-color: var(--s13-status-danger-solid) !important;
+}
+.ts-wrapper.form-select.is-valid .ts-control {
+  border-color: var(--s13-status-success-solid) !important;
+}
+.input-group:has(> .ts-wrapper.is-invalid) > .input-group-text:first-child {
+  border-color: var(--s13-status-danger-solid);
+  color: var(--s13-status-danger-text);
+}
+.input-group:has(> .ts-wrapper.is-valid) > .input-group-text:first-child {
+  border-color: var(--s13-status-success-solid);
+}
+.ts-wrapper.form-select .ts-dropdown {
+  background-color: var(--s13-bg-surface) !important;
+  border: 1px solid var(--s13-border-strong) !important;
+  border-radius: var(--s13-radius-sm) !important;
+  box-shadow: var(--s13-shadow-md) !important;
+  color: var(--s13-text-primary) !important;
+  margin-top: 4px;
+  z-index: 1065 !important;
+  overflow: hidden;
+}
+.ts-wrapper.form-select .ts-dropdown .ts-dropdown-content {
+  max-height: 240px;
+}
+.ts-wrapper.form-select .ts-dropdown .option {
+  padding: 0.5rem 0.75rem;
+  color: var(--s13-text-primary);
+  cursor: pointer;
+}
+.ts-wrapper.form-select .ts-dropdown .option.active,
+.ts-wrapper.form-select .ts-dropdown .option:hover {
+  background-color: var(--s13-bg-subtle);
+  color: var(--s13-text-primary);
+}
+.ts-wrapper.form-select .ts-dropdown .option.selected {
+  background-color: color-mix(in oklch, var(--s13-royal) 14%, transparent);
+  color: var(--s13-text-primary);
+}
+
 /* === MOVIMIENTO REDUCIDO ESTRICTO (WCAG / USUARIOS SENSIBLES) === */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

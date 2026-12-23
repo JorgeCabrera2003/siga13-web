@@ -153,8 +153,14 @@ export function validarCampo(inputEl, patronKey, requerido = true, customMessage
     if (val === '') {
         if (req) {
             $el.addClass('is-invalid');
+            if ($el[0]?.tomselect?.wrapper) {
+                $($el[0].tomselect.wrapper).removeClass('is-valid is-invalid').addClass('is-invalid');
+            }
             actualizarFeedback(customMessage || 'Este campo es obligatorio.');
             return false;
+        }
+        if ($el[0]?.tomselect?.wrapper) {
+            $($el[0].tomselect.wrapper).removeClass('is-valid is-invalid');
         }
         return true;
     }
@@ -208,6 +214,9 @@ export function validarCampo(inputEl, patronKey, requerido = true, customMessage
     }
 
     $el.addClass(ok ? 'is-valid' : 'is-invalid');
+    if ($el[0]?.tomselect?.wrapper) {
+        $($el[0].tomselect.wrapper).removeClass('is-valid is-invalid').addClass(ok ? 'is-valid' : 'is-invalid');
+    }
     if (!ok) {
         actualizarFeedback(msgAuto || MENSAJES_VALIDACION[patronKey] || 'Formato no válido.');
     }

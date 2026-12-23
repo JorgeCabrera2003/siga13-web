@@ -37,9 +37,10 @@ final class Cliente extends Database
     public function Transaccion(array $peticion): array
     {
         return match ($peticion['peticion'] ?? '') {
-            'listar'             => $this->listar(),
-            'listar_activos'     => $this->listarActivos(),
-            'obtener'            => $this->obtenerPorId(),
+            'listar'                  => $this->listar(),
+            'listar_activos'          => $this->listarActivos(),
+            'mapa_activos_persona'    => $this->mapaActivosPorPersona(),
+            'obtener'                 => $this->obtenerPorId(),
             'validar_activo'     => $this->validarActivo(),
             'mapa_todos'         => $this->mapaTodos(),
             'buscar_o_registrar' => $this->buscarORegistrar(),
@@ -74,6 +75,28 @@ final class Cliente extends Database
         )->fetchAll();
         $this->DestruirConexion();
         return ['ok' => true, 'resultado' => 200, 'data' => $rows];
+    }
+
+    /**
+     * Mapa de clientes activos indexado por id_persona (para Lazy Select).
+     *
+     * @return array<string, mixed>
+     */
+    private function mapaActivosPorPersona(): array
+    {
+        $pdo = $this->LlamarConexion('system');
+        $rows = $pdo->query(
+            'SELECT id_cliente, id_persona, tipo, es_confianza_credito
+             FROM cliente
+             WHERE estado = 1 AND eliminado_en IS NULL'
+        )->fetchAll();
+        $this->DestruirConexion();
+
+        $map = [];
+        foreach ($rows as $r) {
+            $map[(string) $r['id_persona']] = $r;
+        }
+        return ['ok' => true, 'resultado' => 200, 'data' => $map];
     }
 
     private function obtenerPorId(): array

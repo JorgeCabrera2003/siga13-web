@@ -13,6 +13,7 @@ window.CURRENT_PAGE = <?= json_encode($activePage ?? 'Dashboard') ?>;
 </script>
 <script src="<?= assetUrl('vendor/jquery/jquery.min.js') ?>"></script>
 <script src="<?= assetUrl('vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
+<script src="<?= assetUrl('vendor/tom-select/tom-select.complete.min.js') ?>"></script>
 <script src="<?= assetUrl('vendor/datatables/dataTables.min.js') ?>"></script>
 <script src="<?= assetUrl('vendor/datatables/dataTables.bootstrap5.min.js') ?>"></script>
 <script src="<?= assetUrl('vendor/driverjs/driver.js.iife.js') ?>"></script>

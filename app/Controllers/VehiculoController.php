@@ -17,6 +17,8 @@ if (isPostRequest()) {
     $peticion = inputPost('peticion');
     verificarPermisoPeticion('VEHI', $peticion, [
         'detalle'          => 'puede_ver',
+        'buscar_clientes'  => 'puede_ver',
+        'buscar_modelos'   => 'puede_ver',
         'registrar_marca'  => 'puede_crear',
         'registrar_modelo' => 'puede_crear',
     ]);
@@ -31,11 +33,6 @@ if (isPostRequest()) {
         if ($peticion === 'listar') {
             $vehiculos = $vehModel->Transaccion(['peticion' => 'listar'])['data'] ?? [];
             $persMapa = $persModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
-            $clientesActivos = array_map(
-                static fn(array $c): array => hidratarClientePersona($c, $persMapa),
-                $cliModel->Transaccion(['peticion' => 'listar_activos'])['data'] ?? []
-            );
-            usort($clientesActivos, static fn(array $a, array $b): int => strcasecmp((string) $a['nombre_completo'], (string) $b['nombre_completo']));
             $clientesMapa = hidratarMapaClientes(
                 $cliModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [],
                 $persMapa
@@ -48,12 +45,6 @@ if (isPostRequest()) {
                 static fn(array $m): bool => (int) ($m['estado'] ?? 0) === 1 && empty($m['eliminado_en'])
             ));
             usort($marcasActivas, static fn(array $a, array $b): int => strcasecmp((string) $a['nombre_marca'], (string) $b['nombre_marca']));
-
-            $modelosActivos = array_values(array_filter(
-                array_values($modelosMapa),
-                static fn(array $m): bool => (int) ($m['estado'] ?? 0) === 1 && empty($m['eliminado_en'])
-            ));
-            usort($modelosActivos, static fn(array $a, array $b): int => strcasecmp((string) $a['nombre_modelo'], (string) $b['nombre_modelo']));
 
             foreach ($vehiculos as &$v) {
                 $cli = $clientesMapa[(string) ($v['id_cliente'] ?? '')] ?? [];
@@ -73,11 +64,60 @@ if (isPostRequest()) {
                 'resultado' => 200,
                 'data'      => [
                     'vehiculos' => $vehiculos,
-                    'clientes'  => $clientesActivos,
                     'marcas'    => $marcasActivas,
-                    'modelos'   => $modelosActivos,
                 ],
             ]);
+        }
+
+        if ($peticion === 'buscar_clientes') {
+            $q = trim(inputPost('q'));
+            $limit = max(1, min(30, inputPostInt('limit', 25)));
+            $cliPorPersona = $cliModel->Transaccion(['peticion' => 'mapa_activos_persona'])['data'] ?? [];
+            $personas = $persModel->Transaccion([
+                'peticion' => 'buscar_termino',
+                'q'        => $q,
+                'limit'    => $limit * 2,
+            ])['data'] ?? [];
+
+            $items = [];
+            foreach ($personas as $p) {
+                $idP = (string) ($p['id_persona'] ?? '');
+                if (!isset($cliPorPersona[$idP])) {
+                    continue;
+                }
+                $c = $cliPorPersona[$idP];
+                $items[] = [
+                    'id'      => (string) $c['id_cliente'],
+                    'text'    => (string) ($p['nombre_completo'] ?? ''),
+                    'subtext' => (string) ($p['cedula_rif'] ?? ''),
+                    'tipo'    => (string) ($c['tipo'] ?? 'Particular'),
+                ];
+                if (count($items) >= $limit) {
+                    break;
+                }
+            }
+
+            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $items]);
+        }
+
+        if ($peticion === 'buscar_modelos') {
+            $idMarca = trim(inputPost('id_marca'));
+            $q = trim(inputPost('q'));
+            $limit = max(1, min(30, inputPostInt('limit', 25)));
+            $rows = $modeloModel->Transaccion([
+                'peticion' => 'buscar_por_marca',
+                'id_marca' => $idMarca,
+                'q'        => $q,
+                'limit'    => $limit,
+            ])['data'] ?? [];
+
+            $items = array_map(static fn(array $m): array => [
+                'id'       => (string) $m['id_modelo'],
+                'text'     => (string) $m['nombre_modelo'],
+                'id_marca' => (string) $m['id_marca'],
+            ], $rows);
+
+            jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $items]);
         }
 
         if ($peticion === 'registrar_marca') {
@@ -111,6 +151,18 @@ if (isPostRequest()) {
             $modelosMapa = $modeloModel->Transaccion(['peticion' => 'mapa_todos'])['data'] ?? [];
             $mod = $modelosMapa[(string) ($row['id_modelo'] ?? '')] ?? [];
             $row['id_marca'] = $mod['id_marca'] ?? '';
+            $row['nombre_modelo'] = $mod['nombre_modelo'] ?? '';
+
+            $cliModel->setIdCliente((string) ($row['id_cliente'] ?? ''));
+            $cliRow = $cliModel->Transaccion(['peticion' => 'obtener'])['data'] ?? [];
+            $persRow = [];
+            if (!empty($cliRow['id_persona'])) {
+                $persModel->setIdPersona((string) $cliRow['id_persona']);
+                $persRow = $persModel->Transaccion(['peticion' => 'obtener'])['data'] ?? [];
+            }
+            $row['cliente_nombre'] = (string) ($persRow['nombre_completo'] ?? '');
+            $row['cliente_cedula'] = (string) ($persRow['cedula_rif'] ?? '');
+
             jsonResponse(['ok' => true, 'resultado' => 200, 'data' => $row]);
         }
 

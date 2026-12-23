@@ -1,5 +1,7 @@
 import {
     listarVehiculos,
+    buscarClientesVehiculo,
+    buscarModelosVehiculo,
     obtenerVehiculo,
     obtenerDetalleVehiculo,
     registrarVehiculo,
@@ -14,6 +16,7 @@ import {
     capitalizarTexto,
     limpiarValidacion,
 } from '../Helpers/ValidadorHelper.js';
+import { crearLazySelect } from '../Helpers/LazySelectHelper.js';
 import { mostrarToast, confirmarAccion, setBotonCargando, escapeHtml } from '../Helpers/MensajeriaHelper.js';
 import {
     renderDataTable,
@@ -40,9 +43,7 @@ $(() => {
     const modalAtajoMarca = modalAtajoMarcaEl ? new bootstrap.Modal(modalAtajoMarcaEl) : null;
     const modalAtajoModelo = modalAtajoModeloEl ? new bootstrap.Modal(modalAtajoModeloEl) : null;
 
-    let clientes = [];
     let marcas = [];
-    let modelos = [];
     let volverAVehiculo = false;
 
     const $inpId = $('#veh_id');
@@ -60,11 +61,31 @@ $(() => {
     const $wrapEstado = $('#wrapVehEstado');
     const $btnGuardar = $('#btnGuardarVehiculo');
 
+    const lazyCliente = crearLazySelect('#veh_cliente', {
+        placeholder: 'Buscar cliente por nombre o cédula...',
+        requerido: true,
+        fetcher: async (q) => {
+            const res = await buscarClientesVehiculo(q, 25);
+            return res.ok && Array.isArray(res.data) ? res.data : [];
+        },
+    });
+
+    const lazyModelo = crearLazySelect('#veh_modelo', {
+        placeholder: 'Elige primero una marca...',
+        requerido: true,
+        puedeBuscar: () => String($selMarca.val() || '') !== '',
+        fetcher: async (q) => {
+            const idMarca = String($selMarca.val() || '');
+            if (!idMarca) return [];
+            const res = await buscarModelosVehiculo(idMarca, q, 25);
+            return res.ok && Array.isArray(res.data) ? res.data : [];
+        },
+    });
+    lazyModelo?.setDeshabilitado(true);
+
     vincularCamposValidados([
-        { selector: '#veh_cliente', patron: 'select', requerido: true },
         { selector: '#veh_placa', patron: 'placa', requerido: true, mayusculas: true },
         { selector: '#veh_marca', patron: 'select', requerido: true },
-        { selector: '#veh_modelo', patron: 'select', requerido: true },
         { selector: '#veh_anio', patron: 'numero', requerido: true, extra: { min: 1970, max: new Date().getFullYear() + 1, integer: true } },
         { selector: '#veh_color', patron: 'select', requerido: true },
         { selector: '#veh_km', patron: 'numero', requerido: false, extra: { min: 0, integer: true } },
@@ -74,30 +95,30 @@ $(() => {
         { selector: '#atajo_nombre_modelo', patron: 'marca_modelo', requerido: true, capitalizar: true, capitalizarEstricto: false },
     ]);
 
-    function poblarClientes(selectedId = '') {
-        const opts = '<option value="">Selecciona un cliente...</option>'
-            + clientes.map((c) => `<option value="${escapeHtml(c.id_cliente)}">${escapeHtml(c.nombre_razon_social)} (${escapeHtml(c.cedula_rif)})</option>`).join('');
-        $selCli.html(opts).val(selectedId);
-    }
-
-    function poblarMarcasYModelos(selectedMarca = '', selectedModelo = '') {
+    function poblarMarcas(selectedMarca = '') {
         const optsMarca = '<option value="">Selecciona una marca...</option>'
             + marcas.map((m) => `<option value="${escapeHtml(m.id_marca)}">${escapeHtml(m.nombre_marca)}</option>`).join('');
         $selMarca.html(optsMarca).val(selectedMarca);
         $('#atajo_mod_id_marca').html(optsMarca);
-        filtrarModelosPorMarca(selectedMarca, selectedModelo);
     }
 
-    function filtrarModelosPorMarca(idMarca, selectedModelo = '') {
-        const filtrados = idMarca ? modelos.filter((m) => m.id_marca === idMarca) : [];
-        const opts = idMarca
-            ? '<option value="">Selecciona un modelo...</option>' + filtrados.map((m) => `<option value="${escapeHtml(m.id_modelo)}">${escapeHtml(m.nombre_modelo)}</option>`).join('')
-            : '<option value="">Elige primero una marca...</option>';
-        $selModelo.html(opts).val(selectedModelo);
+    function actualizarEstadoModeloPorMarca(idMarca, modeloPre = null) {
+        if (!idMarca) {
+            lazyModelo?.resetear('Elige primero una marca...');
+            lazyModelo?.setDeshabilitado(true);
+            return;
+        }
+        lazyModelo?.setDeshabilitado(false);
+        if (modeloPre && modeloPre.id) {
+            lazyModelo?.setValor(modeloPre.id, modeloPre.nombre || modeloPre.id);
+        } else {
+            lazyModelo?.resetear('Buscar modelo...');
+        }
     }
 
     $selMarca.on('change', () => {
-        filtrarModelosPorMarca(String($selMarca.val() || ''), '');
+        const idMarca = String($selMarca.val() || '');
+        actualizarEstadoModeloPorMarca(idMarca);
         validarCampo($selMarca, 'select', true);
     });
 
@@ -158,9 +179,7 @@ $(() => {
             mostrarToast(res.mensaje || 'No se pudieron cargar los vehículos.', 'error');
             return;
         }
-        clientes = res.data.clientes || [];
         marcas = res.data.marcas || [];
-        modelos = res.data.modelos || [];
 
         renderDataTable($tabla, res.data.vehiculos || [], mapFilaVehiculo, {
             emptyMessage: 'Todavía no hay vehículos registrados.',
@@ -172,8 +191,9 @@ $(() => {
         $form[0].reset();
         limpiarValidacion($form);
         $inpId.val('');
-        poblarClientes('');
-        poblarMarcasYModelos('', '');
+        lazyCliente?.resetear('Buscar cliente por nombre o cédula...');
+        poblarMarcas('');
+        actualizarEstadoModeloPorMarca('');
         $inpAnio.val(String(new Date().getFullYear()));
         $selColor.val('Blanco');
         $selComb.val('Gasolina');
@@ -227,7 +247,8 @@ $(() => {
         }
         marcas.push(res.data);
         marcas.sort((a, b) => String(a.nombre_marca).localeCompare(String(b.nombre_marca)));
-        poblarMarcasYModelos(res.data.id_marca, '');
+        poblarMarcas(res.data.id_marca);
+        actualizarEstadoModeloPorMarca(res.data.id_marca);
         validarCampo($selMarca, 'select', true);
         mostrarToast(res.mensaje || 'Marca creada y seleccionada.', 'success');
         modalAtajoMarca?.hide();
@@ -246,9 +267,11 @@ $(() => {
             mostrarToast(res.mensaje || 'No se pudo registrar el modelo.', 'error');
             return;
         }
-        modelos.push(res.data);
-        modelos.sort((a, b) => String(a.nombre_modelo).localeCompare(String(b.nombre_modelo)));
-        poblarMarcasYModelos(idMarca, res.data.id_modelo);
+        poblarMarcas(idMarca);
+        actualizarEstadoModeloPorMarca(idMarca, {
+            id: res.data.id_modelo,
+            nombre: res.data.nombre_modelo,
+        });
         validarCampo($selMarca, 'select', true);
         validarCampo($selModelo, 'select', true);
         mostrarToast(res.mensaje || 'Modelo creado y seleccionado.', 'success');
@@ -266,8 +289,12 @@ $(() => {
         limpiarValidacion($form);
 
         $inpId.val(v.id_vehiculo);
-        poblarClientes(v.id_cliente || '');
-        poblarMarcasYModelos(v.id_marca || '', v.id_modelo || '');
+        lazyCliente?.setValor(v.id_cliente || '', v.cliente_nombre || '', v.cliente_cedula || '');
+        poblarMarcas(v.id_marca || '');
+        actualizarEstadoModeloPorMarca(v.id_marca || '', {
+            id: v.id_modelo || '',
+            nombre: v.nombre_modelo || '',
+        });
         $inpPlaca.val(v.placa);
         $inpAnio.val(v.anio);
         $selColor.val(v.color || 'Blanco');
